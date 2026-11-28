@@ -75,3 +75,20 @@ test('phone notifications expire, dismiss and do not extend indefinitely on repe
  c.window.GameNotice.show('Сеть недоступна');assert.equal(box.hidden,false);const first=callback;now=1000;c.window.GameNotice.show('Сеть недоступна');assert.equal(callback,first);now=4500;callback();assert.equal(box.hidden,true);assert.equal(box.textContent,'');now=5000;c.window.GameNotice.show('Сеть недоступна');assert.equal(box.hidden,true);
  c.window.GameNotice.show('Другой ответ');assert.equal(box.hidden,false);box.onclick();assert.equal(box.hidden,true);assert.equal(callback,null);
 });
+
+test('Act III schedules three bells despite polling delay and cuts the ninth at blackout',async()=>{
+ const starts=[],stops=[],button={},gate={querySelector:()=>button};
+ class Audio{play(){return Promise.resolve();}pause(){}}
+ class Context{
+  constructor(){this.currentTime=100;this.destination={};}resume(){return Promise.resolve();}suspend(){return Promise.resolve();}
+  createGain(){return{gain:{value:0,setValueAtTime(){},setTargetAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){return this;},disconnect(){}};}
+  createOscillator(){return{frequency:{value:0},connect(x){return x;},disconnect(){},start(t){starts.push(t);},stop(t){if(t===undefined)stops.push(true);}};}
+ }
+ const c=vm.createContext({Audio,window:{AudioContext:Context},document:{querySelector:()=>gate},performance:{now:()=>0},setInterval:()=>1,clearInterval(){},setTimeout:f=>{f();return 1;},clearTimeout(){}});
+ vm.runInContext(source('sound.js'),c);const sound=c.window.GameSound;
+ sound.sync({run:'r',phase:'lobby'});button.onclick();await flush();
+ const s={run:'r',phase:'act3',scene:{id:'bells',key:'act3:40',cue:'act3-bells',music:null,elapsedMs:600}};
+ sound.sync(s);assert.equal(starts.length,12);assert.deepEqual([...new Set(starts)],[100,105,110]);
+ sound.sync(s);assert.equal(starts.length,12,'polling does not repeat strikes');
+ sound.sync({...s,scene:{id:'cut',key:'act3:41',music:null,soundCut:true,elapsedMs:100}});assert.equal(stops.length,12,'blackout cancels every bell harmonic');
+});

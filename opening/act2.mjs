@@ -30,7 +30,7 @@ export const STEPS=[
  {id:'train-whistle',kind:'line',text:'',duration:4000},
  line('train','Дамблдор','Поезда в это время не ходят.'),
  line('express','Профессор Спраут','Это Хогвартс-экспресс. Я узнала бы этот гудок из тысячи.'),
- {id:'end',kind:'end',text:'АКТ III · Библиотека'}];
+ {id:'end',kind:'end',text:'АКТ III · Запретный раздел'}];
 const DECOYS=['Чтобы чай никогда не остывал','Найти второй носок','Всегда выбирать нужную очередь в магазине','Понимать язык сов','Никогда не терять ключи','Увидеть море зимой','Просыпаться всегда выспавшимся','Научиться печь идеальные пирожки'];
 export const ITEMS=[{id:'shield',name:'Щит Хранителя',cost:3},{id:'glasses',name:'Очки Спраут',cost:2},{id:'watch',name:'Карманные часы «Тик-так»',cost:2}];
 export const step=r=>STEPS[r.act2.index];
@@ -55,7 +55,7 @@ export function act2Action(r,p,type,input,now=Date.now()){if(!p||!r.lineup.inclu
  else if(type==='consent'){if(s.kind!=='consent'||typeof input.yes!=='boolean'||id in a.consent)fail('Ответ недоступен');a.consent[id]=input.yes;p.flags.wish_shown=input.yes&&Boolean(r.wishes?.[id]);}
  else if(type==='guess'){if(s.kind!=='mirror'||a.mode!=='guess'||a.cards[a.card].author===id||id in a.votes||![...r.lineup,'decoy'].includes(input.answer)||a.removed[id]===input.answer)fail('Голос недоступен');a.votes[id]=input.answer;}
  else if(type==='choice'){if(s.kind!=='choice'||id in a.choices||!['release','keep','share'].includes(input.choice))fail('Выбор недоступен');a.choices[id]=input.choice;}
- else if(type==='code'){if(s.kind!=='herb'||now<a.lockedUntil)fail('Замок временно закрыт');if(input.code==='715294'){if(!a.herbHints)money(r,1,'act2:herb');next(r,now);}else{a.herbErrors++;a.message='Код не подошёл';if(a.herbErrors%3===0)a.lockedUntil=now+20000;}}
+ else if(type==='code'){if(s.kind!=='herb'||now<a.lockedUntil)fail('Замок временно закрыт');if(input.code==='715294'){r.flags.herbSolved=true;if(!a.herbHints)money(r,1,'act2:herb');next(r,now);}else{a.herbErrors++;a.message='Код не подошёл';if(a.herbErrors%3===0)a.lockedUntil=now+20000;}}
  else if(type==='propose'){if(a.vote)fail('Уже идёт голосование');let cost;const item=ITEMS.find(i=>i.id===input.target);if(item&&s.kind==='shop'&&!a.inventory[item.id])cost=item.cost;else if(input.target==='herbHint'&&s.kind==='herb'&&a.herbHints<3)cost=1;else if(input.target==='potHint'&&s.kind==='pot'&&a.mode==='input'&&a.hint==null)cost=1;else fail('Недоступно');if(r.bank.balance<cost)fail('Недостаточно монет');a.vote={id:crypto.randomUUID(),target:input.target,version:a.roundVersion,position:a.pot?.added.length,cost,yes:[id],no:[],until:now+30000};if(a.vote.yes.length>=Math.ceil(r.lineup.length*.6))buy(r);}
  else if(type==='vote'){const v=a.vote;if(!v||v.id!==input.voteId||v.yes.includes(id)||v.no.includes(id)||typeof input.yes!=='boolean')fail('Голос недоступен');(input.yes?v.yes:v.no).push(id);if(v.yes.length>=Math.ceil(r.lineup.length*.6))buy(r);else if(v.no.length>r.lineup.length-Math.ceil(r.lineup.length*.6))a.vote=null;}
  else if(type==='ingredient'){if(s.kind!=='pot'||a.mode!=='input'||input.version!==a.roundVersion||!buttonsFor(r.lineup.indexOf(id),r.lineup.length).some(b=>b.id===input.ingredient))fail('Недоступно');const rec=recipe(a.pot);if(input.ingredient===rec[a.pot.added.length]){a.pot.added.push(input.ingredient);a.hint=null;a.vote=null;if(a.pot.added.length===rec.length){a.mode='success';a.deadline=now+3500;a.serial++;a.vote=null;}}else if(++a.pot.cracks>=3)potFail(r,now);}

@@ -147,7 +147,7 @@ window.ActTwo=(()=>{
  let root=frame.root;root.classList.add('act-two');const stage=frame.main,copy=frame.copy;
  const title=({mirror:`Желание ${a.round} из ${a.totalRounds}`,consent:'Еиналеж',choice:'Твой выбор',herb:'Гербарий Спраут',pot:'Эликсир Спраут'}[a.kind])||a.text;
  copy.append(el('h1','act-heading',title));
- if(a.id==='title'||a.kind==='end'){stage.append(el('p','act-title',a.id==='title'?'АКТ II':'АКТ III'),el('h1','act-subtitle',a.id==='title'?'Зимняя теплица':'Библиотека'));if(a.kind==='end')stage.append(el('p','act-complete','Второй акт завершён'));}
+ if(a.id==='title'||a.kind==='end'){stage.append(el('p','act-title',a.id==='title'?'АКТ II':'АКТ III'),el('h1','act-subtitle',a.id==='title'?'Зимняя теплица':'Запретный раздел'));if(a.kind==='end')stage.append(el('p','act-complete','Второй акт завершён'));}
  const mirrorShot=['mirror','consent','choice'].includes(a.kind)||['vision','reflection'].includes(a.id);
  if(host&&mirrorShot){
  const scene=el('div','a2-mirror-shot');scene.append(img(art+'mirror.webp','','a2-mirror-backdrop'));

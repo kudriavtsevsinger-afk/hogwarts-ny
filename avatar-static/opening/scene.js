@@ -76,6 +76,8 @@ window.PrologueScene = (() => {
       const frames={mcgonagall:{neutral:0,smile:1,concerned:2},hagrid:{smile:0,embarrassed:1,neutral:2},dumbledore:{smile:0,amused:1,concerned:2}};
       const n=el('div','story-actor full-body-npc');n.dataset.npc=id;n.style.backgroundImage='url('+castle+id+'.webp)';n.style.backgroundPosition=((frames[id][expression]??0)*50)+'% 0';n.setAttribute('role','img');n.setAttribute('aria-label',name||id);return n;
     }
+    if(id==='pince')return img('/art/act3/pince.webp',name,'story-actor sprout-actor');
+    if(id==='broom')return img('/art/act3/broom.webp',name,'story-actor broom-actor');
     if(id==='sprout')return img('/art/act2/sprout.webp',name,'story-actor sprout-actor');
     if(id==='portrait')return img('/art/act1/painting-2.webp',name,'story-actor');
     if(id==='filch')return img(castle+'filch.png','Филч с кошкой','story-actor filch-actor');
@@ -178,7 +180,7 @@ window.PrologueScene = (() => {
       stage.dataset.shot=scene.id||scene.visual;
       if(chapterChanged&&scene.chapter!==7)stage.append(el('div','chapter-transition'));
       stage.dataset.chapter=scene.chapter||1;stage.dataset.framing=scene.framing||'medium';if(scene.darkHall)stage.classList.add('dark-hall');
-      stage.setAttribute('aria-label',scene.chapter===8?'Акт II · Зимняя теплица':scene.chapter===7?'Акт I · Часовая башня':'Пролог · Сцена '+(scene.chapter||1));
+      stage.setAttribute('aria-label',scene.chapter===9?'Акт III · Запретный раздел':scene.chapter===8?'Акт II · Зимняя теплица':scene.chapter===7?'Акт I · Часовая башня':'Пролог · Сцена '+(scene.chapter||1));
       const bg=background(scene).name;
       if(!['blackout','final-title'].includes(scene.visual))stage.append(img(background(scene).url,'','story-background'));
       if(scene.visual==='trolley') stage.append(img(art+'trolley.webp','Тележка с чемоданами','moving-trolley'));

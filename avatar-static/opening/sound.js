@@ -31,14 +31,14 @@ window.GameSound=(()=>{
   if(!unlocked||paused||!level||!ctx||pendingCue===sceneKey||playedCue===sceneKey)return;
   const key=sceneKey;pendingCue=key;
   try{
-   if(scene.cue==='midnight-three'){
-    const elapsed=scene.id==='first-bell'?0:(scene.elapsedMs||0)/1000;
-    for(let strike=0;strike<3;strike++){
+   if(['midnight-three','act3-bells','library-echo'].includes(scene.cue)){
+    const elapsed=scene.id==='first-bell'||(scene.elapsedMs||0)<2000?0:(scene.elapsedMs||0)/1000;
+    for(let strike=0;strike<(scene.cue==='library-echo'?1:3);strike++){
      const delay=strike*5-elapsed;if(delay<-.25)continue;
      const start=ctx.currentTime+Math.max(0,delay);
      for(const [ratio,amp] of [[1,.3],[2.01,.13],[2.76,.07],[4.07,.035]]){
       const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=130.81*ratio;
-      gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(amp,start+.015);gain.gain.exponentialRampToValueAtTime(.001,start+7);
+      gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(amp*(scene.cue==='library-echo'?.15:1),start+.015);gain.gain.exponentialRampToValueAtTime(.001,start+7);
       tone.connect(gain).connect(master);effects.add(tone);tone.onended=()=>{effects.delete(tone);tone.disconnect();gain.disconnect();};tone.start(start);tone.stop(start+7.1);
      }
     }
@@ -56,7 +56,7 @@ window.GameSound=(()=>{
  async function liveEvent(event){
   if(!event?.cue||!unlocked||paused||!level||!ctx||playedEvent===event.id||pendingEvent===event.id)return;
   pendingEvent=event.id;
-  try{const data=await buffer('/audio/'+event.cue+'.ogg');if(latest?.soundEvent?.id!==event.id||paused||!level)return;
+  try{if(event.cue==='patrol-wheel'||event.cue==='patrol-vote'){const start=ctx.currentTime;for(let i=0;i<(event.cue==='patrol-vote'?3:2);i++){const tone=ctx.createOscillator(),gain=ctx.createGain();tone.type='triangle';tone.frequency.value=event.cue==='patrol-vote'?900:115;gain.gain.setValueAtTime(.035,start+i*.16);gain.gain.exponentialRampToValueAtTime(.001,start+i*.16+.09);tone.connect(gain).connect(master);effects.add(tone);tone.onended=()=>{effects.delete(tone);tone.disconnect();gain.disconnect();};tone.start(start+i*.16);tone.stop(start+i*.16+.1);}playedEvent=event.id;return;}const data=await buffer('/audio/'+event.cue+'.ogg');if(latest?.soundEvent?.id!==event.id||paused||!level)return;
    const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=data;gain.gain.value=.6;source.connect(gain).connect(master);effects.add(source);source.onended=()=>{effects.delete(source);source.disconnect();gain.disconnect();};source.start(0,0,Math.min(data.duration,1.5));playedEvent=event.id;
   }catch{}finally{if(pendingEvent===event.id)pendingEvent=null;}
  }
@@ -96,12 +96,12 @@ window.GameSound=(()=>{
   onComplete(fn){complete=fn;},
   init(display){gate.hidden=!display;if(display)for(let i=1;i<=43;i++)void load('/audio/voice/'+String(i).padStart(2,'0')+'.ogg').catch(()=>{});},
   sync(state){
-   latest=state;const track=['story','act1','act2'].includes(state.phase)?state.scene?.music:({crossing:'intro',credits:'intro',lineup:'intro',title:'intro'})[state.phase]||null;
+   latest=state;const track=['story','act1','act2','act3'].includes(state.phase)?state.scene?.music:({crossing:'intro',credits:'intro',lineup:'intro',title:'intro'})[state.phase]||null;
    const nextLevel=state.audio?.enabled===false?0:(state.audio?.volume??.45);
    const nextPaused=Boolean(state.paused);
    const breakMusic=state.scene?.musicBreak&&state.scene.elapsedMs>=2000;
    const nextTrack=breakMusic?null:track;
-   const nextBoost=state.phase==='story'&&state.scene?.musicBoost===1.6?1.6:1;
+   const nextBoost=state.phase==='act3'?.28:state.phase==='story'&&state.scene?.musicBoost===1.6?1.6:1;
    const changed=nextTrack!==desired||nextPaused!==paused||level!==nextLevel||musicBoost!==nextBoost;
    desired=nextTrack;paused=nextPaused;level=nextLevel;musicBoost=nextBoost;music.playbackRate=state.scene?.musicUrgent?1.12:1;
    const key=state.scene?.key||state.run+':'+state.phase;
