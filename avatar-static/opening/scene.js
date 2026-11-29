@@ -76,6 +76,7 @@ window.PrologueScene = (() => {
       const frames={mcgonagall:{neutral:0,smile:1,concerned:2},hagrid:{smile:0,embarrassed:1,neutral:2},dumbledore:{smile:0,amused:1,concerned:2}};
       const n=el('div','story-actor full-body-npc');n.dataset.npc=id;n.style.backgroundImage='url('+castle+id+'.webp)';n.style.backgroundPosition=((frames[id][expression]??0)*50)+'% 0';n.setAttribute('role','img');n.setAttribute('aria-label',name||id);return n;
     }
+    if(id==='cornelius')return img('/art/endgame/vane.webp',name,'story-actor sprout-actor');
     if(id==='pince')return img('/art/act3/pince.webp',name,'story-actor sprout-actor');
     if(id==='broom')return img('/art/act3/broom.webp',name,'story-actor broom-actor');
     if(id==='sprout')return img('/art/act2/sprout.webp',name,'story-actor sprout-actor');
@@ -180,7 +181,7 @@ window.PrologueScene = (() => {
       stage.dataset.shot=scene.id||scene.visual;
       if(chapterChanged&&scene.chapter!==7)stage.append(el('div','chapter-transition'));
       stage.dataset.chapter=scene.chapter||1;stage.dataset.framing=scene.framing||'medium';if(scene.darkHall)stage.classList.add('dark-hall');
-      stage.setAttribute('aria-label',scene.chapter===9?'Акт III · Запретный раздел':scene.chapter===8?'Акт II · Зимняя теплица':scene.chapter===7?'Акт I · Часовая башня':'Пролог · Сцена '+(scene.chapter||1));
+      stage.setAttribute('aria-label',scene.chapter===11?'Финал · Полночь':scene.chapter===10?'Акт IV · Межгодье':scene.chapter===9?'Акт III · Запретный раздел':scene.chapter===8?'Акт II · Зимняя теплица':scene.chapter===7?'Акт I · Часовая башня':'Пролог · Сцена '+(scene.chapter||1));
       const bg=background(scene).name;
       if(!['blackout','final-title'].includes(scene.visual))stage.append(img(background(scene).url,'','story-background'));
       if(scene.visual==='trolley') stage.append(img(art+'trolley.webp','Тележка с чемоданами','moving-trolley'));
@@ -191,7 +192,7 @@ window.PrologueScene = (() => {
       if(scene.castGroup)stage.append(group(scene));
       if(scene.sparkActor){const i=scene.cast.findIndex(p=>p.id===scene.sparkActor);const spark=el('div','wish-spark');spark.style.left=((i+.5)/scene.cast.length*100)+'%';stage.append(spark);}
       if(scene.confetti||scene.enchantedSnow){const dust=el('div',scene.confetti?'confetti':'enchanted-snow');for(let i=0;i<28;i++){const bit=el('i');bit.style.setProperty('--i',i);bit.style.setProperty('--x',((i*37)%100)+'%');dust.append(bit);}stage.append(dust);}
-      if(scene.clock){const clock=el('div','midnight-clock');clock.setAttribute('role','img');clock.setAttribute('aria-label',scene.visual==='clock'?'23:58 — 23:59':'23:59');clock.append(img(castle+'clock.webp','','clock-art'));const dial=el('div','clock-dial');const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];for(let i=1;i<=12;i++){const n=el('span','clock-number',roman[i-1]);const a=i*Math.PI/6;n.style.left=(50+43*Math.sin(a))+'%';n.style.top=(50-43*Math.cos(a))+'%';dial.append(n);}dial.append(el('span','clock-time',scene.visual==='clock'?'23:58':'23:59'));dial.append(el('i','hour-hand'),el('i','minute-hand'),el('i','clock-pin'));clock.append(dial);stage.append(clock);}
+      if(scene.clock){const clock=el('div','midnight-clock');clock.setAttribute('role','img');clock.setAttribute('aria-label',scene.clockTime||(scene.visual==='clock'?'23:58 — 23:59':'23:59'));clock.append(img(castle+'clock.webp','','clock-art'));const dial=el('div','clock-dial');const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];for(let i=1;i<=12;i++){const n=el('span','clock-number',roman[i-1]);const a=i*Math.PI/6;n.style.left=(50+43*Math.sin(a))+'%';n.style.top=(50-43*Math.cos(a))+'%';dial.append(n);}dial.append(el('span','clock-time',scene.clockTime||(scene.visual==='clock'?'23:58':'23:59')));dial.append(el('i','hour-hand'),el('i','minute-hand'),el('i','clock-pin'));clock.append(dial);stage.append(clock);}
       if(['celebration-star','star-trembles','final-flash'].includes(scene.visual))stage.append(el('div','magic-star'));
       if(['stars-fading','final-flash'].includes(scene.visual))stage.append(el('div','magic-veil'));
       if(scene.visual==='final-title'){const logo=el('div','final-logo');logo.append(img('/art/game-logo.webp','Хогвартс. Тайна последней полуночи'));stage.append(logo);}
@@ -218,7 +219,7 @@ window.PrologueScene = (() => {
   }
   function sync(scene,paused) {
     if(!stage?.isConnected || active!==scene?.key)return;
-    const time=stage.querySelector('.clock-time');if(time)time.textContent=scene.visual==='clock'&&scene.elapsedMs<4400?'23:58':'23:59';
+    const time=stage.querySelector('.clock-time');if(time){time.textContent=scene.clockTime||(scene.visual==='clock'&&scene.elapsedMs<4400?'23:58':'23:59');if(scene.clockTime){const [h,m]=scene.clockTime.split(':').map(Number);stage.querySelector('.hour-hand').style.transform='rotate('+((h%12)*30+m/2)+'deg)';stage.querySelector('.minute-hand').style.transform='rotate('+(m*6)+'deg)';}}
     // Seek from authoritative scene time after reload and resume; no repeated remounts.
     for(const a of stage.getAnimations({subtree:true})) {
       if(frozen.has(a))continue;

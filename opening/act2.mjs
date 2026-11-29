@@ -21,11 +21,11 @@ export const STEPS=[
  line('herb-intro','Профессор Спраут','Шкафчик открывается шестизначным кодом: это номера растений в порядке на полке слева направо. Пивз переставил горшки. Записки остались. Одну он, кажется, подменил.'),
  {id:'herb',kind:'herb',text:'Гербарий Спраут · Порядок на полке'},
  line('herb-open','Профессор Спраут','Именно так! Полынь с краю, потому что она любит одиночество. А Бубонтюбер… ну, у него характер.'),
- line('pot-intro','Профессор Спраут','Эликсир растопит лёд в корнях. Каждый получит листы моей Книги и ингредиенты. Читайте вслух, но чужие листы не подсматривайте. И не торопитесь. Хотя нет, торопитесь. Котёл остывает.'),
- {id:'pot-ready',kind:'ready',text:'Прочитайте свои листы. Договоритесь и нажмите «Готов».'},
+ line('pot-intro','Профессор Спраут','Эликсир растопит лёд в корнях. Возьмите бумажные листы моей Книги. Ингредиенты будут на телефонах. Читайте вслух, но чужие листы не подсматривайте. И не торопитесь. Хотя нет, торопитесь. Котёл остывает.'),
+ {id:'pot-ready',kind:'ready',text:'Прочитайте свои бумажные листы. Договоритесь и нажмите «Готов».'},
  {id:'pot',kind:'pot',text:'Эликсир Спраут'},
+ {id:'flower',kind:'flower',text:'Удары полуночи: 6 из 12',duration:35000},
  line('listen','Профессор Спраут','Слушайте.'),
- {id:'flower',kind:'flower',text:'Удары полуночи: 6 из 12',duration:11000},
  {id:'silence',kind:'vision',text:'',duration:1000},
  {id:'train-whistle',kind:'line',text:'',duration:4000},
  line('train','Дамблдор','Поезда в это время не ходят.'),
@@ -69,6 +69,6 @@ export function act2View(r,cast,id,host,now=Date.now()){const a=r.act2,s=step(r)
  if(s.kind==='shop')v.items=ITEMS.filter(i=>!a.inventory[i.id]);if(s.kind==='consent')v.answered=id in a.consent;if(s.kind==='choice')v.answered=id in a.choices;
  if(s.kind==='mirror'){v.mode=a.mode;v.text=a.cards[a.card].text;v.round=a.card+1;v.totalRounds=a.cards.length;v.own=a.cards[a.card].author===id;v.voted=id in a.votes;v.votesCast=Object.keys(a.votes).length;v.voters=r.lineup.filter(id=>id!==a.cards[a.card].author).length;v.options=[...r.lineup,'decoy'].filter(x=>x!==a.removed[id]).map(id=>({id,name:cast[id]||'Зеркало выдумало'}));if(a.mode==='reveal')v.result={correct:a.result.answer===a.result.author,name:cast[a.result.author]||'Зеркало выдумало'};if(a.mode==='tie'&&a.leader===id)v.tie=a.tied;}
  if(s.kind==='herb'){v.hints=INGREDIENTS.slice(0,a.herbHints);v.locked=Math.max(0,a.lockedUntil-t);v.nudge=t-a.at>=120000?'Начните с записок, где называется край полки.':'';}
- if(s.kind==='pot'||s.id==='pot-ready'){if(!host){v.sheets=sheetsFor(r.lineup.indexOf(id),r.lineup.length);v.buttons=buttonsFor(r.lineup.indexOf(id),r.lineup.length);}if(s.kind==='pot'){v.mode=a.mode;v.pot={...a.pot};v.version=a.roundVersion;v.hint=a.hint!=null?INGREDIENTS[a.hint]:null;v.revealSheets=a.revealSheets;if(a.failures>=6)v.rescue=recipe(a.pot).map(i=>INGREDIENTS[i]);}}
+ if(s.kind==='pot'||s.id==='pot-ready'){if(!host){v.buttons=buttonsFor(r.lineup.indexOf(id),r.lineup.length);}if(s.kind==='pot'){v.mode=a.mode;v.pot={...a.pot};v.version=a.roundVersion;v.hint=a.hint!=null?INGREDIENTS[a.hint]:null;v.revealSheets=a.revealSheets;if(a.failures>=6)v.rescue=recipe(a.pot).map(i=>INGREDIENTS[i]);}}
  const ability=p?.ability;if(ability&&!ability.spent&&((s.kind==='pot'&&a.mode==='input'&&!['cold_calc','leader_word'].includes(ability.id))||(s.kind==='mirror'&&((ability.id==='cold_calc'&&a.mode==='guess'&&!v.own&&!v.voted)||(ability.id==='leader_word'&&v.tie)))))v.ability=ability;
  return {act2:v};}

@@ -22,7 +22,7 @@ export const ABILITIES={
  'Лидер':{id:'leader_word',name:'Слово старосты',desc:'При ничьей выбрать направление тележки.'},
  'Творец':{id:'maker_touch',name:'Находчивость',desc:'Открыть первые три буквы расшифровки.'}};
 export function findings(r){const f=r.flags||{},notes=[];
- if(r.act1?.solved?.length===6||f.wordFound||r.phase==='act2'||r.phase==='act3')notes.push({title:'Сундук в башне',text:'Слово-ключ: ЗВЕЗДА'});
+ if(r.act1?.solved?.length===6||f.wordFound||r.phase==='act2'||['act3','act4','finale'].includes(r.phase))notes.push({title:'Сундук в башне',text:'Слово-ключ: ЗВЕЗДА'});
  if(f.herbSolved||r.act2?.index>15)notes.push({title:'Шкафчик Спраут',text:'Код: 715294'});
  if(f.cluesFound?.includes('scarf'))notes.push({title:'Отражение',text:'Зелёный шарф в поезде, огни платформы.'});
  if(f.registerSolved)notes.push({title:'Журнал выдачи',text:'Взято в 23:41. Подпись: Э. Г. Колонка посетителей.'});

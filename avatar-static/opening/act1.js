@@ -133,9 +133,9 @@ window.ActTwo=(()=>{
  const btn=(to,label,type,data={},cls='')=>{const b=window.GameUI.button(label,()=>call(type,typeof data==='function'?data():data));if(cls)b.classList.add(cls);b.disabled=state.paused;to.append(b);return b;};
  window.GameUI.inventory({owner:'act2',host,key:a.key,disabled:state.paused||busy,hidden:['end'].includes(a.kind)||a.id==='title',items:a.inventory.map(i=>({...i,image:itemArt(i.id),help:itemHelp[i.id],usable:a.kind==='pot'&&a.mode==='input'})),onUse:item=>call('use',{item})});
  const background=art+(['pot','flower'].includes(a.kind)||['pot-intro','pot-ready','listen'].includes(a.id)?'brew':['herb','shop'].includes(a.kind)||['herb-intro','herb-open','vendor'].includes(a.id)?'herbarium':['mirror','consent','choice'].includes(a.kind)||['mirror-intro','vision','reflection'].includes(a.id)?'mirror':'greenhouse')+'.webp';
- if(a.kind==='line'&&a.id!=='title'){
+ if((a.kind==='line'&&a.id!=='title')||a.kind==='flower'){
   signature='';
-  if(host){const scene={...state.scene,key:a.key,id:a.id,chapter:8,visual:'castle-dialogue',backgroundUrl:background,speaker:a.speaker,text:a.text,actor:({'Профессор Спраут':'sprout','Дамблдор':'dumbledore','Продавщица':'vendor'})[a.speaker],expression:'smile',cast:a.cast||[]};window.PrologueScene.render(scene,parent);window.PrologueScene.sync(scene,state.paused);}
+  if(host){const scene={...state.scene,key:a.key,id:a.id,chapter:8,visual:a.kind==='flower'?'clock-stopped':'castle-dialogue',clock:a.kind==='flower',clockTime:'23:59',backgroundUrl:background,speaker:a.kind==='flower'?'':a.speaker,text:a.kind==='flower'?'':a.text,actor:({'Профессор Спраут':'sprout','Дамблдор':'dumbledore','Продавщица':'vendor'})[a.speaker],expression:'smile',cast:a.cast||[]};window.PrologueScene.render(scene,parent);window.PrologueScene.sync(scene,state.paused);}
   else if(!parent.querySelector('.act-waiting'))parent.replaceChildren(window.GameUI.waiting('Зимняя теплица'));
   return;
  }
@@ -173,7 +173,6 @@ window.ActTwo=(()=>{
  if(a.hints.length)copy.append(el('p','a2-reveal','Начало полки: '+a.hints.join(' → ')));
  if(!host){const form=el('form','a2-code-form'),input=el('input','a2-code');input.inputMode='numeric';input.maxLength=6;input.placeholder='Код шкафчика';input.setAttribute('aria-label','Код шкафчика');input.value=draft;input.oninput=()=>{draft=input.value.replace(/\D/g,'').slice(0,6);input.value=draft;};input.disabled=!!a.locked;form.onsubmit=e=>{e.preventDefault();if(!a.locked)call('code',{code:draft});};form.append(input);btn(form,a.locked?'Замок отдыхает 20 секунд':'Открыть','code',()=>({code:draft})).disabled=!!a.locked||state.paused;copy.append(form);if(a.hints.length<3)btn(copy,'Нужна помощь · 1 мон.','propose',{target:'herbHint'});}
  }
- if(a.sheets){const sheets=el('div','a2-sheets');for(const s of a.sheets){const sheet=el('details','a2-sheet');sheet.open=a.id==='pot-ready';sheet.append(el('summary','',`${s.id}. ${s.name}`),el('p','',s.text));sheets.append(sheet);}stage.append(sheets);}
  if(a.kind==='pot'){
  const p=a.pot,colors=['Синий','Зелёный','Красный','Жёлтый'];
  if(host){const pot=el('div','a2-cauldron-art');pot.dataset.steam=p.steam;pot.dataset.bubbles=p.bubbles;pot.dataset.frost=!!p.frost;pot.dataset.glow=!!p.glow;
@@ -187,7 +186,7 @@ window.ActTwo=(()=>{
  if(a.mode!=='input')copy.append(el('p','a2-reveal',a.mode==='success'?'Получилось!':'Котёл остыл. Попробуем снова.'));
  if(!host&&a.mode==='input'){const ingredients=el('div','a2-ingredients');for(const b of a.buttons){const button=btn(ingredients,'','ingredient',{ingredient:b.id,version:a.version},'a2-ingredient');button.append(img(art+'plant-'+plants[b.id]+'.webp','',''),el('span','',b.name));}copy.append(ingredients);btn(copy,'Подсказка · 1 мон.','propose',{target:'potHint'});}
  }
- if(a.kind==='flower')stage.append(el('div','a2-flower','✧'));
+
  if(!host&&a.ability){const b=el('details','a2-ability');b.append(el('summary','',a.ability.name),el('p','',a.ability.desc));if(a.tie){b.open=true;for(const id of a.tie)btn(b,a.options.find(o=>o.id===id)?.name||id,'ability',{answer:id});}else if(a.ability.id==='maker_touch'){b.append(el('p','','Это сменит рецепт в текущем раунде. Уже добавленные ингредиенты сбросятся.'));btn(b,'Подтверждаю: сменить рецепт','ability',{confirm:true});}else btn(b,'Применить','ability');root.append(b);}
  if(a.vote){const vote=el('aside','act-vote'+(!host&&a.vote.voted?' vote-answered':''));vote.append(el('h2','vote-title',`Общая покупка · ${a.vote.cost} мон.`),el('p','vote-progress',`За: ${a.vote.yes}, против: ${a.vote.no}`));if(!host&&!a.vote.voted){const controls=el('div','vote-buttons');btn(controls,'За','vote',{voteId:a.vote.id,yes:true});btn(controls,'Против','vote',{voteId:a.vote.id,yes:false});vote.append(controls);}root.append(vote);}
  // Preserve focused code entry and expanded sheets across room polling.

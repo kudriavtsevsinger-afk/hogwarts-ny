@@ -93,17 +93,17 @@ async function create() {
   accept(await api());
 }
 function accept(next) {
-  if(state&&(state.phase!==next.phase||state.act?.key!==next.act?.key||state.act2?.key!==next.act2?.key||state.act3?.key!==next.act3?.key))error();
+  if(state&&(state.phase!==next.phase||state.act?.key!==next.act?.key||state.act2?.key!==next.act2?.key||state.act3?.key!==next.act3?.key||state.endgame?.key!==next.endgame?.key))error();
   state = next;
   if(state.phase!=='act1')window.ActOne?.hide?.();
-  if(!['act1','act2','act3'].includes(state.phase))window.GameUI?.hideInventory();
+  if(!['act1','act2','act3','act4','finale'].includes(state.phase))window.GameUI?.hideInventory();
   window.GameJournal?.render(host?null:state.journal);
   let bank=document.querySelector('#team-bank');
   if(!bank){bank=element('aside','','team-bank');bank.id='team-bank';bank.setAttribute('role','status');bank.setAttribute('aria-live','polite');bank.setAttribute('aria-atomic','true');const icon=element('span','✦','bank-coin');icon.setAttribute('aria-hidden','true');bank.append(icon,element('span','Общий банк','bank-label'),element('strong','','bank-amount'));const hud=element('div','','game-hud');hud.id='game-hud';const roster=element('div','','team-roster');roster.id='team-roster';roster.setAttribute('role','group');roster.setAttribute('aria-label','Участники');hud.append(roster,bank);document.body.append(hud);}
   bank.hidden=!state.bank;
   const hud=document.querySelector('#game-hud'),roster=document.querySelector('#team-roster');
-  hud.hidden=!state.bank||Boolean(host&&(state.act&&['title','end','black'].includes(state.act.kind)||state.act2&&(state.act2.id==='title'||state.act2.kind==='end')||state.act3&&['title','end','black'].includes(state.act3.kind)||state.scene&&['blackout','final-title'].includes(state.scene.visual)));
-  const members=host && ['lineup','title','story','act1','act2','act3'].includes(state.phase)?(state.act3?.cast || state.act2?.cast || state.scene?.cast || state.lineup || []):[];
+  hud.hidden=!state.bank||Boolean(host&&(state.act&&['title','end','black'].includes(state.act.kind)||state.act2&&(state.act2.id==='title'||state.act2.kind==='end')||state.act3&&['title','end','black'].includes(state.act3.kind)||state.endgame&&['title','end','black','credits','memorial'].includes(state.endgame.kind)||state.scene&&['blackout','final-title'].includes(state.scene.visual)));
+  const members=host && ['lineup','title','story','act1','act2','act3','act4','finale'].includes(state.phase)?(state.endgame?.cast || state.act3?.cast || state.act2?.cast || state.scene?.cast || state.lineup || []):[];
   roster.hidden=!members.length;
   const rosterKey=members.map(p=>p.id+':'+p.name).join('|');
   if(roster.dataset.members!==rosterKey){roster.dataset.members=rosterKey;roster.replaceChildren(...members.map(p=>{const avatar=element('span','','team-avatar');avatar.title=p.name;avatar.append(image(p.id,p.name));return avatar;}));}
@@ -225,6 +225,7 @@ function render() {
     if (!host) adminControls();
     return;
   }
+  if(['act4','finale'].includes(state.phase)){window.Endgame.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);});if(!host)adminControls();return;}
   if(state.phase==='act3'){window.ActThree.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);});if(!host)adminControls();return;}
   if(state.phase==='act2'){window.ActTwo.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);});if(!host)adminControls();return;}
   if(state.phase==='act1'){

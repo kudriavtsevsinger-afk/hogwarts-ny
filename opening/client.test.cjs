@@ -92,3 +92,20 @@ test('Act III schedules three bells despite polling delay and cuts the ninth at 
  sound.sync(s);assert.equal(starts.length,12,'polling does not repeat strikes');
  sound.sync({...s,scene:{id:'cut',key:'act3:41',music:null,soundCut:true,elapsedMs:100}});assert.equal(stops.length,12,'blackout cancels every bell harmonic');
 });
+
+for(const [count,interval,duration] of [[6,5,35000],[12,2.5,37000]])test(`All ${count} bell strikes fit before the next scene without tail truncation`,async()=>{
+ const starts=[],stops=[],ends=[],button={},gate={querySelector:()=>button};
+ class Audio{play(){return Promise.resolve();}pause(){}}
+ class Context{
+  constructor(){this.currentTime=100;this.destination={};}resume(){return Promise.resolve();}suspend(){return Promise.resolve();}
+  createGain(){return{gain:{value:0,setValueAtTime(){},setTargetAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){return this;},disconnect(){}};}
+  createOscillator(){return{frequency:{value:0},connect(x){return x;},disconnect(){},start(t){starts.push(t);},stop(t){if(t===undefined)stops.push(true);else ends.push(t);}};}
+ }
+ const c=vm.createContext({Audio,window:{AudioContext:Context},document:{querySelector:()=>gate},performance:{now:()=>0},setInterval:()=>1,clearInterval(){},setTimeout:f=>{f();return 1;},clearTimeout(){}});
+ vm.runInContext(source('sound.js'),c);const sound=c.window.GameSound;
+ sound.sync({run:'r',phase:'lobby'});button.onclick();await flush();
+ const s={run:'r',phase:count===6?'act2':'finale',scene:{id:'bells',key:'sequence:'+count,cue:'bell-sequence',bellCount:count,bellInterval:interval,music:null,elapsedMs:600}};
+ sound.sync(s);assert.equal(starts.length,count*4);assert.deepEqual([...new Set(starts)],Array.from({length:count},(_,i)=>100+i*interval));
+ sound.sync(s);assert.equal(starts.length,count*4,'polling must not double a strike');
+ assert(Math.max(...ends)+1.999<100+duration/1000,'last bell has time to decay before transition');
+});

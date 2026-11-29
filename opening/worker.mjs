@@ -1,4 +1,5 @@
-import {beginAct3,tickAct3,act3Action,act3View} from './act3.mjs';
+import {beginEndgame,tickEndgame,endgameAction,endgameView,resumeEndgame} from './endgame.mjs';
+import {beginAct3,tickAct3,act3Action,act3View,step as act3Step} from './act3.mjs';
 import {findings} from './act3-rules.mjs';
 import {beginAct2,tickAct2,act2Action,act2View,step as act2Step} from './act2.mjs';
 import { questions, score } from './quiz.mjs';
@@ -37,6 +38,7 @@ function lineupAt(room) { return room.revealAt + room.lineup.length * CARD_MS; }
 function titleAt(room) { return lineupAt(room) + LINEUP_MS; }
 function phase(room, now = Date.now()) {
   now = room.pausedAt ?? now;
+  if (['act4','finale'].includes(room.phase)) return room.phase;
   if (room.phase === 'act3') return 'act3';
   if (room.phase === 'act2') return 'act2';
   if (room.phase === 'act1') return 'act1';
@@ -100,7 +102,8 @@ function view(room, auth) {
     }
   }
   if(current==='act1' && (host||player))Object.assign(state,act1View(room,cast,player?.id,host,now));
-  if(current==='act2'&&(host||player)){Object.assign(state,act2View(room,cast,player?.id,host,now));if(host)state.scene={id:state.act2.id,key:state.act2.key,elapsedMs:now-room.act2.at,music:state.act2.kind==='pot'?'joy':'ambient-3',...(state.act2.kind==='flower'?{music:null,cue:'midnight-three'}:{}),...(state.act2.id==='silence'?{music:null,soundCut:true}:{}),...(state.act2.id==='train-whistle'?{music:null,cue:'train-whistle',cueDuration:4}:{})};}
+  if(current==='act2'&&(host||player)){Object.assign(state,act2View(room,cast,player?.id,host,now));if(host)state.scene={id:state.act2.id,key:state.act2.key,elapsedMs:(room.pausedAt??now)-room.act2.at,music:state.act2.kind==='pot'?'joy':'ambient-3',...(state.act2.kind==='flower'?{music:null,cue:'bell-sequence',bellCount:6,bellInterval:5,clock:true,clockTime:'23:59',visual:'clock-stopped'}:{}),...(state.act2.id==='silence'?{music:null,soundCut:true}:{}),...(state.act2.id==='train-whistle'?{music:null,cue:'train-whistle',cueDuration:4}:{})};}
+  if(['act4','finale'].includes(current)&&(host||player))Object.assign(state,endgameView(room,cast,player?.id,host,now));
   if(current==='act3'&&(host||player))Object.assign(state,act3View(room,cast,player?.id,host,now));
   if(player&&['act1','act2'].includes(current))state.journal=findings(room);
   return state;
@@ -160,6 +163,8 @@ export class OpeningRoom {
           if(tickAct2(latest))dirty=true;
           if(latest.phase==='act2'&&act2Step(latest)?.kind==='end'&&latest.pausedAt==null){beginAct3(latest);dirty=true;}
           if(tickAct3(latest))dirty=true;
+          if(latest.phase==='act3'&&act3Step(latest)?.kind==='end'&&latest.pausedAt==null){beginEndgame(latest);dirty=true;}
+          if(tickEndgame(latest))dirty=true;
           if(dirty)await txn.put('room',latest);return latest;
         });
         if (action === 'state') return json(view(room, auth));
@@ -179,7 +184,7 @@ async function applyAction(txn, room, action, auth, input) {
   room.bank ||= createBank();
   if(action==='act'){
     const player=[...room.players.values()].find(p=>p.token===auth);
-    if(room.phase==='act3')act3Action(room,player,input.type,input);else if(room.phase==='act2')act2Action(room,player,input.type,input);else act1Action(room,player,input.type,input);await txn.put('room',room);return json(view(room,auth));
+    if(['act4','finale'].includes(room.phase))endgameAction(room,player,input.type,input);else if(room.phase==='act3')act3Action(room,player,input.type,input);else if(room.phase==='act2')act2Action(room,player,input.type,input);else act1Action(room,player,input.type,input);await txn.put('room',room);return json(view(room,auth));
   }
   const advance=(pos)=>{room.phase='story';room.storyIndex=pos.index+1;room.storyStartedAt=Date.now();};
   const advanceWhenReady=(pos,responses)=>{if(room.lineup.every(id=>Object.hasOwn(responses,id)))advance(pos);};
@@ -257,11 +262,13 @@ async function applyAction(txn, room, action, auth, input) {
     if(room.act1){const delta=Date.now()-room.pausedAt;room.act1.startedAt+=delta;if(room.act1.noteReadAt!=null)room.act1.noteReadAt+=delta;if(room.act1.chimes){room.act1.chimes.modeAt+=delta;room.act1.chimes.deadline+=delta;if(room.act1.chimes.last)room.act1.chimes.last.at+=delta;}if(room.act1.vote)room.act1.vote.until+=delta;if(room.act1.event)room.act1.event.at+=delta;for(const id of Object.keys(room.act1.hunt?.lastTap||{}))room.act1.hunt.lastTap[id]+=delta;}
     if(room.act2){const d=Date.now()-room.pausedAt;room.act2.at+=d;if(room.act2.deadline)room.act2.deadline+=d;if(room.act2.lockedUntil)room.act2.lockedUntil+=d;if(room.act2.vote)room.act2.vote.until+=d;}
     if(room.act3){const d=Date.now()-room.pausedAt,a=room.act3;a.at+=d;if(a.deadline)a.deadline+=d;if(a.testLock)a.testLock+=d;if(a.vote)a.vote.until+=d;if(a.event)a.event.at+=d;if(a.patrol)a.patrol.until+=d;}
+    resumeEndgame(room,Date.now()-room.pausedAt);
     delete room.pausedAt;
   } else if (action === 'restart') {
-    room.bank=createBank();delete room.act1;delete room.act2;delete room.act3;delete room.flags;for(const p of room.players.values()){delete p.ability;delete p.flags;}
+    room.bank=createBank();delete room.act1;delete room.act2;delete room.act3;delete room.endgame;delete room.flags;for(const p of room.players.values()){delete p.ability;delete p.flags;}
     room.phase = 'lobby';
-    delete room.revealAt; delete room.lineup; delete room.pausedAt;
+    delete room.revealAt; delete room.lineup; resumeEndgame(room,Date.now()-room.pausedAt);
+    delete room.pausedAt;
     delete room.storyIndex; delete room.storyStartedAt; delete room.introductions; delete room.tickets; delete room.sweets; delete room.wishes;
     room.run = token();
     for (const p of room.players.values()) p.answers = [];

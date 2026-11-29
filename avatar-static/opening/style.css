@@ -516,3 +516,41 @@ body[data-phase="act3"] .admin-console{position:relative;width:min(580px,92vw);m
 .act-three[data-kind="page"] .act-copy{display:none}.act-three[data-kind="patrol"] .act-main{gap:14px;padding-bottom:200px}.act-three[data-kind="patrol"] .act-heading{font-size:32px}.act-phone.act-three .act-main{padding:0}.act-phone .interyear-page{width:100%;padding:26px 20px}.act-phone .interyear-page h2{font-size:29px}.act-phone .interyear-page p{font-size:17px}.act-phone.act-three .act-item .item-art{height:150px}.act-phone .act-answer-form{width:100%}.act-three .patrol-protection[hidden]{display:none}
 @media(max-height:760px) and (min-width:900px){.patrol-board{gap:5px;padding:12px}.patrol-cell{height:7svh}.act-three[data-kind="patrol"] .act-main{padding-top:80px;padding-bottom:150px}.act-three .interyear-page{padding:20px 35px}.interyear-page p{font-size:18px}.testimony-wall img{height:42svh}}
 @media(prefers-reduced-motion:reduce){.testimony-wall.checking figure{animation:none}}
+
+/* Endgame keeps the same scene shell; these are puzzle objects only. */
+body[data-phase="act4"] #screen,body[data-phase="finale"] #screen{width:100%;max-width:none;padding:0;display:block;min-height:100svh}
+body.host[data-phase="act4"] #screen,body.host[data-phase="finale"] #screen{height:100dvh}
+.endgame .act-items{grid-template-columns:repeat(4,minmax(0,1fr));width:min(1180px,92vw)}
+.endgame .act-item .item-art{height:clamp(100px,18vh,210px);object-fit:contain}
+.endgame.act-phone .act-items{width:100%;grid-template-columns:1fr 1fr}
+.endgame.act-phone{padding-bottom:150px}
+.endgame .act-answer-form{display:grid;gap:18px;width:min(540px,100%)}
+.endgame .act-answer-form input,.endgame .act-answer-form select{width:100%;min-height:52px;padding:14px;font:inherit;color:#f5ead2;background:#111e29;border:1px solid #b9a36b66;border-radius:9px}
+.endgame .act-field{display:grid;gap:9px;font-size:16px;line-height:1.5}
+.frozen-snow{position:absolute;inset:0;pointer-events:none}.frozen-snow i{position:absolute;width:4px;height:4px;border-radius:50%;background:#ecf6ff;box-shadow:0 0 7px #ddf4ff}
+.station-paper{position:absolute;left:12%;bottom:28%;transform:rotate(-7deg);padding:15px 30px;background:#cdbd96;color:#403628;font-family:Georgia,serif;box-shadow:0 6px 15px #0009;font-size:clamp(17px,2vw,30px)}
+.whisper-fragments{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0 30px}.whisper-fragment{font:24px Georgia,serif;letter-spacing:.13em;color:#edce91;padding:20px 16px;border-bottom:1px solid #c8a65a66}
+.whisper-mark,.archive-seal{font-size:clamp(100px,20vh,220px);color:#e5c581;text-shadow:0 0 40px #d6b76a77;animation:whisper-breathe 4s ease-in-out infinite}
+@keyframes whisper-breathe{50%{opacity:.4}}
+.locker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(620px,65vh);padding:18px;background:#0b1015dc;border:1px solid #9b8559;border-radius:8px;box-shadow:0 20px 100px #000b}
+.locker-door{position:relative;display:grid;place-items:center;aspect-ratio:1.25;background:linear-gradient(120deg,#25313b,#101a22);border:2px solid #746344;box-shadow:inset 0 0 0 6px #131c24,inset 0 0 30px #0009;border-radius:3px;transition:background .15s,border-color .15s,box-shadow .15s}
+.locker-number{font:clamp(24px,4vh,42px) Georgia,serif;color:#d8bc7d}.locker-handle{position:absolute;right:13%;top:45%;height:27%;width:8px;border-radius:3px;background:linear-gradient(90deg,#5f4b2c,#cfb577,#645132)}
+.locker-door.lit{background:#816733;border-color:#ffe8ac;box-shadow:0 0 35px #ffd870,inset 0 0 30px #d4aa4a}.locker-door.open{background:#05090c;border-color:#718d7b}.locker-door.open .locker-number{opacity:.3}
+.locker-controls,.burner-controls,.voice-options{display:grid;gap:12px;width:100%;margin:20px 0}.ticket-initials{font:clamp(60px,10vh,120px) Georgia,serif;color:#e3c587;text-shadow:0 4px 20px #000}
+.archive-documents{display:grid;gap:12px;width:100%;margin:18px 0}.archive-document{padding:18px;border:1px solid #b0985c66;border-radius:8px;background:#101c26e8;font-size:17px;line-height:1.65}.archive-document summary{font-family:Georgia,serif;color:#e8d3a3;cursor:pointer}.archive-margin{color:#d9bd83;border-top:1px solid #b0985c44;padding-top:14px}
+.boss-composition{position:relative;width:min(1150px,88vw);height:62vh}.boss-figure{position:absolute;left:0;bottom:-8vh;height:78vh;width:40%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 12px 20px #000)}
+.ritual-ring{position:absolute;right:4%;top:12%;width:min(47vw,54vh);aspect-ratio:1;border-radius:50%;border:4px double #c8ae6c;box-shadow:0 0 25px #9cb4ed77,inset 0 0 60px #181f4d;background:#0c1421b8;transition:opacity .6s}.ritual-ring.quiet{box-shadow:none;opacity:.65}
+.ritual-burner{position:absolute;width:100px;display:flex;align-items:center;flex-direction:column;color:#ffe5a7;transform:translate(-50%,-50%)}
+.ritual-burner[data-burner="0"]{left:50%;top:0}.ritual-burner[data-burner="1"]{left:100%;top:50%}.ritual-burner[data-burner="2"]{left:50%;top:100%}.ritual-burner[data-burner="3"]{left:0;top:50%}
+.ritual-symbol{font:44px Georgia,serif}.ritual-burner small{font:15px Georgia,serif}.ritual-flame{width:24px;height:42px;background:linear-gradient(#fff7c5,#e0a22e 60%,#9c462d);border-radius:55% 45% 40% 40%;box-shadow:0 0 30px #e9a858;animation:fire-dance .9s ease-in-out infinite alternate}.extinguished .ritual-flame{opacity:0}.extinguished{color:#819295}.protected{color:#a6ead2}.protected .ritual-symbol{text-shadow:0 0 15px #5deeb3}
+@keyframes fire-dance{to{transform:scale(.8,1.12);opacity:.7}}
+.voices-villain{height:66vh;width:100%;display:flex;justify-content:center}.voices-villain img{height:100%;max-width:70vw;object-fit:contain;filter:drop-shadow(0 0 45px #5b569b88)}
+.voice-question{font-size:22px;line-height:1.55}.private-wish{font:italic 24px/1.6 Georgia,serif;color:#f1dbad;padding:40px 14px;text-align:center}
+.ending-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;width:min(1000px,85vw)}.ending-choice{padding:32px;background:#0b1422df;border:1px solid #b69a5d77;border-radius:12px}.ending-choice h2{font:26px/1.3 Georgia,serif;color:#ecd49c}.ending-choice p{font-size:18px;line-height:1.6}.ending-choice .act-button{width:100%}
+.endgame.act-phone .ending-choices{width:100%;grid-template-columns:1fr;gap:16px}.seal-symbol{font:clamp(140px,30vh,300px) Georgia,serif;color:#d8e8ff;text-shadow:0 0 60px #9ebfec}
+.memorial-name{font:clamp(30px,4.5vw,68px) Georgia,serif;letter-spacing:.09em;text-align:center;text-shadow:0 3px 20px #000}.memorial-note{font:italic clamp(22px,3vw,44px) Georgia,serif;text-align:center}.endgame[data-kind="memorial"]{background-blend-mode:multiply;background-color:#111a26b0}
+.closing-credits{text-align:center}.credits-logo{width:min(600px,65vw);max-height:25vh;object-fit:contain;margin-bottom:20px}.credits-name{font:24px/1.5 Georgia,serif;margin:6px}.personal-guest{position:absolute;left:7%;bottom:20%;width:30%;height:67%;margin:0}.personal-guest img{width:100%;height:95%;object-fit:contain;object-position:bottom}.personal-guest figcaption{text-align:center;font:22px Georgia,serif;color:#f0d69a}
+@media(max-width:700px){.endgame.act-phone .act-item{padding:14px}.endgame.act-phone .act-item h2{font-size:18px}.endgame.act-phone .act-item p{font-size:15px}.endgame.act-phone .act-main{padding-top:0}.endgame.act-phone .act-copy{padding-bottom:15px}.archive-document{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.whisper-mark,.ritual-flame{animation:none}}
+
+body[data-phase="act4"] .admin-console,body[data-phase="finale"] .admin-console{position:relative;width:min(580px,92vw);margin:15px auto 30px}

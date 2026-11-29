@@ -31,10 +31,11 @@ window.GameSound=(()=>{
   if(!unlocked||paused||!level||!ctx||pendingCue===sceneKey||playedCue===sceneKey)return;
   const key=sceneKey;pendingCue=key;
   try{
-   if(['midnight-three','act3-bells','library-echo'].includes(scene.cue)){
+   if(['midnight-three','act3-bells','library-echo','bell-sequence'].includes(scene.cue)){
     const elapsed=scene.id==='first-bell'||(scene.elapsedMs||0)<2000?0:(scene.elapsedMs||0)/1000;
-    for(let strike=0;strike<(scene.cue==='library-echo'?1:3);strike++){
-     const delay=strike*5-elapsed;if(delay<-.25)continue;
+    const count=scene.cue==='bell-sequence'?Math.max(1,Math.min(12,scene.bellCount||1)):scene.cue==='library-echo'?1:3;
+    for(let strike=0;strike<count;strike++){
+     const delay=strike*(scene.bellInterval||5)-elapsed;if(delay<-.25)continue;
      const start=ctx.currentTime+Math.max(0,delay);
      for(const [ratio,amp] of [[1,.3],[2.01,.13],[2.76,.07],[4.07,.035]]){
       const tone=ctx.createOscillator(),gain=ctx.createGain();tone.frequency.value=130.81*ratio;
@@ -96,12 +97,12 @@ window.GameSound=(()=>{
   onComplete(fn){complete=fn;},
   init(display){gate.hidden=!display;if(display)for(let i=1;i<=43;i++)void load('/audio/voice/'+String(i).padStart(2,'0')+'.ogg').catch(()=>{});},
   sync(state){
-   latest=state;const track=['story','act1','act2','act3'].includes(state.phase)?state.scene?.music:({crossing:'intro',credits:'intro',lineup:'intro',title:'intro'})[state.phase]||null;
+   latest=state;const track=['story','act1','act2','act3','act4','finale'].includes(state.phase)?state.scene?.music:({crossing:'intro',credits:'intro',lineup:'intro',title:'intro'})[state.phase]||null;
    const nextLevel=state.audio?.enabled===false?0:(state.audio?.volume??.45);
    const nextPaused=Boolean(state.paused);
    const breakMusic=state.scene?.musicBreak&&state.scene.elapsedMs>=2000;
    const nextTrack=breakMusic?null:track;
-   const nextBoost=state.phase==='act3'?.28:state.phase==='story'&&state.scene?.musicBoost===1.6?1.6:1;
+   const nextBoost=['act4','finale'].includes(state.phase)?(state.scene?.musicBoost??.35):state.phase==='act3'?.28:state.phase==='story'&&state.scene?.musicBoost===1.6?1.6:1;
    const changed=nextTrack!==desired||nextPaused!==paused||level!==nextLevel||musicBoost!==nextBoost;
    desired=nextTrack;paused=nextPaused;level=nextLevel;musicBoost=nextBoost;music.playbackRate=state.scene?.musicUrgent?1.12:1;
    const key=state.scene?.key||state.run+':'+state.phase;
