@@ -73,6 +73,59 @@ window.GameUI=(()=>{
  return{el,image,button,copy,activity,shopItem,waiting,inventory,hideInventory,mount,phonePrompt};
 })();
 
+/* One expression vocabulary and one sprite renderer across all acts. */
+window.CharacterArt=(()=>{
+ const sheet=(frames,framed=false)=>({frames,framed,url:null});
+ const sheets={
+  sprout:sheet({neutral:1,smile:0,amused:0,concerned:1,sad:1,surprised:2}),
+  pince:sheet({neutral:0,angry:0,concerned:1,surprised:1,smile:2,amused:2}),
+  vendor:sheet({neutral:0,smile:0,concerned:1,surprised:1,sad:1,amused:2}),
+  caretaker:sheet({neutral:0,smile:0,concerned:1,sad:1,relieved:2}),
+  conductor:sheet({neutral:1,smile:0,amused:0,angry:1,concerned:2,sad:2}),
+  filch:sheet({neutral:0,concerned:0,angry:1,surprised:1,smile:2,amused:2}),
+  peeves:sheet({neutral:0,smile:0,amused:0,angry:1,concerned:1,sad:2,resigned:2}),
+  cornelius:sheet({neutral:0,smile:0,amused:0,angry:1,concerned:1,sad:2}),
+  broom:sheet({neutral:0,angry:0,concerned:1,sad:1,smile:2,amused:2},true),
+  leticia:sheet({neutral:0,smile:0,amused:0,angry:1,concerned:2,sad:2},true),
+  thorn:sheet({neutral:0,angry:0,concerned:0,surprised:1,smile:2,amused:2},true),
+  portrait:sheet({neutral:1,smile:0,concerned:1,amused:2},true)
+ };
+ const byId={
+  'cat-reaction':'angry','conductor-filch':'angry','conductor-boarding':'neutral',
+  'caretaker-count':'smile','caretaker-tickets':'smile','caretaker-friendship':'smile','caretaker-farewell':'relieved',
+  'vendor-sweets':'smile','vendor-soap':'amused','vendor-brave':'amused','vendor-ready':'smile','vendor-share':'smile',
+  'vendor-greeting':'amused','vendor-offer':'smile','vendor-farewell':'concerned',
+  'mcgonagall-warning':'concerned','mcgonagall-advice':'neutral',
+  'peeves-start':'amused','peeves-six':'resigned','peeves-ten':'angry','peeves-result':'resigned',
+  'portrait-greeting':'smile','dumbledore-key':'smile','chime-explanation':'concerned','chime-won':'amused','end-mystery':'concerned',
+  'sprout':'concerned','plan':'concerned','mirror-intro':'smile','station':'surprised','herb-intro':'concerned','herb-open':'smile','pot-intro':'smile','listen':'surprised','express':'surprised',
+  'pince-quiet':'angry','pince-books':'concerned','pince-page':'concerned','pince-plan':'angry','vendor-quiet':'concerned','vendor-sorry':'concerned','vendor-leave':'concerned',
+  'ledger':'neutral','ledger-ice':'angry','ledger-key':'amused','ledger-read':'concerned','ledger-outsider':'concerned','ledger-initials':'angry',
+  'patrol-no':'angry','patrol-key':'amused','patrol-guards':'concerned','patrol-start':'angry','patrol-finish':'smile','portraits-intro':'angry','portraits-rule':'angry',
+  'broom-spine':'angry','broom-wait':'sad','broom-gone':'sad','page-name':'concerned','page-truth':'concerned',
+  'laboratory-0':'amused','laboratory-1':'amused','laboratory-2':'angry','laboratory-4':'angry','laboratory-5':'concerned','laboratory-7':'angry','laboratory-8':'angry','laboratory-9':'angry',
+  'barrier-fall-0':'angry','voices-intro-0':'amused','voices-won-0':'concerned','voices-won-2':'concerned','voices-won-3':'sad','deal-0':'concerned','deal-1':'sad','deal-2':'concerned','deal-3':'sad',
+  'stop-end-0':'sad','enter-end-0':'smile','enter-end-1':'amused','enter-end-3':'smile'
+ };
+ function expression(s){
+  if(s.actor==='conductor'&&s.chapter>=10)return 'sad';
+  if(s.actor==='vendor'&&s.chapter>=10)return s.id==='vendor-0'?'smile':'concerned';
+  if(s.actor==='caretaker'&&s.chapter>=10)return s.id==='farewell-6'?'relieved':'sad';
+  if(s.actor==='vendor'&&s.chapter===8)return 'concerned';
+  if(s.actor==='pince'&&s.id==='station')return 'concerned';
+  if(s.actor==='peeves'&&s.id==='peeves-result'&&s.text?.startsWith('Вы безнадёжны'))return 'angry';
+  return byId[s.id]||s.expression||'neutral';
+ }
+ function create(id,name,mood='neutral',cls=''){
+  const d=sheets[id];if(!d)return null;
+  const n=document.createElement('div');n.className='emotion-sprite '+cls+(d.framed?' emotion-framed':'');
+  n.dataset.npc=id;n.dataset.expression=mood;n.style.backgroundImage='url(/art/emotions/'+id+'.webp)';
+  n.style.backgroundPosition=((d.frames[mood]??d.frames.neutral)*50)+'% 0';
+  n.setAttribute('role','img');n.setAttribute('aria-label',name||id);return n;
+ }
+ return{create,expression,sheets};
+})();
+
 /* Full-screen illustrated scene. All dialogue sits over the lower edge. */
 window.PrologueScene = (() => {
   const art = '/art/scene-01/';
@@ -96,6 +149,7 @@ window.PrologueScene = (() => {
   const el = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls;if(text)n.textContent=text;return n; };
   function img(src, alt, cls) { const n=el('img',cls);n.src=src;n.alt=alt||'';n.draggable=false;return n; }
   function portrait(id, name, expression='neutral') {
+    const illustrated=window.CharacterArt.create(id,name,expression,'story-actor full-body-npc');if(illustrated){if(id==='filch'){illustrated.classList.add('filch-actor');illustrated.alt='Филч с кошкой';illustrated.setAttribute('aria-label','Филч с кошкой');}if(['sprout','pince','cornelius'].includes(id))illustrated.classList.add('sprout-actor');return illustrated;}
     if(['mcgonagall','hagrid','dumbledore'].includes(id)){
       const frames={mcgonagall:{neutral:0,smile:1,concerned:2},hagrid:{smile:0,embarrassed:1,neutral:2},dumbledore:{smile:0,amused:1,concerned:2}};
       const n=el('div','story-actor full-body-npc');n.dataset.npc=id;n.style.backgroundImage='url('+castle+id+'.webp)';n.style.backgroundPosition=((frames[id][expression]??0)*50)+'% 0';n.setAttribute('role','img');n.setAttribute('aria-label',name||id);return n;
@@ -173,6 +227,7 @@ window.PrologueScene = (() => {
   }
   const dialogue=s=>Boolean(s && ['dialogue','choice','castle-dialogue','vendor','sweets-choice'].includes(s.visual));
   function render(scene,parent) {
+    scene={...scene,expression:window.CharacterArt.expression(scene)};
     if(active!==scene.key || !stage?.isConnected) {
       for(const ghost of ghosts)ghost.remove();ghosts.clear();
       const oldStage=stage?.isConnected?stage:null;
@@ -193,7 +248,7 @@ window.PrologueScene = (() => {
           const fresh=portrait(scene.actor,scene.speaker,scene.expression);
           const changed=actor.dataset.npc?actor.style.backgroundPosition!==fresh.style.backgroundPosition:actor.src!==fresh.src;
           const old=changed?actor.cloneNode(true):null;
-          if(actor.dataset.npc)actor.style.backgroundPosition=fresh.style.backgroundPosition;else if(changed)actor.src=fresh.src;
+          if(actor.dataset.npc){actor.style.backgroundPosition=fresh.style.backgroundPosition;actor.dataset.expression=fresh.dataset.expression;}else if(changed)actor.src=fresh.src;
           if(changed){dissolve(actor,0,1);leave(old,stage);}
         }
         if(!scene.confetti)stage.querySelector('.confetti')?.remove();

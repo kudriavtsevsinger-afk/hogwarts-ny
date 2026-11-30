@@ -48,12 +48,12 @@ window.Endgame=(()=>{
   for(const text of a.hints)main.append(el('p','act-hint',text));
  }
  if(a.kind==='barrier'){const h=a.barrier;
-  if(host){const stage=el('div','boss-composition');stage.append(img('/art/endgame/vane.webp','Корнелиус Вейн','boss-figure'));const ring=el('div','ritual-ring'+(h.off.length===4?' quiet':''));for(let b=0;b<4;b++){const n=el('div','ritual-burner'+(h.off.includes(b)?' extinguished':'')+(h.protected.includes(b)?' protected':''));n.dataset.burner=b;n.append(el('i','ritual-flame'),el('span','ritual-symbol',symbols[b]),el('small','',names[b]));ring.append(n);}stage.append(ring);main.append(stage);}
+  if(host){const stage=el('div','boss-composition');stage.append(window.CharacterArt.create('cornelius','Корнелиус Вейн',h.errors?'angry':'amused','boss-figure'));const ring=el('div','ritual-ring'+(h.off.length===4?' quiet':''));for(let b=0;b<4;b++){const n=el('div','ritual-burner'+(h.off.includes(b)?' extinguished':'')+(h.protected.includes(b)?' protected':''));n.dataset.burner=b;n.append(el('i','ritual-flame'),el('span','ritual-symbol',symbols[b]),el('small','',names[b]));ring.append(n);}stage.append(ring);main.append(stage);}
   else{docs();const row=el('div','burner-controls');for(const b of h.owned){const off=h.off.includes(b.id);button(row,b.glyph+' '+b.name+(off?' · погашено':''),'burner',{burner:b.id}).disabled=off||state.paused;}main.append(row);const target=el('div','lantern-target');target.hidden=true;target.append(el('p','','Защитить погашенную горелку на 30 секунд:'));for(const b of h.owned.filter(b=>h.off.includes(b.id)))button(target,b.name,'use',{item:'lantern',burner:b.id});main.append(target);}
   copy.append(el('p','act-help',`Погашено ${h.off.length} из 4`));if(h.holding)copy.append(el('p','act-hint','Удержите тишину…'));else{copy.append(el('span','act-help','Вейн возвращает огонь через '));timer(copy,'barrier',h.remaining);}
  }
  if(a.kind==='voices'){const h=a.voices;copy.append(el('p','act-help',`Близость ${h.near} / 3 · Ответов ${h.completed} / ${h.total}`));
-  if(host){const mask=el('div','voices-villain');mask.append(img('/art/endgame/vane.webp','Корнелиус Вейн',''));main.append(mask);}
+  if(host){const mask=el('div','voices-villain');mask.append(window.CharacterArt.create('cornelius','Корнелиус Вейн',h.near?'angry':'amused','voices-emotion'));main.append(mask);}
   else if(h.retry){main.append(el('p','act-hint','Три ошибки. Вейн начинает разговор заново.'));timer(main,'voices',h.retry);}
   else if(h.position>=2)main.append(el('p','act-hint','Ты ответил. Помоги остальным вспомнить пройденный путь.'));
   else if(h.wishIntro)main.append(el('p','private-wish',h.wish));

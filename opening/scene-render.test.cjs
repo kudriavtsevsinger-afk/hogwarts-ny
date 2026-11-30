@@ -142,3 +142,22 @@ test('Act II retries a failed scene build instead of freezing the previous Sprou
  assert.throws(()=>ActTwo.render(next,root,true,async()=>{}),/interrupted build/);
  ActTwo.render(next,root,true,async()=>{});assert.equal(root.querySelector('.act-screen').dataset.scene,'shop');assert.equal(root.querySelectorAll('.act-item').length,1);
 });
+
+test('new expression sheets change mood without moving or remounting the actor',()=>{
+ const {renderer,root}=setup();
+ const s={key:'emotion:1',id:'sprout',chapter:8,background:'greenhouse',visual:'castle-dialogue',actor:'sprout',speaker:'Профессор Спраут',text:'Лёд пошёл изнутри.',cast:[]};
+ renderer.render(s,root);const stage=root.children[0],actor=root.querySelector('.story-actor');
+ assert.equal(actor.dataset.expression,'concerned');assert.equal(actor.style.backgroundPosition,'50% 0');
+ renderer.render({...s,key:'emotion:2',id:'herb-open',text:'Справились!'},root);
+ assert.equal(root.children[0],stage);assert.equal(root.querySelector('.story-actor'),actor);
+ assert.equal(actor.dataset.expression,'smile');assert.equal(actor.style.backgroundPosition,'0% 0');
+ assert.equal(actor.style.transform,undefined);
+});
+test('caretaker and Peeves expressions follow dramatic outcome',()=>{
+ const {renderer,root}=setup();
+ const s={key:'care:1',id:'farewell-0',chapter:11,background:'platform',visual:'castle-dialogue',actor:'caretaker',speaker:'Смотритель',text:'Простите.',cast:[]};
+ renderer.render(s,root);assert.equal(root.querySelector('.story-actor').dataset.expression,'sad');
+ renderer.render({...s,key:'care:2',id:'farewell-6'},root);assert.equal(root.querySelector('.story-actor').dataset.expression,'relieved');
+ renderer.render({...s,key:'peeves:1',chapter:7,id:'peeves-result',actor:'peeves',text:'Вы безнадёжны!'},root);assert.equal(root.querySelector('.story-actor').dataset.expression,'angry');
+ renderer.render({...s,key:'peeves:2',chapter:7,id:'peeves-result',actor:'peeves',text:'Ладно. Вот записка.'},root);assert.equal(root.querySelector('.story-actor').dataset.expression,'resigned');
+});

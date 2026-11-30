@@ -1,0 +1,3 @@
+import fs from 'node:fs';import * as a1 from '../../opening/act1-script.mjs';import * as a2 from '../../opening/act2-rules.mjs';import * as a3 from '../../opening/act3-rules.mjs';import * as end from '../../opening/endgame-rules.mjs';import {questions} from '../../opening/quiz.mjs';
+let routes=[];function walk(cell,route){if(cell==='E4'){routes.push(route);return;}if(route.length===8)return;for(const dir of ['right','down','stay','up','left']){const n=a3.move(cell,dir);if(n&&!a3.positions(route.length+1).some(g=>g.cell===n))walk(n,[...route,dir]);}}walk('A1',[]);routes.sort((a,b)=>a.length-b.length);
+fs.writeFileSync(new URL('./rules.json',import.meta.url),JSON.stringify({a1,a2,a3,end,questions,route:routes[0]},null,2));console.log(routes[0]);

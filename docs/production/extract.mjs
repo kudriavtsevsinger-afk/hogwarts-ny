@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import {sceneSequence,introductions} from '../../opening/scene01.mjs';
+import {ACT1_SCRIPT} from '../../opening/act1-script.mjs';
+import {STEPS as A2} from '../../opening/act2.mjs';
+import {STEPS as A3} from '../../opening/act3-script.mjs';
+import * as E from '../../opening/endgame-script.mjs';
+import * as R from '../../opening/endgame-rules.mjs';
+const cast={oleg:'Олег',sima:'Сима',masha:'Маша',vanya:'Ваня',liza:'Лиза',amina:'Амина'};
+const data={cast,introductions,prologue:sceneSequence(Object.keys(cast),cast,Object.fromEntries(Object.keys(cast).map(id=>[id,0]))),act1:ACT1_SCRIPT,act2:A2,act3:A3,...E,personal:R.PERSONAL};
+fs.writeFileSync(new URL('./story.json',import.meta.url),JSON.stringify(data,null,2));
+console.log(Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Array.isArray(v)?v.length:Object.keys(v).length])));
+console.log(Object.fromEntries([...new Set([...data.prologue,...ACT1_SCRIPT,...A2,...A3,...Object.values(E).flat()].map(x=>x.speaker).filter(Boolean))].map(s=>[s,''])));

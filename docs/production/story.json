@@ -1,0 +1,3575 @@
+{
+  "cast": {
+    "oleg": "Олег",
+    "sima": "Сима",
+    "masha": "Маша",
+    "vanya": "Ваня",
+    "liza": "Лиза",
+    "amina": "Амина"
+  },
+  "introductions": [
+    "Привет! Надеюсь, мы отлично проведём время!",
+    "Кто-нибудь знает, где здесь самое интересное купе?",
+    "Предлагаю держаться вместе. Так веселее",
+    "Сначала доберёмся до школы. Потом познакомимся поближе"
+  ],
+  "prologue": [
+    {
+      "id": "blackout",
+      "visual": "blackout",
+      "durationMs": 1400
+    },
+    {
+      "id": "wall-pan",
+      "visual": "wall",
+      "durationMs": 6500,
+      "outdoor": true
+    },
+    {
+      "id": "trolley-pass",
+      "visual": "trolley",
+      "durationMs": 5500,
+      "outdoor": true
+    },
+    {
+      "id": "wall-cross",
+      "visual": "threshold",
+      "durationMs": 2200,
+      "outdoor": true
+    },
+    {
+      "id": "platform-reveal",
+      "visual": "platform",
+      "durationMs": 4000
+    },
+    {
+      "id": "conductor-boarding",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Проводник",
+      "text": "Хогвартс-экспресс отправляется через пять минут! Прошу пассажиров занять свои места! И убедительно прошу не превращать багаж в животных. В прошлый раз мы три часа искали чей-то сундук по всему составу!",
+      "actor": "conductor",
+      "voiceId": "conductor-boarding",
+      "voiceNumber": 1,
+      "voice": {
+        "url": "/audio/voice/01.ogg",
+        "durationMs": 12406
+      }
+    },
+    {
+      "id": "cat-reaction",
+      "visual": "dialogue",
+      "durationMs": 2200,
+      "background": "platform",
+      "cue": "cat-meow",
+      "cueDuration": 1.27,
+      "actor": "filch"
+    },
+    {
+      "id": "conductor-filch",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Проводник · за кадром",
+      "text": "Да, мистер Филч, это относится и к вам!",
+      "actor": "filch",
+      "voiceId": "conductor-filch",
+      "voiceNumber": 2,
+      "voice": {
+        "url": "/audio/voice/02.ogg",
+        "durationMs": 3046
+      }
+    },
+    {
+      "id": "crowd-reaction",
+      "visual": "platform",
+      "durationMs": 3500,
+      "cue": "crowd-laugh",
+      "cueDuration": 3
+    },
+    {
+      "id": "arrival-oleg",
+      "visual": "arrival",
+      "durationMs": 3200,
+      "actor": "oleg",
+      "speaker": "Олег"
+    },
+    {
+      "id": "arrival-sima",
+      "visual": "arrival",
+      "durationMs": 3200,
+      "actor": "sima",
+      "speaker": "Сима"
+    },
+    {
+      "id": "arrival-masha",
+      "visual": "arrival",
+      "durationMs": 3200,
+      "actor": "masha",
+      "speaker": "Маша"
+    },
+    {
+      "id": "arrival-vanya",
+      "visual": "arrival",
+      "durationMs": 3200,
+      "actor": "vanya",
+      "speaker": "Ваня"
+    },
+    {
+      "id": "arrival-liza",
+      "visual": "arrival",
+      "durationMs": 3200,
+      "actor": "liza",
+      "speaker": "Лиза"
+    },
+    {
+      "id": "arrival-amina",
+      "visual": "arrival",
+      "durationMs": 3200,
+      "actor": "amina",
+      "speaker": "Амина"
+    },
+    {
+      "id": "travelers-together",
+      "visual": "group",
+      "durationMs": 3200
+    },
+    {
+      "id": "caretaker-count",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Смотритель",
+      "text": "А вот и наши путешественники. Сколько вас тут? Старость, знаете ли. После сорока лет работы с волшебными поездами перестаёшь доверять даже собственным глазам.",
+      "actor": "caretaker",
+      "voiceId": "caretaker-count",
+      "voiceNumber": 3,
+      "voice": {
+        "url": "/audio/voice/03.ogg",
+        "durationMs": 10646
+      }
+    },
+    {
+      "id": "ticket-check",
+      "visual": "choice",
+      "background": "platform",
+      "actor": "caretaker",
+      "speaker": "Смотритель",
+      "text": "Ваши билеты, пожалуйста.",
+      "interactive": true,
+      "interaction": "tickets"
+    },
+    {
+      "id": "caretaker-tickets",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Смотритель",
+      "text": "Имена совпадают. Билеты действительны. Прекрасно. Осталось выяснить одну маленькую вещь: вы уже знакомы друг с другом?",
+      "actor": "caretaker",
+      "voiceId": "caretaker-tickets",
+      "voiceNumber": 4,
+      "voice": {
+        "url": "/audio/voice/04.ogg",
+        "durationMs": 8326
+      }
+    },
+    {
+      "id": "introductions",
+      "visual": "choice",
+      "background": "platform",
+      "actor": "caretaker",
+      "speaker": "Смотритель",
+      "text": "Вы уже знакомы друг с другом?",
+      "interactive": true,
+      "interaction": "introductions"
+    },
+    {
+      "id": "introduction-oleg",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Олег",
+      "text": "Привет! Надеюсь, мы отлично проведём время!",
+      "actor": "oleg",
+      "voiceId": "intro-oleg-1",
+      "expression": "smile",
+      "durationMs": 3800
+    },
+    {
+      "id": "introduction-sima",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Сима",
+      "text": "Привет! Надеюсь, мы отлично проведём время!",
+      "actor": "sima",
+      "voiceId": "intro-sima-1",
+      "expression": "smile",
+      "durationMs": 3800
+    },
+    {
+      "id": "introduction-masha",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Маша",
+      "text": "Привет! Надеюсь, мы отлично проведём время!",
+      "actor": "masha",
+      "voiceId": "intro-masha-1",
+      "expression": "smile",
+      "durationMs": 3800
+    },
+    {
+      "id": "introduction-vanya",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Ваня",
+      "text": "Привет! Надеюсь, мы отлично проведём время!",
+      "actor": "vanya",
+      "voiceId": "intro-vanya-1",
+      "expression": "smile",
+      "durationMs": 3800
+    },
+    {
+      "id": "introduction-liza",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Лиза",
+      "text": "Привет! Надеюсь, мы отлично проведём время!",
+      "actor": "liza",
+      "voiceId": "intro-liza-1",
+      "expression": "smile",
+      "durationMs": 3800
+    },
+    {
+      "id": "introduction-amina",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Амина",
+      "text": "Привет! Надеюсь, мы отлично проведём время!",
+      "actor": "amina",
+      "voiceId": "intro-amina-1",
+      "expression": "smile",
+      "durationMs": 3800
+    },
+    {
+      "id": "caretaker-friendship",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Смотритель",
+      "text": "Вот и славно. Знаете, за столько лет я заметил одну удивительную вещь. На этой платформе люди часто встречаются впервые. А когда возвращаются обратно, уже не представляют, как раньше жили друг без друга.",
+      "actor": "caretaker",
+      "voiceId": "caretaker-friendship",
+      "voiceNumber": 5,
+      "voice": {
+        "url": "/audio/voice/05.ogg",
+        "durationMs": 13846
+      }
+    },
+    {
+      "id": "last-whistle",
+      "visual": "platform",
+      "durationMs": 5600,
+      "cue": "train-whistle",
+      "cueDuration": 5.39
+    },
+    {
+      "id": "conductor-last-call",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Проводник · за кадром",
+      "text": "Последняя посадка!",
+      "actor": null,
+      "voiceId": "conductor-last-call",
+      "voiceNumber": 6,
+      "voice": {
+        "url": "/audio/voice/06.ogg",
+        "durationMs": 2086
+      }
+    },
+    {
+      "id": "caretaker-farewell",
+      "visual": "dialogue",
+      "background": "platform",
+      "speaker": "Смотритель",
+      "text": "Ступайте. Хогвартс не любит ждать. Хотя, признаться, иногда и сам опаздывает.",
+      "actor": "caretaker",
+      "voiceId": "caretaker-farewell",
+      "voiceNumber": 7,
+      "voice": {
+        "url": "/audio/voice/07.ogg",
+        "durationMs": 6166
+      }
+    },
+    {
+      "id": "doors-open",
+      "visual": "door",
+      "durationMs": 4200
+    },
+    {
+      "id": "boarding",
+      "visual": "boarding",
+      "durationMs": 5500
+    },
+    {
+      "id": "departure",
+      "visual": "window",
+      "durationMs": 9000,
+      "cue": "train-departure",
+      "cueDuration": 12,
+      "carryCue": true
+    },
+    {
+      "id": "steam-transition",
+      "visual": "steam",
+      "durationMs": 3000
+    },
+    {
+      "id": "compartment-reveal",
+      "visual": "compartment",
+      "durationMs": 6000,
+      "chapter": 2,
+      "background": "compartment"
+    },
+    {
+      "id": "vendor-arrives",
+      "visual": "vendor-enter",
+      "durationMs": 3500,
+      "chapter": 2,
+      "background": "compartment",
+      "actor": "vendor"
+    },
+    {
+      "id": "vendor-sweets",
+      "visual": "vendor",
+      "chapter": 2,
+      "background": "compartment",
+      "speaker": "Продавщица",
+      "text": "Сладости, мои дорогие? Шоколадные лягушки, тыквенные пирожки, лакричные палочки и драже Берти Боттс!",
+      "actor": "vendor",
+      "voiceNumber": 8,
+      "voice": {
+        "url": "/audio/voice/08.ogg",
+        "durationMs": 7846
+      }
+    },
+    {
+      "id": "vendor-soap",
+      "visual": "vendor",
+      "chapter": 2,
+      "background": "compartment",
+      "speaker": "Продавщица",
+      "text": "Только с драже будьте осторожнее. Вчера один молодой волшебник уверял, что ему попалась клубника со сливками. Оказалось, мыло. Очень убедительное мыло.",
+      "actor": "vendor",
+      "voiceNumber": 9,
+      "voice": {
+        "url": "/audio/voice/09.ogg",
+        "durationMs": 11206
+      }
+    },
+    {
+      "id": "vendor-brave",
+      "visual": "vendor",
+      "chapter": 2,
+      "background": "compartment",
+      "speaker": "Продавщица",
+      "text": "Ну что, кто у нас самый смелый?",
+      "actor": "vendor",
+      "voiceNumber": 10,
+      "voice": {
+        "url": "/audio/voice/10.ogg",
+        "durationMs": 2486
+      }
+    },
+    {
+      "id": "sweets-choice",
+      "visual": "sweets-choice",
+      "chapter": 2,
+      "background": "compartment",
+      "actor": "vendor",
+      "speaker": "Продавщица",
+      "text": "Что попробуем?",
+      "interactive": true,
+      "interaction": "sweets"
+    },
+    {
+      "id": "sweets-reactions",
+      "visual": "sweets-reactions",
+      "durationMs": 13500,
+      "chapter": 2,
+      "background": "compartment",
+      "sweetResults": [
+        {
+          "id": "oleg",
+          "index": 0,
+          "choice": "frog",
+          "outcome": "frog"
+        },
+        {
+          "id": "sima",
+          "index": 1,
+          "choice": "frog",
+          "outcome": "frog"
+        },
+        {
+          "id": "masha",
+          "index": 2,
+          "choice": "frog",
+          "outcome": "frog"
+        },
+        {
+          "id": "vanya",
+          "index": 3,
+          "choice": "frog",
+          "outcome": "frog"
+        },
+        {
+          "id": "liza",
+          "index": 4,
+          "choice": "frog",
+          "outcome": "frog"
+        },
+        {
+          "id": "amina",
+          "index": 5,
+          "choice": "frog",
+          "outcome": "frog"
+        }
+      ]
+    },
+    {
+      "id": "vendor-ready",
+      "visual": "vendor",
+      "chapter": 2,
+      "background": "compartment",
+      "speaker": "Продавщица",
+      "text": "Прекрасно! Вот теперь я вижу, что вы действительно готовы к Хогвартсу.",
+      "actor": "vendor",
+      "voiceNumber": 11,
+      "voice": {
+        "url": "/audio/voice/11.ogg",
+        "durationMs": 4886
+      }
+    },
+    {
+      "id": "vendor-share",
+      "visual": "vendor",
+      "chapter": 2,
+      "background": "compartment",
+      "speaker": "Продавщица",
+      "text": "И запомните: самое лучшее волшебство обычно случается тогда, когда рядом есть с кем им поделиться.",
+      "actor": "vendor",
+      "voiceNumber": 12,
+      "voice": {
+        "url": "/audio/voice/12.ogg",
+        "durationMs": 6806
+      }
+    },
+    {
+      "id": "vendor-leaves",
+      "visual": "vendor-exit",
+      "durationMs": 3000,
+      "chapter": 2,
+      "background": "compartment",
+      "actor": "vendor"
+    },
+    {
+      "id": "compartment-dusk",
+      "visual": "compartment-dusk",
+      "durationMs": 4500,
+      "chapter": 2,
+      "background": "compartment"
+    },
+    {
+      "id": "high-bridge",
+      "visual": "viaduct",
+      "durationMs": 6500,
+      "chapter": 2,
+      "background": "viaduct",
+      "outdoor": true
+    },
+    {
+      "id": "castle-question",
+      "visual": "castle-question",
+      "chapter": 2,
+      "background": "compartment",
+      "speaker": "Ваня",
+      "actor": "vanya",
+      "expression": "surprised",
+      "text": "Смотрите… Это он?",
+      "voiceId": "castle-question-vanya",
+      "durationMs": 3800
+    },
+    {
+      "id": "castle-approach",
+      "visual": "castle",
+      "durationMs": 6000,
+      "chapter": 2,
+      "background": "viaduct",
+      "outdoor": true
+    },
+    {
+      "music": "ceremony",
+      "id": "lake-flight",
+      "chapter": 3,
+      "background": "lake",
+      "visual": "lake-flight",
+      "durationMs": 7000,
+      "outdoor": true
+    },
+    {
+      "music": "ceremony",
+      "id": "voice-14",
+      "chapter": 3,
+      "background": "lake",
+      "visual": "castle-dialogue",
+      "speaker": "Хагрид",
+      "actor": "hagrid",
+      "text": "Ну-ка, сюда, сюда! Не толпимся! До замка ещё добраться надо!",
+      "expression": "smile",
+      "voiceNumber": 14,
+      "outdoor": true,
+      "framing": "wide",
+      "voice": {
+        "url": "/audio/voice/14.ogg",
+        "durationMs": 5046
+      }
+    },
+    {
+      "music": "ceremony",
+      "id": "voice-15",
+      "chapter": 3,
+      "background": "lake",
+      "visual": "castle-dialogue",
+      "speaker": "Хагрид",
+      "actor": "hagrid",
+      "text": "А вот и вы! Ну, наконец-то! Я уж думал, придётся идти искать вас по всем вагонам!",
+      "expression": "smile",
+      "voiceNumber": 15,
+      "outdoor": true,
+      "voice": {
+        "url": "/audio/voice/15.ogg",
+        "durationMs": 7606
+      }
+    },
+    {
+      "music": "ceremony",
+      "id": "voice-16",
+      "chapter": 3,
+      "background": "lake",
+      "visual": "castle-dialogue",
+      "speaker": "Хагрид",
+      "actor": "hagrid",
+      "text": "Первый раз в Хогвартсе? Тогда вам повезло. Зимой он особенно хорош. Только под ноги смотрите. Лестницы здесь иногда ведут себя так, будто у них собственные планы на вечер.",
+      "expression": "neutral",
+      "voiceNumber": 16,
+      "outdoor": true,
+      "voice": {
+        "url": "/audio/voice/16.ogg",
+        "durationMs": 13606
+      }
+    },
+    {
+      "music": "ceremony",
+      "id": "voice-17",
+      "chapter": 3,
+      "background": "lake",
+      "visual": "castle-dialogue",
+      "speaker": "Хагрид",
+      "actor": "hagrid",
+      "text": "Идёмте! Сегодня в Большом зале праздник. Профессор Дамблдор не любит, когда гости пропускают ужин!",
+      "expression": "smile",
+      "voiceNumber": 17,
+      "outdoor": true,
+      "voice": {
+        "url": "/audio/voice/17.ogg",
+        "durationMs": 8406
+      }
+    },
+    {
+      "music": "ceremony",
+      "id": "castle-walk",
+      "chapter": 3,
+      "background": "lake",
+      "visual": "castle-walk",
+      "durationMs": 5500,
+      "outdoor": true,
+      "castGroup": true
+    },
+    {
+      "music": "calm",
+      "id": "vestibule-reveal",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "vestibule-reveal",
+      "durationMs": 4500,
+      "enchantedSnow": true
+    },
+    {
+      "music": "calm",
+      "id": "voice-18",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Макгонагалл",
+      "actor": "mcgonagall",
+      "text": "Рубеус. Надеюсь, на этот раз все наши гости прибыли в полном составе?",
+      "expression": "neutral",
+      "voiceNumber": 18,
+      "framing": "wide",
+      "voice": {
+        "url": "/audio/voice/18.ogg",
+        "durationMs": 5206
+      }
+    },
+    {
+      "music": "calm",
+      "id": "voice-19",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Хагрид",
+      "actor": "hagrid",
+      "text": "До единого, профессор! Даже раньше, чем я ожидал!",
+      "expression": "smile",
+      "voiceNumber": 19,
+      "voice": {
+        "url": "/audio/voice/19.ogg",
+        "durationMs": 4166
+      }
+    },
+    {
+      "music": "calm",
+      "id": "voice-20",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Макгонагалл",
+      "actor": "mcgonagall",
+      "text": "На целых семь минут позже расписания.",
+      "expression": "neutral",
+      "voiceNumber": 20,
+      "voice": {
+        "url": "/audio/voice/20.ogg",
+        "durationMs": 3046
+      }
+    },
+    {
+      "music": "calm",
+      "id": "voice-21",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Хагрид",
+      "actor": "hagrid",
+      "text": "Ну… зато никто не потерялся.",
+      "expression": "embarrassed",
+      "voiceNumber": 21,
+      "voice": {
+        "url": "/audio/voice/21.ogg",
+        "durationMs": 3206
+      }
+    },
+    {
+      "music": "calm",
+      "id": "voice-22",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Макгонагалл",
+      "actor": "mcgonagall",
+      "text": "Добро пожаловать в Хогвартс. Надеюсь, дорога была приятной. Сегодня вам предстоит увидеть замок в один из самых прекрасных вечеров года.",
+      "expression": "smile",
+      "voiceNumber": 22,
+      "voice": {
+        "url": "/audio/voice/22.ogg",
+        "durationMs": 9286
+      }
+    },
+    {
+      "music": "calm",
+      "id": "voice-23",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Пивз",
+      "actor": "peeves",
+      "text": "Гости в замке, гости в зале! Только нас не приглашали!",
+      "expression": "smile",
+      "voiceNumber": 23,
+      "confetti": true,
+      "voice": {
+        "url": "/audio/voice/23.ogg",
+        "durationMs": 5126
+      }
+    },
+    {
+      "music": "calm",
+      "id": "voice-24",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Макгонагалл",
+      "actor": "mcgonagall",
+      "text": "Пивз!",
+      "expression": "neutral",
+      "voiceNumber": 24,
+      "voice": {
+        "url": "/audio/voice/24.ogg",
+        "durationMs": 1206
+      }
+    },
+    {
+      "music": "calm",
+      "id": "voice-25",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Пивз",
+      "actor": "peeves",
+      "text": "Я всего лишь создаю атмосферу, профессор!",
+      "expression": "smile",
+      "voiceNumber": 25,
+      "confetti": true,
+      "voice": {
+        "url": "/audio/voice/25.ogg",
+        "durationMs": 2886
+      }
+    },
+    {
+      "music": "calm",
+      "id": "voice-26",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Макгонагалл",
+      "actor": "mcgonagall",
+      "text": "Создавайте её где-нибудь в другом месте.",
+      "expression": "neutral",
+      "voiceNumber": 26,
+      "voice": {
+        "url": "/audio/voice/26.ogg",
+        "durationMs": 2726
+      }
+    },
+    {
+      "music": "calm",
+      "id": "peeves-bow",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "peeves-exit",
+      "durationMs": 2600,
+      "actor": "peeves"
+    },
+    {
+      "music": "calm",
+      "id": "voice-27",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "castle-dialogue",
+      "speaker": "Макгонагалл",
+      "actor": "mcgonagall",
+      "text": "Итак. Прошу за мной.",
+      "expression": "neutral",
+      "voiceNumber": 27,
+      "framing": "wide",
+      "voice": {
+        "url": "/audio/voice/27.ogg",
+        "durationMs": 1846
+      }
+    },
+    {
+      "music": "calm",
+      "id": "great-doors",
+      "chapter": 4,
+      "background": "vestibule",
+      "visual": "great-doors",
+      "durationMs": 3200
+    },
+    {
+      "music": "christmas",
+      "id": "hall-flight",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "hall-flight",
+      "durationMs": 6500,
+      "enchantedSnow": true
+    },
+    {
+      "music": "christmas",
+      "id": "voice-28",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Дорогие друзья. Как приятно видеть сегодня столько новых лиц.",
+      "expression": "smile",
+      "voiceNumber": 28,
+      "framing": "wide",
+      "voice": {
+        "url": "/audio/voice/28.ogg",
+        "durationMs": 5766
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "voice-29",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Новый год всегда казался мне удивительным праздником. Мы прощаемся с тем, что уже произошло, и встречаем то, о чём пока не знаем совершенно ничего.",
+      "expression": "smile",
+      "voiceNumber": 29,
+      "voice": {
+        "url": "/audio/voice/29.ogg",
+        "durationMs": 11526
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "voice-30",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Признаться, в моём возрасте это особенно занятно. Каждый год я обещаю себе меньше удивляться. И каждый год Хогвартс решительно отказывается мне в этом помогать.",
+      "expression": "amused",
+      "voiceNumber": 30,
+      "voice": {
+        "url": "/audio/voice/30.ogg",
+        "durationMs": 12246
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "hall-laugh",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "hall-guests",
+      "durationMs": 2200,
+      "castGroup": true,
+      "castExpression": "smile",
+      "cue": "crowd-laugh",
+      "cueDuration": 2
+    },
+    {
+      "music": "christmas",
+      "id": "voice-31",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Но, пожалуй, именно в этом и заключается прелесть волшебства. Оно напоминает нам, что мир гораздо больше наших ожиданий.",
+      "expression": "smile",
+      "voiceNumber": 31,
+      "voice": {
+        "url": "/audio/voice/31.ogg",
+        "durationMs": 9846
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "voice-32",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Сегодня среди нас есть гости, для которых эти стены ещё незнакомы. И я хотел бы сказать им одну простую вещь.",
+      "expression": "smile",
+      "voiceNumber": 32,
+      "voice": {
+        "url": "/audio/voice/32.ogg",
+        "durationMs": 8966
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "voice-33",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "В Хогвартсе необязательно быть самым сильным, самым умным или самым искусным волшебником. Гораздо важнее, каким человеком вы решите стать, когда рядом кому-то понадобится ваша помощь.",
+      "expression": "smile",
+      "voiceNumber": 33,
+      "framing": "close",
+      "voice": {
+        "url": "/audio/voice/33.ogg",
+        "durationMs": 13366
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "voice-34",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "За новые знакомства. За смелость начинать сначала. И за чудеса, которые ещё ждут нас впереди!",
+      "expression": "smile",
+      "voiceNumber": 34,
+      "voice": {
+        "url": "/audio/voice/34.ogg",
+        "durationMs": 8406
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "voice-35",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "hall-guests",
+      "speaker": "Гости",
+      "actor": null,
+      "text": "С Новым годом!",
+      "expression": "neutral",
+      "voiceNumber": 35,
+      "castGroup": true,
+      "castPose": "toast",
+      "voice": {
+        "url": "/audio/voice/35.ogg",
+        "durationMs": 14598
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "celebration-star",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "celebration-star",
+      "durationMs": 4200,
+      "cue": "bell",
+      "cueDuration": 3,
+      "castGroup": true,
+      "castPose": "toast"
+    },
+    {
+      "music": "christmas",
+      "id": "holiday-wish",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "holiday-wish",
+      "interaction": "wish",
+      "interactive": true,
+      "castGroup": true
+    },
+    {
+      "music": "christmas",
+      "id": "wish-spark-oleg",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "wish-spark",
+      "durationMs": 1600,
+      "castGroup": true,
+      "sparkActor": "oleg"
+    },
+    {
+      "music": "christmas",
+      "id": "wish-spark-sima",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "wish-spark",
+      "durationMs": 1600,
+      "castGroup": true,
+      "sparkActor": "sima"
+    },
+    {
+      "music": "christmas",
+      "id": "wish-spark-masha",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "wish-spark",
+      "durationMs": 1600,
+      "castGroup": true,
+      "sparkActor": "masha"
+    },
+    {
+      "music": "christmas",
+      "id": "wish-spark-vanya",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "wish-spark",
+      "durationMs": 1600,
+      "castGroup": true,
+      "sparkActor": "vanya"
+    },
+    {
+      "music": "christmas",
+      "id": "wish-spark-liza",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "wish-spark",
+      "durationMs": 1600,
+      "castGroup": true,
+      "sparkActor": "liza"
+    },
+    {
+      "music": "christmas",
+      "id": "wish-spark-amina",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "wish-spark",
+      "durationMs": 1600,
+      "castGroup": true,
+      "sparkActor": "amina"
+    },
+    {
+      "music": "christmas",
+      "id": "voice-36",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Прекрасно. Полагаю, теперь можно приступать к самому приятному занятию этого вечера.",
+      "expression": "smile",
+      "voiceNumber": 36,
+      "voice": {
+        "url": "/audio/voice/36.ogg",
+        "durationMs": 6806
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "voice-37",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "К ужину.",
+      "expression": "amused",
+      "voiceNumber": 37,
+      "voice": {
+        "url": "/audio/voice/37.ogg",
+        "durationMs": 1206
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "voice-38",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Макгонагалл",
+      "actor": "mcgonagall",
+      "text": "Альбус, вы уже съели три.",
+      "expression": "smile",
+      "voiceNumber": 38,
+      "voice": {
+        "url": "/audio/voice/38.ogg",
+        "durationMs": 2566
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "voice-39",
+      "chapter": 5,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Я искренне надеялся, что вы не считаете.",
+      "expression": "amused",
+      "voiceNumber": 39,
+      "voice": {
+        "url": "/audio/voice/39.ogg",
+        "durationMs": 3686
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "feast-table",
+      "chapter": 5,
+      "background": "feast-table",
+      "visual": "feast-closeup",
+      "durationMs": 3000,
+      "musicBoost": 1.6,
+      "musicRestart": true
+    },
+    {
+      "music": "christmas",
+      "id": "feast-desserts",
+      "chapter": 5,
+      "background": "feast-desserts",
+      "visual": "feast-closeup",
+      "durationMs": 3000,
+      "musicBoost": 1.6
+    },
+    {
+      "music": "christmas",
+      "id": "feast-guests",
+      "chapter": 5,
+      "background": "feast-guests",
+      "visual": "feast-closeup",
+      "durationMs": 3000,
+      "musicBoost": 1.6,
+      "cue": "crowd-laugh",
+      "cueDuration": 2.5
+    },
+    {
+      "music": "christmas",
+      "id": "feast-goblets",
+      "chapter": 5,
+      "background": "feast-goblets",
+      "visual": "feast-closeup",
+      "durationMs": 3000,
+      "musicBoost": 1.6
+    },
+    {
+      "music": "christmas",
+      "id": "feast-ornaments",
+      "chapter": 5,
+      "background": "feast-ornaments",
+      "visual": "feast-closeup",
+      "durationMs": 3000,
+      "musicBoost": 1.6
+    },
+    {
+      "music": "christmas",
+      "id": "feast-flames",
+      "chapter": 5,
+      "background": "feast-flames",
+      "visual": "feast-closeup",
+      "durationMs": 3000,
+      "musicBoost": 1.6
+    },
+    {
+      "music": "christmas",
+      "id": "feast-candles",
+      "chapter": 5,
+      "background": "feast-candles",
+      "visual": "feast-closeup",
+      "durationMs": 3000,
+      "musicBoost": 1.6
+    },
+    {
+      "music": "christmas",
+      "id": "feast-exterior",
+      "chapter": 5,
+      "background": "feast-exterior",
+      "visual": "feast-flight",
+      "durationMs": 5000,
+      "musicBoost": 1.6,
+      "outdoor": true
+    },
+    {
+      "music": "christmas",
+      "id": "feast-return",
+      "chapter": 6,
+      "background": "great-hall",
+      "visual": "hall-flight",
+      "durationMs": 3000
+    },
+    {
+      "music": "christmas",
+      "id": "voice-40",
+      "chapter": 6,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Друзья мои! Полагаю, настало время взглянуть на часы. До полуночи осталось…",
+      "expression": "smile",
+      "voiceNumber": 40,
+      "voice": {
+        "url": "/audio/voice/40.ogg",
+        "durationMs": 7046
+      }
+    },
+    {
+      "music": "christmas",
+      "id": "clock-ticking",
+      "chapter": 6,
+      "background": "great-hall",
+      "visual": "clock",
+      "durationMs": 4400,
+      "clock": true
+    },
+    {
+      "music": null,
+      "id": "clock-stopped",
+      "chapter": 6,
+      "background": "great-hall",
+      "visual": "clock-stopped",
+      "durationMs": 2000,
+      "clock": true,
+      "soundCut": true,
+      "cue": "bell",
+      "cueDuration": 1.8
+    },
+    {
+      "music": null,
+      "id": "voice-41",
+      "chapter": 6,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Как любопытно…",
+      "expression": "concerned",
+      "voiceNumber": 41,
+      "voice": {
+        "url": "/audio/voice/41.ogg",
+        "durationMs": 2086
+      }
+    },
+    {
+      "music": null,
+      "id": "voice-42",
+      "chapter": 6,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Макгонагалл",
+      "actor": "mcgonagall",
+      "text": "Альбус?",
+      "expression": "neutral",
+      "voiceNumber": 42,
+      "voice": {
+        "url": "/audio/voice/42.ogg",
+        "durationMs": 1126
+      }
+    },
+    {
+      "music": null,
+      "id": "voice-43",
+      "chapter": 6,
+      "background": "great-hall",
+      "visual": "castle-dialogue",
+      "speaker": "Дамблдор",
+      "actor": "dumbledore",
+      "text": "Боюсь, сегодня у полуночи появились собственные планы.",
+      "expression": "concerned",
+      "voiceNumber": 43,
+      "voice": {
+        "url": "/audio/voice/43.ogg",
+        "durationMs": 4566
+      }
+    },
+    {
+      "music": null,
+      "id": "final-dark",
+      "chapter": 6,
+      "background": "great-hall",
+      "visual": "blackout",
+      "durationMs": 1800,
+      "soundCut": true
+    },
+    {
+      "music": null,
+      "id": "prologue-end",
+      "chapter": 6,
+      "visual": "final-title",
+      "end": true,
+      "soundCut": true
+    }
+  ],
+  "act1": [
+    {
+      "id": "act-title",
+      "kind": "title",
+      "chapter": 7,
+      "background": null,
+      "music": null,
+      "title": "АКТ I",
+      "subtitle": "Часовая башня",
+      "durationMs": 5000,
+      "cue": "bell",
+      "cueDuration": 1.2
+    },
+    {
+      "id": "vestibule-return",
+      "kind": "travel",
+      "chapter": 7,
+      "background": "vestibule",
+      "music": "tension",
+      "durationMs": 4500
+    },
+    {
+      "id": "dumbledore-request-1",
+      "kind": "line",
+      "chapter": 7,
+      "background": "vestibule",
+      "music": "tension",
+      "actor": "dumbledore",
+      "speaker": "Дамблдор",
+      "text": "Друзья мои. Официально я не имею права просить вас о помощи. Вы мои гости, а гости не отвечают за порядок в доме хозяев.",
+      "expression": "concerned",
+      "durationMs": 7800,
+      "framing": "wide"
+    },
+    {
+      "id": "dumbledore-request-2",
+      "kind": "line",
+      "chapter": 7,
+      "background": "vestibule",
+      "music": "tension",
+      "actor": "dumbledore",
+      "speaker": "Дамблдор",
+      "text": "Но я наслышан о вас. Говорят, вы сильные волшебники, и в трудную минуту на вас можно положиться. Поэтому я всё-таки прошу. Помогите спасти Новый год и Хогвартс. Полночь должна вернуться.",
+      "expression": "concerned",
+      "durationMs": 12090
+    },
+    {
+      "id": "dumbledore-tower",
+      "kind": "line",
+      "chapter": 7,
+      "background": "vestibule",
+      "music": "tension",
+      "actor": "dumbledore",
+      "speaker": "Дамблдор",
+      "text": "Начнём с башни. Часы там замолчали первыми.",
+      "expression": "concerned",
+      "durationMs": 4200
+    },
+    {
+      "id": "mission",
+      "kind": "ready",
+      "chapter": 7,
+      "background": "vestibule",
+      "music": "tension",
+      "title": "Вернуть полночь",
+      "instruction": "Первая остановка — Часовая башня."
+    },
+    {
+      "id": "corridor-journey",
+      "kind": "travel",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "calm",
+      "durationMs": 5500
+    },
+    {
+      "id": "vendor-greeting",
+      "kind": "line",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "calm",
+      "actor": "vendor",
+      "speaker": "Продавщица",
+      "text": "Ой, а у вас тут как интересно! Часы стоят, портреты шепчутся, и никто не догадался спросить у меня, нужно ли что-нибудь.",
+      "expression": "neutral",
+      "durationMs": 7800
+    },
+    {
+      "id": "vendor-offer",
+      "kind": "line",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "calm",
+      "actor": "vendor",
+      "speaker": "Продавщица",
+      "text": "Берите, что вам понадобится. Заплатить можно из общего банка. Оплата, как вы понимаете, не моя забота, а ваша.",
+      "expression": "neutral",
+      "durationMs": 7150
+    },
+    {
+      "id": "shop",
+      "kind": "shop",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "calm",
+      "title": "Тележка продавщицы",
+      "instruction": "Покупки общие. Решение принимают 60% участников."
+    },
+    {
+      "id": "vendor-farewell",
+      "kind": "line",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "calm",
+      "actor": "vendor",
+      "speaker": "Продавщица",
+      "text": "Удачи в башне. Там сегодня очень сердитый призрак.",
+      "expression": "neutral",
+      "durationMs": 4200
+    },
+    {
+      "id": "tower-approach",
+      "kind": "travel",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "tension",
+      "durationMs": 5500
+    },
+    {
+      "id": "mcgonagall-warning",
+      "kind": "line",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "tension",
+      "actor": "mcgonagall",
+      "speaker": "Макгонагалл",
+      "text": "Я подозреваю Пивза. Он крутился возле Часовой башни перед тем, как остановились часы. В первую очередь проверим его.",
+      "expression": "neutral",
+      "durationMs": 7540
+    },
+    {
+      "id": "mcgonagall-advice",
+      "kind": "line",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "tension",
+      "actor": "mcgonagall",
+      "speaker": "Макгонагалл",
+      "text": "Только не рассчитывайте на прямой ответ. Сначала поймайте его — тогда, возможно, он перестанет отшучиваться.",
+      "expression": "neutral",
+      "durationMs": 7020
+    },
+    {
+      "id": "tower-entrance",
+      "kind": "travel",
+      "chapter": 7,
+      "background": "tower",
+      "music": "tension",
+      "durationMs": 4500
+    },
+    {
+      "id": "hunt-rules",
+      "kind": "ready",
+      "chapter": 7,
+      "background": "tower",
+      "music": "tension",
+      "title": "Охота на Пивза",
+      "instruction": "Смотри на общий экран: Пивз один и появляется в случайной арке только там. На телефоне — три твоих арки с номерами. Увидел Пивза в своей арке — нажми её номер. Общая цель — 8 поимок; за 10 команда получает 2 монеты. Пивз исчезает быстро: не жмите наугад — после промаха эта попытка потеряна."
+    },
+    {
+      "id": "peeves-start",
+      "kind": "line",
+      "chapter": 7,
+      "background": "tower",
+      "music": "joy",
+      "actor": "peeves",
+      "speaker": "Пивз",
+      "text": "Ах, гости! Игра в прятки! Мои любимые! Вы водите, а я прячусь, и никто меня не найдёт! Хи-хи!",
+      "expression": "neutral",
+      "durationMs": 6045
+    },
+    {
+      "id": "hunt",
+      "kind": "hunt",
+      "chapter": 7,
+      "background": "tower",
+      "music": "joy",
+      "title": "Охота на Пивза",
+      "instruction": "Смотри на общий экран и нажимай номер своей арки на телефоне."
+    },
+    {
+      "id": "peeves-six",
+      "kind": "line",
+      "chapter": 7,
+      "background": "tower",
+      "music": "calm",
+      "actor": "peeves",
+      "speaker": "Пивз",
+      "text": "Ну ладно, ладно. Это было случайно. Я почти поддался.",
+      "expression": "neutral",
+      "durationMs": 4200
+    },
+    {
+      "id": "peeves-ten",
+      "kind": "line",
+      "chapter": 7,
+      "background": "tower",
+      "music": "calm",
+      "actor": "peeves",
+      "speaker": "Пивз",
+      "text": "Нечестно! Я же предупреждал, что у меня полно ниш!",
+      "expression": "neutral",
+      "durationMs": 4200
+    },
+    {
+      "id": "peeves-result",
+      "kind": "line",
+      "chapter": 7,
+      "background": "tower",
+      "music": "calm",
+      "actor": "peeves",
+      "speaker": "Пивз",
+      "text": "Ладно. Вот записка. Больше не просите.",
+      "expression": "neutral",
+      "durationMs": 4200
+    },
+    {
+      "id": "note",
+      "kind": "note",
+      "chapter": 7,
+      "background": "tower",
+      "music": "calm",
+      "title": "Записка Пивза"
+    },
+    {
+      "id": "gallery-invitation",
+      "kind": "line",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "tension",
+      "actor": "mcgonagall",
+      "speaker": "Макгонагалл",
+      "text": "Пивз исчез, а портреты вдруг притихли. Кажется, теперь они ждут вашего вопроса.",
+      "expression": "neutral",
+      "durationMs": 5135
+    },
+    {
+      "id": "gallery-journey",
+      "kind": "travel",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "ambient-3",
+      "durationMs": 5000
+    },
+    {
+      "id": "portrait-greeting",
+      "kind": "line",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "ambient-3",
+      "actor": "portrait",
+      "speaker": "Портрет",
+      "text": "Ключ вам не поможет. Каждый из нас хранит загадку. Найдите свои портреты, выслушайте нас и соберите шесть букв по порядку. Тогда сундук откроется.",
+      "expression": "neutral",
+      "durationMs": 9490
+    },
+    {
+      "id": "portraits",
+      "kind": "portraits",
+      "chapter": 7,
+      "background": "corridor",
+      "music": "ambient-3",
+      "title": "Ребус портретов",
+      "instruction": "Найдите свои портреты в комнате. На телефоне — личное задание и кнопка камеры. Вместе соберите слово из шести букв."
+    },
+    {
+      "id": "chest",
+      "kind": "chest",
+      "chapter": 7,
+      "background": "tower",
+      "music": "tension",
+      "title": "Сундук открыт",
+      "instruction": "Внутри — ключ от механизма башни.",
+      "durationMs": 4500,
+      "cue": "unlock",
+      "cueDuration": 1.4
+    },
+    {
+      "id": "dumbledore-key",
+      "kind": "line",
+      "chapter": 7,
+      "background": "tower",
+      "music": "tension",
+      "actor": "dumbledore",
+      "speaker": "Дамблдор",
+      "text": "Вот и ключ. Не тот, что отпирает двери. Тот, что заводит часы.",
+      "expression": "smile",
+      "durationMs": 4200
+    },
+    {
+      "id": "mechanism-approach",
+      "kind": "travel",
+      "chapter": 7,
+      "background": "tower",
+      "music": "tension",
+      "durationMs": 5500
+    },
+    {
+      "id": "chime-explanation",
+      "kind": "line",
+      "chapter": 7,
+      "background": "tower",
+      "music": "tension",
+      "actor": "dumbledore",
+      "speaker": "Дамблдор",
+      "text": "Башня помнит свой звон. Смотрите, в каком порядке загораются знаки, а затем повторите его вместе. У каждого из вас — свои знаки. Договоритесь, кто вступает следующим.",
+      "expression": "concerned",
+      "durationMs": 10790
+    },
+    {
+      "id": "chime-rules",
+      "kind": "ready",
+      "chapter": 7,
+      "background": "tower",
+      "music": "tension",
+      "title": "Эхо башни",
+      "instruction": "Запомните последовательность на общем экране. Затем повторите её вместе: каждый нажимает свои знаки на телефоне. Шесть ступеней — и колокол оживёт."
+    },
+    {
+      "id": "chimes",
+      "kind": "chimes",
+      "chapter": 7,
+      "background": "tower",
+      "music": "tension",
+      "title": "Эхо башни",
+      "instruction": "Смотрите. Запоминайте. Повторяйте вместе."
+    },
+    {
+      "id": "chime-won",
+      "kind": "line",
+      "chapter": 7,
+      "background": "tower",
+      "music": "tension",
+      "actor": "dumbledore",
+      "speaker": "Дамблдор",
+      "text": "Вот теперь я слышу вас. Разные голоса — и один общий звон.",
+      "expression": "smile",
+      "durationMs": 4200,
+      "cue": "success",
+      "cueDuration": 3
+    },
+    {
+      "id": "first-bell",
+      "kind": "bell",
+      "chapter": 7,
+      "background": "tower",
+      "music": null,
+      "title": "Удары полуночи: 3 из 12",
+      "durationMs": 19500,
+      "cue": "midnight-three"
+    },
+    {
+      "id": "end-bell",
+      "kind": "line",
+      "chapter": 7,
+      "background": "tower",
+      "music": null,
+      "actor": "dumbledore",
+      "speaker": "Дамблдор",
+      "text": "Колокол не дозвонил. Значит, часть полуночи действительно осталась здесь.",
+      "expression": "concerned",
+      "durationMs": 4745
+    },
+    {
+      "id": "end-mystery",
+      "kind": "line",
+      "chapter": 7,
+      "background": "tower",
+      "music": null,
+      "actor": "dumbledore",
+      "speaker": "Дамблдор",
+      "text": "Кто-то не хотел, чтобы этот звон прозвучал. Это уже не похоже на случайность.",
+      "expression": "concerned",
+      "durationMs": 5005
+    },
+    {
+      "id": "act-result",
+      "kind": "ready",
+      "chapter": 7,
+      "background": "tower",
+      "music": null,
+      "title": "Удары полуночи: 3 из 12",
+      "instruction": "Одна часть полуночи осталась в башне."
+    },
+    {
+      "id": "act2-title",
+      "kind": "black",
+      "chapter": 7,
+      "background": null,
+      "music": null
+    }
+  ],
+  "act2": [
+    {
+      "id": "arrival",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Три удара. Это больше, чем я смел надеяться. Но кому-то очень не хотелось, чтобы вы дошли до четвёртого. Холодает. Профессор Спраут просила передать, что в теплице творится нечто странное. Идите туда. Только оденьтесь теплее.",
+      "duration": 14625
+    },
+    {
+      "id": "title",
+      "kind": "line",
+      "speaker": "",
+      "text": "АКТ II · Зимняя теплица",
+      "duration": 5000
+    },
+    {
+      "id": "sprout",
+      "kind": "line",
+      "speaker": "Профессор Спраут",
+      "text": "Ох, как вовремя! Здесь всегда было самое тёплое место в замке. Сегодня лёд пошёл изнутри, прямо из корней. Он сомкнулся вокруг моего полуночного колокольчика. Это цветок. Он расцветает ровно в полночь и звенит.",
+      "duration": 13650
+    },
+    {
+      "id": "plan",
+      "kind": "line",
+      "speaker": "Профессор Спраут",
+      "text": "Сначала взгляните на Зеркало в глубине. Потом разберёмся с замком на моём шкафчике. А дальше сварим эликсир, который растопит лёд. Только не смотрите в Зеркало слишком долго. Оно любит тех, кто задерживается.",
+      "duration": 13520
+    },
+    {
+      "id": "ready",
+      "kind": "ready",
+      "text": "Вторая остановка: Зимняя теплица"
+    },
+    {
+      "id": "vendor",
+      "kind": "line",
+      "speaker": "Продавщица",
+      "text": "Ну конечно. Лёд, зима, ночь перед полуночью. Самое время торговать. Подходите, пока я не превратилась в сосульку.",
+      "duration": 7345
+    },
+    {
+      "id": "shop",
+      "kind": "shop",
+      "text": "Тележка продавщицы"
+    },
+    {
+      "id": "mirror-intro",
+      "kind": "line",
+      "speaker": "Профессор Спраут",
+      "text": "На раме вырезано имя. Прочтите его справа налево.",
+      "duration": 4500
+    },
+    {
+      "id": "consent",
+      "kind": "consent",
+      "text": "ЕИНАЛЕЖ",
+      "duration": 15000
+    },
+    {
+      "id": "mirror",
+      "kind": "mirror",
+      "text": "Чьё это желание?"
+    },
+    {
+      "id": "choice",
+      "kind": "choice",
+      "text": "Что ты сделаешь со своим желанием?",
+      "duration": 20000
+    },
+    {
+      "id": "vision",
+      "kind": "vision",
+      "text": "",
+      "duration": 5000
+    },
+    {
+      "id": "reflection",
+      "kind": "line",
+      "speaker": "Зеркало",
+      "text": "Не все отражения принадлежат вам. Кто-то загадал желание раньше. И так и не отпустил его.",
+      "duration": 5785
+    },
+    {
+      "id": "station",
+      "kind": "line",
+      "speaker": "Профессор Спраут",
+      "text": "Вокзал? Странно. В Зеркало смотрят ради того, чего нет, а не ради того, что было вчера.",
+      "duration": 5655
+    },
+    {
+      "id": "herb-intro",
+      "kind": "line",
+      "speaker": "Профессор Спраут",
+      "text": "Шкафчик открывается шестизначным кодом: это номера растений в порядке на полке слева направо. Пивз переставил горшки. Записки остались. Одну он, кажется, подменил.",
+      "duration": 10595
+    },
+    {
+      "id": "herb",
+      "kind": "herb",
+      "text": "Гербарий Спраут · Порядок на полке"
+    },
+    {
+      "id": "herb-open",
+      "kind": "line",
+      "speaker": "Профессор Спраут",
+      "text": "Именно так! Полынь с краю, потому что она любит одиночество. А Бубонтюбер… ну, у него характер.",
+      "duration": 6175
+    },
+    {
+      "id": "pot-intro",
+      "kind": "line",
+      "speaker": "Профессор Спраут",
+      "text": "Эликсир растопит лёд в корнях. Возьмите бумажные листы моей Книги. Ингредиенты будут на телефонах. Читайте вслух, но чужие листы не подсматривайте. И не торопитесь. Хотя нет, торопитесь. Котёл остывает.",
+      "duration": 13130
+    },
+    {
+      "id": "pot-ready",
+      "kind": "ready",
+      "text": "Прочитайте свои бумажные листы. Договоритесь и нажмите «Готов»."
+    },
+    {
+      "id": "pot",
+      "kind": "pot",
+      "text": "Эликсир Спраут"
+    },
+    {
+      "id": "flower",
+      "kind": "flower",
+      "text": "Удары полуночи: 6 из 12",
+      "duration": 35000
+    },
+    {
+      "id": "listen",
+      "kind": "line",
+      "speaker": "Профессор Спраут",
+      "text": "Слушайте.",
+      "duration": 4500
+    },
+    {
+      "id": "silence",
+      "kind": "vision",
+      "text": "",
+      "duration": 1000
+    },
+    {
+      "id": "train-whistle",
+      "kind": "line",
+      "text": "",
+      "duration": 4000
+    },
+    {
+      "id": "train",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Поезда в это время не ходят.",
+      "duration": 4500
+    },
+    {
+      "id": "express",
+      "kind": "line",
+      "speaker": "Профессор Спраут",
+      "text": "Это Хогвартс-экспресс. Я узнала бы этот гудок из тысячи.",
+      "duration": 4500
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "text": "АКТ III · Запретный раздел"
+    }
+  ],
+  "act3": [
+    {
+      "id": "title",
+      "kind": "title",
+      "text": "ЗАПРЕТНЫЙ РАЗДЕЛ",
+      "duration": 5500,
+      "music": null,
+      "cue": "library-echo"
+    },
+    {
+      "id": "silence",
+      "kind": "black",
+      "duration": 3000,
+      "music": null,
+      "soundCut": true
+    },
+    {
+      "id": "entrance",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "В башне остановился звук. В теплице остановилось тепло. Здесь, если я не ошибаюсь, остановились слова.",
+      "location": "corridor",
+      "duration": 6936
+    },
+    {
+      "id": "quiet",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Не шумите. Мадам Пинс не любит шума даже в обычные дни. А сегодня у неё, полагаю, день особенно неудачный.",
+      "location": "corridor",
+      "duration": 7208
+    },
+    {
+      "id": "enter",
+      "kind": "ready",
+      "text": "У дверей библиотеки",
+      "button": "Войти",
+      "location": "corridor"
+    },
+    {
+      "id": "pince-quiet",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Тихо. Ради всего святого, тихо.",
+      "location": "library",
+      "duration": 4500
+    },
+    {
+      "id": "pince-books",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Вы пришли за объяснениями. Их у меня нет. У меня есть зал, в котором три тысячи книг, и ни в одной из них нет ни единого слова. Я открыла Диккенса в половине первого и увидела чистый лист. Я решила, что сошла с ума. Потом открыла ещё пять. Ум мой на месте, а вот библиотека…",
+      "location": "library",
+      "duration": 18632
+    },
+    {
+      "id": "pince-page",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Впрочем, одна книга пострадала иначе. В Запретном разделе, на нижней полке. Она не опустела. Из неё вырвали страницу. Я слышала, как рвётся бумага. В двадцать три сорок один. Я как раз гасила свечи.",
+      "location": "library",
+      "duration": 13464
+    },
+    {
+      "id": "pince-plan",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Начнём с журнала. Каждый, кто берёт книгу из Запретного раздела, оставляет подпись. А потом я пущу вас туда, если вы будете вести себя тихо. Я сказала «если».",
+      "location": "library",
+      "duration": 10744
+    },
+    {
+      "id": "vendor-quiet",
+      "kind": "line",
+      "speaker": "Продавщица",
+      "text": "Я знаю, знаю. Библиотека. Тишина. Я не буду звенеть.",
+      "location": "library",
+      "duration": 4500
+    },
+    {
+      "id": "vendor-sorry",
+      "kind": "line",
+      "speaker": "Продавщица",
+      "text": "Простите, мадам.",
+      "location": "library",
+      "duration": 4500
+    },
+    {
+      "id": "shop",
+      "kind": "shop",
+      "text": "Тележка продавщицы",
+      "location": "library"
+    },
+    {
+      "id": "vendor-leave",
+      "kind": "line",
+      "speaker": "Продавщица",
+      "text": "И не шумите. Она правда страшная.",
+      "location": "library",
+      "duration": 4500
+    },
+    {
+      "id": "ledger",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Журнал выдачи. Каждый, кто берёт книгу из Запретного раздела, оставляет подпись и время. Я веду его сорок один год и не пропустила ни одной записи.",
+      "location": "library",
+      "duration": 9996
+    },
+    {
+      "id": "ledger-ice",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Вот. Запись есть, а прочесть нельзя. Отдел шифруется с тысяча восемьсот девятого года. Ключ я вам не дам: я его не помню наизусть, а искать бумажку в такой вечер…",
+      "location": "library",
+      "duration": 11016
+    },
+    {
+      "id": "ledger-key",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Впрочем, вы ведь уже видели этот ключ сегодня. В теплице.",
+      "location": "library",
+      "duration": 4500
+    },
+    {
+      "id": "register",
+      "kind": "register",
+      "text": "Журнал выдачи",
+      "location": "library"
+    },
+    {
+      "id": "ledger-read",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "«Взято в 23 41. Подпись: Э. Г.»…",
+      "location": "library",
+      "duration": 4500
+    },
+    {
+      "id": "ledger-outsider",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "В журнале две колонки. Слева — сотрудник школы. Справа — все прочие. Эта подпись стоит справа. Значит, книгу брал не наш.",
+      "location": "library",
+      "duration": 8228
+    },
+    {
+      "id": "ledger-initials",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "И ещё. В журнале я требую полное имя. Тот, кто подписался инициалами, спешил. Или не хотел, чтобы его узнали по почерку.",
+      "location": "library",
+      "duration": 8160
+    },
+    {
+      "id": "patrol-no",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "В Запретный раздел я вас не поведу. Меня снимут с должности.",
+      "location": "library",
+      "duration": 4500
+    },
+    {
+      "id": "patrol-key",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "И я категорически против того, чтобы вы шли туда сами. Категорически. Ключ я оставлю здесь, на столе. Просто на всякий случай.",
+      "location": "library",
+      "duration": 8568
+    },
+    {
+      "id": "patrol-guards",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "До рассвета здесь будет Филч. И его кошка. И, если мне не изменяет память, в конце зала сегодня дежурит призрак. Тот, что не любит шума.",
+      "location": "library",
+      "duration": 9248
+    },
+    {
+      "id": "patrol-ready",
+      "kind": "ready",
+      "text": "Ночной обход",
+      "button": "Готов к обходу",
+      "instruction": "Проведите общую тележку из A1 в E4 за 8 ходов. Стражи видны на экране 4 секунды. Каждый знает будущее своего стража: обсуждайте его вслух. На ход — 15 секунд; при ничьей тележка ждёт. Три шума — новая попытка.",
+      "location": "restricted"
+    },
+    {
+      "id": "patrol-start",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Если вас поймают, я ничего не видела. Я вообще сегодня не выходила из кабинета.",
+      "location": "restricted",
+      "duration": 5372
+    },
+    {
+      "id": "patrol",
+      "kind": "patrol",
+      "text": "Ночной обход",
+      "location": "restricted"
+    },
+    {
+      "id": "patrol-finish",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Ключ повернулся? Хорошо. Я всё-таки ничего не видела.",
+      "location": "restricted",
+      "duration": 4500
+    },
+    {
+      "id": "portraits-intro",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Эти трое видели. Они всегда всё видят, это их главная работа.",
+      "location": "restricted",
+      "duration": 4500
+    },
+    {
+      "id": "portraits-rule",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Но портреты — ужасные сплетники. Каждый рассказывает историю так, как ему нравится, и в каждой истории ровно одна выдумка. Одна, не больше. Научитесь отличать — узнаете, где страница.",
+      "location": "restricted",
+      "duration": 12444
+    },
+    {
+      "id": "testimony",
+      "kind": "testimony",
+      "text": "Показания портретов",
+      "location": "restricted"
+    },
+    {
+      "id": "retrieve",
+      "kind": "ready",
+      "text": "Найдите конверт",
+      "instruction": "Полка Кастора Брума. Четыре книги. Во второй слева — ленточка-закладка и конверт. Достаньте его, затем подтвердите на телефонах.",
+      "button": "Конверт найден",
+      "location": "restricted"
+    },
+    {
+      "id": "broom-spine",
+      "kind": "line",
+      "speaker": "Кастор Брум",
+      "text": "Только не рвите корешок! Мне эти книги достались ещё от прадеда.",
+      "location": "restricted",
+      "duration": 4500
+    },
+    {
+      "id": "broom-wait",
+      "kind": "line",
+      "speaker": "Кастор Брум",
+      "text": "Он положил её сюда и сказал: «Пусть лежит, пока не понадобится». Я подумал, что он вернётся.",
+      "location": "restricted",
+      "duration": 6256
+    },
+    {
+      "id": "broom-gone",
+      "kind": "line",
+      "speaker": "Кастор Брум",
+      "text": "Он не вернулся.",
+      "location": "restricted",
+      "duration": 4500
+    },
+    {
+      "id": "page",
+      "kind": "page",
+      "text": "Дверь Межгодья",
+      "location": "restricted"
+    },
+    {
+      "id": "page-name",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "«Назови ушедшего по имени»…",
+      "location": "restricted",
+      "duration": 4500
+    },
+    {
+      "id": "page-truth",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Так вот почему страницу вырвали. Не чтобы спрятать дверь. Чтобы никто не смог её закрыть.",
+      "location": "restricted",
+      "duration": 6052
+    },
+    {
+      "id": "dumbledore-silent",
+      "kind": "line",
+      "actor": "dumbledore",
+      "location": "restricted",
+      "text": "",
+      "duration": 4000
+    },
+    {
+      "id": "albus",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Альбус?",
+      "location": "restricted",
+      "duration": 4500
+    },
+    {
+      "id": "leave",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Идёмте.",
+      "location": "restricted",
+      "duration": 4500
+    },
+    {
+      "id": "choice",
+      "kind": "choice",
+      "text": "Рассказать Макгонагалл?",
+      "instruction": "Инициалы из журнала. Показать журнал сейчас или промолчать?",
+      "duration": 30000,
+      "location": "corridor"
+    },
+    {
+      "id": "decision",
+      "kind": "decision",
+      "duration": 5000,
+      "location": "corridor"
+    },
+    {
+      "id": "bells",
+      "kind": "bell",
+      "text": "Удары полуночи: 9 из 12",
+      "duration": 11000,
+      "music": null,
+      "cue": "act3-bells",
+      "location": "corridor"
+    },
+    {
+      "id": "cut",
+      "kind": "black",
+      "duration": 3000,
+      "music": null,
+      "soundCut": true
+    },
+    {
+      "id": "whistle",
+      "kind": "line",
+      "text": "",
+      "duration": 5000,
+      "cue": "train-whistle",
+      "cueDuration": 4,
+      "music": null,
+      "location": "corridor"
+    },
+    {
+      "id": "station",
+      "kind": "line",
+      "speaker": "Мадам Пинс",
+      "text": "Вокзалом пахнет. В моей библиотеке. Вокзалом.",
+      "location": "corridor",
+      "duration": 4500
+    },
+    {
+      "id": "page-smell",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Этот запах был на странице. Когда её достали из книги.",
+      "location": "corridor",
+      "duration": 4500
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "text": "МЕЖГОДЬЕ",
+      "location": "corridor",
+      "music": null
+    }
+  ],
+  "ACT4": [
+    {
+      "id": "door-0",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Альбус. Это не Хогвартс.",
+      "location": "doorway",
+      "duration": 4500
+    },
+    {
+      "id": "door-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Это не Хогвартс.",
+      "location": "doorway",
+      "duration": 4500
+    },
+    {
+      "id": "door-2",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Тогда что это?",
+      "location": "doorway",
+      "duration": 4500
+    },
+    {
+      "id": "door-3",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Помните, я говорил, что мир больше наших ожиданий? Мне следовало добавить: и меньше нашей уверенности.",
+      "location": "doorway",
+      "duration": 6936
+    },
+    {
+      "id": "door-4",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Это место между годами. Оно всегда было рядом. Обычно оно открывается на несколько секунд в полночь, и никто этого не замечает. Сегодня кто-то придержал дверь.",
+      "location": "doorway",
+      "duration": 10812
+    },
+    {
+      "id": "door-5",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Кто?",
+      "location": "doorway",
+      "duration": 4500
+    },
+    {
+      "id": "door-6",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Тот, у кого есть основания.",
+      "location": "doorway",
+      "duration": 4500
+    },
+    {
+      "id": "door-7",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Идёмте. И держитесь вместе. Это место не любит тех, кто идёт один.",
+      "location": "doorway",
+      "duration": 4500
+    },
+    {
+      "id": "act4-title",
+      "kind": "title",
+      "location": "platform",
+      "text": "МЕЖГОДЬЕ",
+      "duration": 5000
+    },
+    {
+      "id": "platform-reveal",
+      "kind": "shot",
+      "location": "platform",
+      "duration": 5000
+    },
+    {
+      "id": "snow-0",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Альбус, снег не идёт.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "snow-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Он ждёт.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "snow-2",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Чего?",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "snow-3",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Разрешения.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "conductor-0",
+      "kind": "line",
+      "speaker": "Проводник",
+      "text": "Хогвартс-экспресс отправляется через пять минут! Прошу пассажиров занять свои места!",
+      "location": "platform",
+      "duration": 5712
+    },
+    {
+      "id": "conductor-1",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Он нас не видит.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "conductor-2",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Он нас не ждёт. Он ждёт их.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "conductor-3",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Кого?",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "conductor-4",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Пассажиров. Которых больше нет.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "ask-conductor",
+      "kind": "ready",
+      "location": "platform",
+      "text": "У третьего вагона",
+      "instruction": "Обратитесь к проводнику вместе.",
+      "button": "Обратиться к проводнику"
+    },
+    {
+      "id": "conductor-memory-0",
+      "kind": "line",
+      "speaker": "Проводник",
+      "text": "Пять минут. Пять минут.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "conductor-memory-1",
+      "kind": "line",
+      "speaker": "Проводник",
+      "text": "…Вы не садились. Я помню всех, кто садился. Вас не было.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "conductor-memory-2",
+      "kind": "line",
+      "speaker": "Проводник",
+      "text": "Он ждёт на дальнем конце. Каждую ночь. Я предлагал ему сесть — он не садится. Говорит, что поезд уйдёт без него.",
+      "location": "platform",
+      "duration": 7616
+    },
+    {
+      "id": "conductor-memory-3",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Кто он?",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "conductor-memory-4",
+      "kind": "line",
+      "speaker": "Проводник",
+      "text": "Хогвартс-экспресс отправляется через пять минут.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "waiting-clue",
+      "kind": "clue",
+      "location": "platform",
+      "text": "На платформе кто-то ждёт.",
+      "duration": 4500,
+      "clue": "waiting"
+    },
+    {
+      "id": "vendor-0",
+      "kind": "line",
+      "speaker": "Продавщица",
+      "text": "О! Клиенты!",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "vendor-1",
+      "kind": "line",
+      "speaker": "Продавщица",
+      "text": "Простите. Я не помню, как сюда попала. Я помню, как собирала тележку. А потом сразу — вы.",
+      "location": "platform",
+      "duration": 6052
+    },
+    {
+      "id": "vendor-2",
+      "kind": "line",
+      "speaker": "Продавщица",
+      "text": "У меня тут всё, что теряли. Всё, что не доехало. Странный ассортимент, правда?",
+      "location": "platform",
+      "duration": 5304
+    },
+    {
+      "id": "shop",
+      "kind": "shop",
+      "location": "platform",
+      "text": "Тележка потерянных вещей"
+    },
+    {
+      "id": "vendor-leave-0",
+      "kind": "line",
+      "speaker": "Продавщица",
+      "text": "Здесь всё чужое.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "whisper-intro-0",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Тихо.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "whisper-intro-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Оно сказало что-то каждому из вас. По куску. И теперь молчит. Придётся собирать по частям.",
+      "location": "platform",
+      "duration": 6120
+    },
+    {
+      "id": "whisper",
+      "kind": "whisper",
+      "location": "platform",
+      "text": "Шёпот",
+      "instruction": "Прочитайте свои фрагменты вслух. Соберите две фразы и отправьте общий ответ."
+    },
+    {
+      "id": "whisper-solved-0",
+      "kind": "line",
+      "speaker": "Шёпот",
+      "text": "Я не приходил. Меня не отпустили.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "whisper-solved-1",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Оно не пришло само. Его не отпустили.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "whisper-solved-2",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Десять.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "tenth",
+      "kind": "bell",
+      "location": "platform",
+      "text": "10 из 12",
+      "duration": 10000,
+      "bellCount": 1,
+      "strikes": 10
+    },
+    {
+      "id": "guest-0",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Стойте на месте. Все. Не бегите.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "guest-1",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Почему?",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "guest-2",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Потому что оно идёт за теми, кто бежит.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "guest-3",
+      "kind": "line",
+      "speaker": "Гость",
+      "text": "Вы пришли.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "guest-4",
+      "kind": "line",
+      "speaker": "Гость",
+      "text": "Меня не приглашали.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "guest-5",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Оно говорило с нами. Оно нас видит.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "guest-6",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Оно видит нас с той минуты, как мы вошли. Просто до сих пор было вежливо.",
+      "location": "platform",
+      "duration": 4964
+    },
+    {
+      "id": "lockers-intro-0",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Здесь лежит то, что он не взял с собой. Лампы показывают порядок. Только не всем одно и то же.",
+      "location": "lockers",
+      "duration": 6392
+    },
+    {
+      "id": "lockers-ready",
+      "kind": "ready",
+      "location": "lockers",
+      "text": "Камера хранения",
+      "instruction": "Запомните вспышки на общем экране. Затем обсудите очередь по подсказкам на телефонах. Начинайте, когда все готовы: между открытиями — не больше четырёх секунд.",
+      "button": "Посмотреть вспышки"
+    },
+    {
+      "id": "lockers",
+      "kind": "lockers",
+      "location": "lockers",
+      "text": "Камера хранения"
+    },
+    {
+      "id": "suitcase-found-0",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Он лёгкий.",
+      "location": "suitcase",
+      "duration": 4500
+    },
+    {
+      "id": "suitcase-found-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Он ждал своего хозяина, профессор. Уже сорок лет.",
+      "location": "suitcase",
+      "duration": 4500
+    },
+    {
+      "id": "suitcase-0",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Т. М. Другие инициалы. Значит, чемодан принадлежал не тому, кто подписал журнал.",
+      "location": "suitcase",
+      "duration": 5440
+    },
+    {
+      "id": "suitcase-1",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Один из них…",
+      "location": "suitcase",
+      "duration": 4500
+    },
+    {
+      "id": "suitcase-2",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Профессор, прошу вас. Не сейчас.",
+      "location": "suitcase",
+      "duration": 4500
+    },
+    {
+      "id": "eleventh",
+      "kind": "bell",
+      "location": "platform",
+      "text": "11 из 12",
+      "duration": 10000,
+      "bellCount": 1,
+      "strikes": 11
+    },
+    {
+      "id": "ticket-intro-0",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Соберите билет. На нём будет имя.",
+      "location": "suitcase",
+      "duration": 4500
+    },
+    {
+      "id": "ticket",
+      "kind": "ticket",
+      "location": "suitcase",
+      "text": "Разорванный билет",
+      "instruction": "Найдите пять бумажных фрагментов. Соберите билет и прочитайте обе стороны."
+    },
+    {
+      "id": "ticket-solved-0",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "«Не отпускай». Это просьба.",
+      "location": "suitcase",
+      "duration": 4500
+    },
+    {
+      "id": "ticket-solved-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Сорок лет назад в этой школе учился мальчик. Он остался здесь в новогоднюю ночь. Его никто не искал. Кроме одного человека.",
+      "location": "suitcase",
+      "duration": 9044
+    },
+    {
+      "id": "name",
+      "kind": "clue",
+      "location": "platform",
+      "text": "ТОБИАС МАРШ",
+      "duration": 5000,
+      "clue": "name"
+    },
+    {
+      "id": "caretaker-0",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Стоять.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "caretaker-1",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Добрый вечер. Вы, наверное, помните меня по платформе. Я проверял билеты.",
+      "location": "platform",
+      "duration": 4964
+    },
+    {
+      "id": "caretaker-2",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Я не хотел зла. Я хотел, чтобы он дождался.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "caretaker-3",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Он умер?",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "caretaker-4",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Он здесь. Сорок лет. И всё это время я держал дверь открытой, чтобы он мог вернуться. Каждую новогоднюю ночь.",
+      "location": "platform",
+      "duration": 8092
+    },
+    {
+      "id": "caretaker-5",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Эдвард. Вы держали дверь не для него. Вы держали её для себя. Потому что закрыть — значит согласиться, что он не вернётся.",
+      "location": "platform",
+      "duration": 8296
+    },
+    {
+      "id": "caretaker-6",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Да.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "caretaker-7",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Но я не один держал эту дверь.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "caretaker-8",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Что вы имеете в виду?",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "caretaker-9",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Кто-то помогал мне. С самого начала. Я думал, это из доброты. Теперь не уверен.",
+      "location": "platform",
+      "duration": 5372
+    },
+    {
+      "id": "caretaker-10",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Он уже знает, что мы здесь.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "caretaker-11",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Кто?",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "caretaker-12",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Тот, кому нужно, чтобы дверь оставалась открытой. Не из жалости к мальчику. По другой причине.",
+      "location": "platform",
+      "duration": 6392
+    },
+    {
+      "id": "caretaker-13",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Запомните имя. Оно понадобится вам там.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "caretaker-14",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Нам пора.",
+      "location": "platform",
+      "duration": 4500
+    },
+    {
+      "id": "act4-end",
+      "kind": "black",
+      "location": "platform",
+      "duration": 2500
+    }
+  ],
+  "FINALE": [
+    {
+      "id": "finale-title",
+      "kind": "title",
+      "location": "hearth",
+      "text": "ПОЛНОЧЬ",
+      "duration": 5000
+    },
+    {
+      "id": "return-0",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Мы вернулись.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "return-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Пока.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "return-2",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Дверь закрылась. Но не заперлась. Кто-то всё ещё держит замок с той стороны.",
+      "location": "hearth",
+      "duration": 5168
+    },
+    {
+      "id": "return-3",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Имя у вас есть. Теперь нужно понять — кто всё это время держал дверь открытой. И зачем.",
+      "location": "hearth",
+      "duration": 5916
+    },
+    {
+      "id": "return-4",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Альбус. В огне кто-то есть.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "return-clock",
+      "kind": "clock",
+      "location": "hearth",
+      "clockTime": "23:41",
+      "duration": 4000
+    },
+    {
+      "id": "fire-0",
+      "kind": "line",
+      "speaker": "Голос",
+      "text": "Добрый вечер. Вы нашли мальчика. Я рад.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "fire-1",
+      "kind": "line",
+      "speaker": "Голос",
+      "text": "Правда рад. Он мне надоел за сорок лет.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "fire-2",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Кто вы?",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "fire-3",
+      "kind": "line",
+      "speaker": "Голос",
+      "text": "Человек, который решил проблему. Сорок лет назад мальчик умер здесь в новогоднюю ночь. Несчастный случай. Я мог сообщить об этом. Вместо этого я нашёл способ сделать так, чтобы он остался. Не умер — остался. Это разные вещи.",
+      "location": "hearth",
+      "duration": 15912
+    },
+    {
+      "id": "fire-4",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Вы удержали его.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "fire-5",
+      "kind": "line",
+      "speaker": "Голос",
+      "text": "Я сохранил его. Там, между годами. Пока смотрители, которых я нанимал, держали дверь открытой. Пока шли исследования.",
+      "location": "hearth",
+      "duration": 7956
+    },
+    {
+      "id": "fire-6",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Какие исследования?",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "fire-7",
+      "kind": "line",
+      "speaker": "Голос",
+      "text": "Человек, застрявший между годами, не стареет. Не болеет. Он существует вне времени. Тобиас был первым успешным экспериментом. И последние десять лет показали: это воспроизводимо.",
+      "location": "hearth",
+      "duration": 12104
+    },
+    {
+      "id": "fire-8",
+      "kind": "line",
+      "speaker": "Голос",
+      "text": "Вы пришли слишком поздно, профессор. Дверь открыта. Эксперимент почти завершён. Мне осталось сделать один шаг — и я выйду из времени. Навсегда.",
+      "location": "hearth",
+      "duration": 9724
+    },
+    {
+      "id": "fire-9",
+      "kind": "line",
+      "speaker": "Голос",
+      "text": "Не мешайте. Прошу.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "fifteen",
+      "kind": "clock",
+      "location": "hearth",
+      "clockTime": "23:45",
+      "duration": 4000
+    },
+    {
+      "id": "fire-end-0",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Теперь вы знаете, с кем имеете дело. Не призрак. Не сумасшедший. Человек, который хочет жить вечно — и уже знает, как. Его нужно остановить до полуночи.",
+      "location": "hearth",
+      "duration": 10336
+    },
+    {
+      "id": "fire-end-1",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Где он?",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "fire-end-2",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Там, где всегда работают те, кому есть что скрывать. Внизу.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "trace-intro-0",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Он действовал сорок лет. Оставил следы. Мы должны найти его имя, его место и его слабость — прежде чем спускаться.",
+      "location": "hearth",
+      "duration": 8432
+    },
+    {
+      "id": "trace-intro-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Это не прогулка. Если мы войдём и не будем знать, где он уязвим — мы потеряем время. Которого у нас нет.",
+      "location": "hearth",
+      "duration": 7072
+    },
+    {
+      "id": "trace",
+      "kind": "trace",
+      "location": "hearth",
+      "text": "След",
+      "instruction": "Прочитайте свои архивные документы вслух. Установите имя, место и уязвимость."
+    },
+    {
+      "id": "trace-solved-0",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Корнелиус Вейн. Уволен официально по состоянию здоровья. На самом деле — за несанкционированные эксперименты с временны́ми артефактами.",
+      "location": "hearth",
+      "duration": 9180
+    },
+    {
+      "id": "trace-solved-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Он вернулся. Ждал, пока всё будет готово. И теперь он внизу, и у него осталось меньше пятнадцати минут.",
+      "location": "hearth",
+      "duration": 7004
+    },
+    {
+      "id": "trace-solved-2",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Идёмте.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "seven",
+      "kind": "clock",
+      "location": "hearth",
+      "clockTime": "23:53",
+      "duration": 4000
+    },
+    {
+      "id": "laboratory-0",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Я знал, что вы придёте. Дамблдор всегда приходит.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "laboratory-1",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Знаете, что меня всегда восхищало в вас, Альбус? Вы никогда не опаздываете. И никогда не успеваете.",
+      "location": "laboratory",
+      "duration": 6732
+    },
+    {
+      "id": "laboratory-2",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Зачем вы остановили меня?",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "laboratory-3",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Корнелиус. Остановитесь.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "laboratory-4",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Это не ответ. Это просьба. Я спросил — зачем?",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "laboratory-5",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Мальчик не страдал. Он существовал. Это была жертва, да. Но необходимая. Я не мог отпустить его — пока формула не была готова.",
+      "location": "laboratory",
+      "duration": 8568
+    },
+    {
+      "id": "laboratory-6",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Вы убили его.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "laboratory-7",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Он уже был мёртв. Я дал ему сорок лет существования вместо некролога в три строки. Вы бы дали ему что?",
+      "location": "laboratory",
+      "duration": 7616
+    },
+    {
+      "id": "laboratory-8",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Нет. Вы бы дали ему красивые похороны и забыли через месяц.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "laboratory-9",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Осталось семь минут. Вы ничего не успеете. Уйдите. Позвольте мне закончить. И я обещаю — больше никаких мальчиков.",
+      "location": "laboratory",
+      "duration": 7888
+    },
+    {
+      "id": "laboratory-10",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Вы обещаете это себе, Корнелиус. Не нам.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "barrier-ready",
+      "kind": "ready",
+      "location": "laboratory",
+      "text": "Барьер",
+      "instruction": "Гасите четыре горелки в порядке символов из архивных схем. Нажать можно только свою. Вейн возвращает огонь каждые 20 секунд. Удержите все четыре погашенными три секунды.",
+      "button": "Готов к барьеру"
+    },
+    {
+      "id": "barrier",
+      "kind": "barrier",
+      "location": "laboratory",
+      "text": "Четыре точки"
+    },
+    {
+      "id": "barrier-fall-0",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Способные. Хорошо. Значит, поговорим серьёзно.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "four",
+      "kind": "clock",
+      "location": "laboratory",
+      "clockTime": "23:56",
+      "duration": 4000
+    },
+    {
+      "id": "voices-intro-0",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Ты знаешь, чего хочешь. Я это вижу. Ты нёс это с собой весь вечер. Разница между нами — я решился сделать что-то с тем, чего хотел.",
+      "location": "laboratory",
+      "duration": 8908
+    },
+    {
+      "id": "voices",
+      "kind": "voices",
+      "location": "laboratory",
+      "text": "Голоса",
+      "instruction": "Каждому — два вопроса о пройденном пути. Отвечайте на своих телефонах. Три ошибки возвращают к началу этой фазы."
+    },
+    {
+      "id": "voices-won-0",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Значит, вы знаете всё.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "voices-won-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Достаточно.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "voices-won-2",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Тогда вы понимаете, что я не злодей.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "voices-won-3",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Я учёный. Который зашёл слишком далеко. Это разные вещи.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "voices-won-4",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Для мальчика — нет.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "ninety",
+      "kind": "clock",
+      "location": "laboratory",
+      "clockTime": "23:58",
+      "duration": 3500
+    },
+    {
+      "id": "deal-0",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Я не прошу пощады. Я предлагаю вам выбор.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "deal-1",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Мальчик в межгодье. Тобиас Марш. Если вы остановите ритуал — дверь закроется. Он уйдёт. Навсегда. Это то, чего он, возможно, хотел. А возможно — нет. Вы успели спросить его?",
+      "location": "laboratory",
+      "duration": 11764
+    },
+    {
+      "id": "deal-2",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Или вы позволяете мне войти. Я забираю его с собой. Он получит не смерть, а существование. Как я. Вечно. Это жестоко — или милосердно? Я сорок лет не могу ответить на этот вопрос.",
+      "location": "laboratory",
+      "duration": 12852
+    },
+    {
+      "id": "deal-3",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Может быть, вы сможете.",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "decision",
+      "kind": "decision",
+      "location": "laboratory",
+      "text": "Последний выбор",
+      "duration": 40000
+    },
+    {
+      "id": "decision-result",
+      "kind": "clue",
+      "location": "laboratory",
+      "duration": 4500
+    },
+    {
+      "id": "stop-now-0",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Сейчас.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "stop"
+    },
+    {
+      "id": "seal",
+      "kind": "seal",
+      "location": "laboratory",
+      "text": "Разрушить круг",
+      "instruction": "Поручите одному участнику нажать на символ инея из теплицы, когда он появится на большом экране.",
+      "branch": "stop"
+    },
+    {
+      "id": "twelfth",
+      "kind": "bell",
+      "location": "laboratory",
+      "text": "12 из 12",
+      "duration": 10000,
+      "bellCount": 1,
+      "strikes": 12,
+      "branch": "stop"
+    },
+    {
+      "id": "stop-end-0",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Я думал, у меня хватит времени.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "stop"
+    },
+    {
+      "id": "stop-end-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "У всех нас так.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "stop"
+    },
+    {
+      "id": "stop-end-2",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Он ушёл?",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "stop"
+    },
+    {
+      "id": "stop-end-3",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Тобиас? Да.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "stop"
+    },
+    {
+      "id": "stop-end-4",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Наконец.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "stop"
+    },
+    {
+      "id": "enter-end-0",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Спасибо.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "enter"
+    },
+    {
+      "id": "enter-end-1",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Вы знаете, что это не конец. Вы придёте снова.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "enter"
+    },
+    {
+      "id": "enter-end-2",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Да.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "enter"
+    },
+    {
+      "id": "enter-end-3",
+      "kind": "line",
+      "speaker": "Корнелиус Вейн",
+      "text": "Хорошо.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "enter"
+    },
+    {
+      "id": "enter-end-4",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Мы дали им обоим то, что они хотели. Не знаю, правильно ли это.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "enter"
+    },
+    {
+      "id": "enter-end-5",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Вы когда-нибудь знаете?",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "enter"
+    },
+    {
+      "id": "enter-end-6",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Нет.",
+      "location": "laboratory",
+      "duration": 4500,
+      "branch": "enter"
+    },
+    {
+      "id": "enter-twelfth",
+      "kind": "bell",
+      "location": "laboratory",
+      "text": "12 из 12",
+      "duration": 10000,
+      "bellCount": 1,
+      "strikes": 12,
+      "branch": "enter"
+    },
+    {
+      "id": "farewell-0",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Он ушёл?",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "farewell-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Да.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "farewell-2",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Я сорок лет держал эту дверь. Думал, это из любви. Думал — если закрою, значит, сдался. Значит, принял.",
+      "location": "hearth",
+      "duration": 7684
+    },
+    {
+      "id": "farewell-3",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Вы не виноваты в том, что он умер.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "farewell-4",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Нет. Виноват в том, что не дал ему уйти.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "farewell-5",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "Вы сделали то, что я не смог. Вы произнесли его имя. Не в журнале, не в протоколе — вслух. Вот так.",
+      "location": "hearth",
+      "duration": 6732
+    },
+    {
+      "id": "farewell-6",
+      "kind": "line",
+      "speaker": "Смотритель",
+      "text": "С Новым годом.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "farewell-7",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Иногда людям нужно идти куда-нибудь, когда им больше некуда идти.",
+      "location": "hearth",
+      "duration": 4500
+    },
+    {
+      "id": "departure",
+      "kind": "shot",
+      "location": "departure",
+      "duration": 7000,
+      "cue": "train-departure",
+      "cueDuration": 7
+    },
+    {
+      "id": "memory",
+      "kind": "memorial",
+      "location": "departure",
+      "text": "ТОБИАС МАРШ",
+      "duration": 7000
+    },
+    {
+      "id": "feast-0",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Они ничего не знают.",
+      "location": "feast",
+      "duration": 4500
+    },
+    {
+      "id": "feast-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Нет.",
+      "location": "feast",
+      "duration": 4500
+    },
+    {
+      "id": "feast-2",
+      "kind": "line",
+      "speaker": "Макгонагалл",
+      "text": "Это правильно?",
+      "location": "feast",
+      "duration": 4500
+    },
+    {
+      "id": "feast-3",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "Не знаю. Но им сейчас хорошо. Это достаточно.",
+      "location": "feast",
+      "duration": 4500
+    },
+    {
+      "id": "personal",
+      "kind": "personal",
+      "location": "feast"
+    },
+    {
+      "id": "celebration-clock",
+      "kind": "bell",
+      "location": "feast",
+      "text": "12 из 12",
+      "duration": 37000,
+      "bellCount": 12,
+      "bellInterval": 2.5,
+      "clockTime": "00:00",
+      "strikes": 12
+    },
+    {
+      "id": "toast-0",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "За тех, кого помнят. И за тех, кто помнит.",
+      "location": "feast",
+      "duration": 4500
+    },
+    {
+      "id": "toast-1",
+      "kind": "line",
+      "speaker": "Дамблдор",
+      "text": "С Новым годом.",
+      "location": "feast",
+      "duration": 4500
+    },
+    {
+      "id": "feast-montage",
+      "kind": "shot",
+      "location": "feast-detail",
+      "duration": 6000
+    },
+    {
+      "id": "credits",
+      "kind": "credits",
+      "location": "feast",
+      "duration": 13000
+    },
+    {
+      "id": "remembered",
+      "kind": "memorial",
+      "location": "departure",
+      "text": "Тобиас Марш. Его помнили.",
+      "duration": 6000
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "location": "departure",
+      "text": "С Новым годом"
+    }
+  ],
+  "personal": {
+    "Смельчак": "Вы сегодня сделали кое-что важное. Вы не побежали, когда было страшно. Это умеют не все.",
+    "Мудрец": "Вы задавали правильные вопросы. Не те, на которые хотели услышать ответ. Те, которые были нужны.",
+    "Стратег": "Вы замечали связи там, где другие видели разрозненные следы. Сегодня это помогло нам дойти до конца.",
+    "Хранитель": "Вы помнили о тех, кому нужна помощь. Именно ради этого стоило пройти весь этот путь.",
+    "Лидер": "Вы слышали других, а не только себя. В этом шуме — это редкость.",
+    "Творец": "Вы искали выход даже там, где всё казалось решённым. Берегите эту способность видеть возможность."
+  }
+}

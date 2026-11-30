@@ -558,3 +558,14 @@ body[data-phase="act4"] .admin-console,body[data-phase="finale"] .admin-console{
 .phone-prompt-detail{display:block;margin-top:7px;color:#fff1d7;font:400 clamp(16px,1.5vw,24px)/1.3 sans-serif}.phone-prompt[hidden]{display:none}
 
 .admin-jump{margin-top:20px;padding-top:16px;border-top:1px solid #b39b6040}.admin-jump h3{font-family:inherit;font-size:1.05rem;color:#ebcf8d;margin:0 0 8px}.admin-jump .hint{line-height:1.5}.admin-jump-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-jump-buttons button{margin:0;min-height:46px}
+
+/* Expression sheets stay on the same baseline; only opacity cross-dissolves. */
+.emotion-sprite{background-size:300% 100%;background-repeat:no-repeat;aspect-ratio:1/2}
+.story-stage .story-actor.emotion-sprite{width:auto;max-width:none;aspect-ratio:1/2;height:145svh;bottom:-48svh;left:68%}
+.story-stage[data-framing="wide"] .story-actor.emotion-sprite{height:90svh;bottom:1svh}
+.story-stage[data-framing="close"] .story-actor.emotion-sprite{height:190svh;bottom:-95svh}
+.story-stage .story-actor.emotion-framed{aspect-ratio:2/3;height:68svh;bottom:19svh;left:69%}
+.testimony-emotion{aspect-ratio:2/3;width:min(100%,33.333svh);height:auto;margin:auto;filter:drop-shadow(0 15px 20px #0008)}
+.boss-figure.emotion-sprite{width:auto;aspect-ratio:1/2}
+.voices-emotion{height:100%;width:auto;aspect-ratio:1/2;filter:drop-shadow(0 0 45px #5b569b88)}
+@media(max-aspect-ratio:4/3){.story-stage .story-actor.emotion-sprite{left:60%}.story-stage .story-actor.emotion-framed{left:64%;height:60svh}}

@@ -153,7 +153,7 @@ new('ВЕЧЕРНИЙ ЛИСТОК ПЛАТФОРМЫ')
 center('31 ДЕКАБРЯ',H-54*mm,39,'Bold')
 center('ВЕЧЕРНИЙ ЛИСТОК ПЛАТФОРМЫ',H-67*mm,9,'Sans',MUTED)
 rule(H-76*mm)
-center('Поезд ждёт',H-96*mm,34)
+center('Поезд ждёт',H-96*mm,30,'Bold')
 center('ДО ОТПРАВЛЕНИЯ ПЯТЬ МИНУТ',H-109*mm,11,'Sans',GOLD)
 platform=ART/'platform.webp'
 if platform.exists():image(platform,24*mm,H-199*mm,W-48*mm,78*mm)
