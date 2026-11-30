@@ -9,7 +9,8 @@ export default {
     if (url.pathname === OPENING_PATH || url.pathname.startsWith(OPENING_PATH + "/")) {
       return opening(request, env);
     }
-    if (["/app.js", "/style.css", "/qrcode.min.js", "/sound.js", "/scene.js", "/tickets.js", "/act1.js"].includes(url.pathname)) {
+    // Root client assets always map to /opening; new act scripts must not fall through to HTML.
+    if (/^\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:js|css)$/.test(url.pathname)) {
       url.pathname = "/opening" + url.pathname;
       return env.AVATAR_ASSETS.fetch(new Request(url, request));
     }
