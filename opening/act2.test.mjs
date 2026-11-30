@@ -25,3 +25,10 @@ test('all-voted tie enters leader decision immediately without waiting for guess
  for(const [id,answer] of [['sima','oleg'],['masha','decoy']])act2Action(r,r.players.get(id),'guess',{key:act2View(r,cast,id,false,1000).act2.key,answer},1000);
  assert.equal(r.act2.mode,'tie');assert.equal(r.act2.deadline,16000);assert.equal(r.act2.leader,'sima');
 });
+
+test('last ready request can be retried after transition without moving or rejecting the player',()=>{
+ const id='oleg',r={run:'ready',lineup:[id],players:new Map([[id,{id,answers:Array(8).fill(0)}]]),bank:createBank()};beginAct2(r,1000);r.act2.index=4;
+ const input={key:act2View(r,cast,id,false,1000).act2.key,nonce:'last-ready-request'};
+ act2Action(r,r.players.get(id),'ready',input,1000);assert.equal(step(r).id,'vendor');
+ act2Action(r,r.players.get(id),'ready',input,1001);assert.equal(step(r).id,'vendor');
+});

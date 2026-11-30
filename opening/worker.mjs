@@ -159,7 +159,7 @@ export class OpeningRoom {
           let dirty=false;if(!latest.bank){latest.bank=createBank();dirty=true;}
           if(phase(latest)==='story' && latest.pausedAt==null){const p=storyPosition(latest,cast);if(p.step.end && p.elapsedMs>=5000){beginAct1(latest,Date.now());dirty=true;}}
           if(tickAct1(latest))dirty=true;
-          if(latest.phase==='act1'&&latest.act1?.stepId==='act2-title'&&latest.pausedAt==null&&Date.now()-latest.act1.startedAt>=5000){beginAct2(latest);dirty=true;}
+          if(latest.phase==='act1'&&latest.act1?.stepId==='act2-title'&&latest.pausedAt==null&&Date.now()-latest.act1.startedAt>=650){beginAct2(latest);dirty=true;}
           if(tickAct2(latest))dirty=true;
           if(latest.phase==='act2'&&act2Step(latest)?.kind==='end'&&latest.pausedAt==null){beginAct3(latest);dirty=true;}
           if(tickAct3(latest))dirty=true;

@@ -554,3 +554,8 @@ body.host[data-phase="act4"] #screen,body.host[data-phase="finale"] #screen{heig
 @media(prefers-reduced-motion:reduce){.whisper-mark,.ritual-flame{animation:none}}
 
 body[data-phase="act4"] .admin-console,body[data-phase="finale"] .admin-console{position:relative;width:min(580px,92vw);margin:15px auto 30px}
+
+/* One shared prompt for phone interactions in every act. */
+.phone-prompt{position:fixed;z-index:35;top:86px;left:50%;transform:translateX(-50%);max-width:78vw;padding:12px 28px;text-align:center;color:#f6df9f;background:linear-gradient(90deg,transparent,#08111ce8 18%,#08111ce8 82%,transparent);pointer-events:none;text-shadow:0 2px 12px #000}
+.phone-prompt-title{display:block;font:600 clamp(24px,3.1vw,46px)/1.2 Georgia,serif;letter-spacing:.03em}.phone-prompt.readiness .phone-prompt-title{font-size:clamp(36px,4.5vw,64px)}
+.phone-prompt-detail{display:block;margin-top:7px;color:#fff1d7;font:400 clamp(16px,1.5vw,24px)/1.3 sans-serif}.phone-prompt[hidden]{display:none}

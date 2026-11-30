@@ -13,6 +13,30 @@ window.GameUI=(()=>{
   if(host&&kicker&&!['title','end'].includes(kind))root.append(el('div','act-kicker',kicker));
   const main=el('div','act-main'),caption=copy();root.append(main,caption);return{root,main,copy:caption};
  }
+ function phonePrompt(state,host){
+  let prompt=document.querySelector('#phone-prompt');
+  if(!prompt){prompt=el('aside','phone-prompt');prompt.id='phone-prompt';prompt.setAttribute('aria-live','polite');document.body.append(prompt);}
+  let active=false,ready=false,count=0,total=0;
+  const a=state.act||state.act2||state.act3||state.endgame;
+  if(state.phase==='story')active=!!state.scene?.interactive;
+  else if(a){
+   ready=['ready','shop','note','page'].includes(a.kind);
+   count=Array.isArray(a.ready)?a.ready.length:a.ready||0;total=a.total||0;
+   active=ready||!!a.vote;
+   if(state.phase==='act1')active ||=a.kind==='hunt'||a.kind==='portraits'||a.kind==='chimes'&&a.chimes?.mode==='input';
+   if(state.phase==='act2')active ||=['consent','choice','herb'].includes(a.kind)||a.kind==='mirror'&&a.mode!=='reveal'||a.kind==='pot'&&a.mode==='input';
+   if(state.phase==='act3')active ||=['register','testimony','choice'].includes(a.kind)||a.kind==='patrol'&&['vote','tie'].includes(a.patrol?.mode);
+   if(['act4','finale'].includes(state.phase)){
+    active ||=['whisper','ticket','trace','barrier','voices','decision','seal'].includes(a.kind)||a.kind==='lockers'&&['plan','input'].includes(a.lockers?.mode);
+    if(a.kind==='lockers'&&a.lockers?.mode==='plan'){ready=true;count=a.lockers.ready;}
+   }
+  }
+  prompt.hidden=!host||!active||!!state.paused;
+  const label=ready?'Готовы':'Смотри в телефон',detail=ready?`Смотри в телефон · ${count} из ${total}`:'';
+  const key=label+detail;
+  if(prompt.dataset.content!==key){prompt.dataset.content=key;prompt.replaceChildren(el('strong','phone-prompt-title',label));if(detail)prompt.append(el('span','phone-prompt-detail',detail));}
+  prompt.classList.toggle('readiness',ready);
+ }
  function shopItem(item){const tile=el('section','act-item');tile.dataset.item=item.id;tile.append(image(item.image,item.name,'item-art'),el('h2','',item.name),el('p','',item.description),el('strong','item-price',item.cost+' мон.'));return tile;}
  function waiting(title){const n=el('section','panel act-waiting');n.append(el('h1','',title),el('p','','Смотри на общий экран.'));return n;}
  function inventory(config){
@@ -46,7 +70,7 @@ window.GameUI=(()=>{
   }
   return root;
  }
- return{el,image,button,copy,activity,shopItem,waiting,inventory,hideInventory,mount};
+ return{el,image,button,copy,activity,shopItem,waiting,inventory,hideInventory,mount,phonePrompt};
 })();
 
 /* Full-screen illustrated scene. All dialogue sits over the lower edge. */

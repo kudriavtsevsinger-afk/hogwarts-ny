@@ -30,3 +30,13 @@ test('team bank is a single persistent overlay on display and phones, including 
  }
 });
 
+
+test('a failed render is retried on the next identical snapshot',()=>{
+ const body=new Node('body');for(const id of ['screen','error','weather','pause-label']){const n=new Node('div');n.id=id;body.append(n);}
+ const context=vm.createContext({setTimeout(){},clearTimeout(){},document:{body,querySelector:q=>body.querySelector(q),createElement:t=>new Node(t)},window:{GameSound:{init(){},onComplete(){},sync(){}},PrologueScene:{sync(){}},TicketCamera:{close(){}}},location:{search:'',origin:'https://game.local'},URLSearchParams,sessionStorage:{getItem(){},setItem(){}},localStorage:{getItem(){},setItem(){}}});
+ vm.runInContext(fs.readFileSync(new URL('../avatar-static/opening/app.js','file://'+__filename),'utf8').split("window.addEventListener('pageshow'")[0],context);
+ vm.runInContext("let attempts=0;render=()=>{if(++attempts===1)throw Error('temporary render failure');};",context);
+ context.next={phase:'act2',act2:{key:'sprout'},bank:{balance:30}};
+ assert.throws(()=>vm.runInContext('accept(next)',context),/temporary render failure/);
+ vm.runInContext('accept(next);accept(next)',context);assert.equal(vm.runInContext('attempts',context),2);
+});

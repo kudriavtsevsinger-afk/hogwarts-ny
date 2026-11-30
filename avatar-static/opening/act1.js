@@ -76,7 +76,7 @@ window.ActOne=(()=>{
  const cont=root.querySelector('.act-continue');if(cont){cont.disabled ||=a.ready.includes(player)||Boolean(a.vote);cont.textContent=a.ready.includes(player)?'Ждём остальных':a.id==='act-result'?'Завершить акт':a.kind==='shop'?'Продолжить путь':a.kind==='practice'?'Понятно, начинаем':'Готов';}
  const vote=root.querySelector('.act-vote');vote.hidden=!a.vote||localRemaining(a.vote?.remainingMs||0)<=0;vote.classList.toggle('vote-answered',Boolean(!hostMode&&a.vote&&(a.vote.yes.includes(player)||a.vote.no.includes(player))));if(a.vote){vote.querySelector('.vote-title').textContent=a.vote.label+' · '+a.vote.cost+' мон.';vote.querySelector('.vote-progress').textContent='За: '+a.vote.yes.length+' из '+a.vote.needed+' · '+seconds(localRemaining(a.vote.remainingMs))+' сек.';for(const b of vote.querySelectorAll('button'))b.disabled ||=a.vote.yes.includes(player)||a.vote.no.includes(player);}
  for(const tile of root.querySelectorAll('.act-item')){const bought=a.inventory[tile.dataset.item];tile.classList.toggle('bought',Boolean(bought));const b=tile.querySelector('button');if(b){b.textContent=bought?'У команды':'Предложить покупку';b.disabled ||=Boolean(bought||a.vote);}}
- const note=root.querySelector('.peeves-note');if(note){note.textContent=a.note||(a.inventory.note?'Свиток у команды. Разверните его в инвентаре.':'Пивз оставил свиток. Его можно выкупить или продолжить путь.');root.querySelector('.act-items').hidden=Boolean(a.inventory.note);}
+ const note=root.querySelector('.peeves-note');if(note){note.textContent=a.note||(a.inventory.note?'Свиток раскрывается.':'Пивз оставил свиток. Его можно выкупить или продолжить путь.');root.querySelector('.act-items').hidden=Boolean(a.inventory.note);}
  const reading=root.querySelector('.note-reading');reading.hidden=!(a.kind==='portraits'&&a.note&&localRemaining(a.noteReadingMs||0)>0);reading.textContent=a.note||'';
  const summary=root.querySelector('.act-summary');if(summary)summary.textContent='Заработано: '+a.earned+' · Потрачено: '+a.spent+' · В банке: '+current.bank.balance;
  if(a.hunt){
@@ -142,7 +142,7 @@ window.ActTwo=(()=>{
  if(!host&&['vision','flower','end'].includes(a.kind)){if(!parent.querySelector('.act-waiting'))parent.replaceChildren(window.GameUI.waiting('Зимняя теплица'));return;}
  const sig=JSON.stringify([stable,host,state.paused]);
  if(signature===sig&&parent.querySelector('.act-two')){parent.querySelectorAll('.a2-timer').forEach(e=>e.textContent=timer(a));return;}
- signature=sig;window.PrologueScene?.release?.();
+ window.PrologueScene?.release?.();
  const frame=window.GameUI.activity({host,kind:a.id==='title'?'title':a.kind,id:a.id,key:a.key,background,label:'Акт II. Зимняя теплица',kicker:'АКТ II · ЗИМНЯЯ ТЕПЛИЦА'});
  let root=frame.root;root.classList.add('act-two');const stage=frame.main,copy=frame.copy;
  const title=({mirror:`Желание ${a.round} из ${a.totalRounds}`,consent:'Еиналеж',choice:'Твой выбор',herb:'Гербарий Спраут',pot:'Эликсир Спраут'}[a.kind])||a.text;
@@ -157,7 +157,7 @@ window.ActTwo=(()=>{
  }
  if(a.remaining>0&&!['line','vision','flower'].includes(a.kind))copy.append(el('p','a2-timer',timer(a)));
  if(a.message)copy.append(el('p','',a.message));
- if(['ready','shop'].includes(a.kind)){copy.append(el('p','',`Готовы: ${a.ready}/${a.total}`));if(!host)btn(copy,'Готов','ready');}
+ if(['ready','shop'].includes(a.kind)){copy.append(el('p','',`Готовы: ${a.ready}/${a.total}`));if(!host)btn(copy,a.isReady?'Ждём остальных':'Готов','ready').disabled=state.paused||a.isReady||Boolean(a.vote);}
  if(a.kind==='shop'){const shelf=el('div','act-items');for(const item of a.items){const card=window.GameUI.shopItem({...item,image:itemArt(item.id),description:itemHelp[item.id]});if(!host)btn(card,'Предложить покупку','propose',{target:item.id});shelf.append(card);}stage.append(shelf);}
  if(a.kind==='consent'){copy.append(el('p','',host?'Реши на телефоне, готов ли ты показать своё желание.':'Показать твоё желание из пролога анонимно? Без ответа оно останется в тайне.'));if(!host&&!a.answered){btn(copy,'Показать','consent',{yes:true});btn(copy,'Оставить в тайне','consent',{yes:false});}}
  if(a.kind==='mirror'){
@@ -194,6 +194,6 @@ window.ActTwo=(()=>{
  const expanded=[...parent.querySelectorAll('details[open]')].map(d=>d.querySelector('summary')?.textContent);
  const oldKey=parent.querySelector('.act-two')?.dataset.key;root.dataset.key=a.key;
  if(oldKey===a.key)for(const d of root.querySelectorAll('details'))if(expanded.includes(d.querySelector('summary')?.textContent))d.open=true;
- root=window.GameUI.mount(parent,root);if(focused&&oldKey===a.key)root.querySelector('.a2-code')?.focus();
+ root=window.GameUI.mount(parent,root);signature=sig;if(focused&&oldKey===a.key)root.querySelector('.a2-code')?.focus();
  }};
 })();

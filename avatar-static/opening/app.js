@@ -95,6 +95,7 @@ async function create() {
 function accept(next) {
   if(state&&(state.phase!==next.phase||state.act?.key!==next.act?.key||state.act2?.key!==next.act2?.key||state.act3?.key!==next.act3?.key||state.endgame?.key!==next.endgame?.key))error();
   state = next;
+  window.GameUI?.phonePrompt?.(state,host);
   if(state.phase!=='act1')window.ActOne?.hide?.();
   if(!['act1','act2','act3','act4','finale'].includes(state.phase))window.GameUI?.hideInventory();
   window.GameJournal?.render(host?null:state.journal);
@@ -116,9 +117,9 @@ function accept(next) {
   const visualState = host ? { ...state, paused: undefined, audio: undefined, scene:state.scene ? {...state.scene, elapsedMs:undefined} : undefined } : state;
   const key = JSON.stringify([visualState, code, Boolean(session)]);
   if (key === rendered) { if(host && state.scene) window.PrologueScene.sync(state.scene,state.paused); return; }
-  rendered = key;
   render();
   if(host && state.scene) window.PrologueScene.sync(state.scene,state.paused);
+  rendered = key;
 }
 function entry() {
   const bank=document.querySelector('#team-bank');if(bank)bank.hidden=true;

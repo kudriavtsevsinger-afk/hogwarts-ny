@@ -116,3 +116,29 @@ test('Act II shop calls the same product component and sends purchases only from
  ActTwo.render({act2:a},root,true,async p=>sent.push(p));assert.equal(calls,1);assert.equal(root.querySelectorAll('.act-item').length,1);assert.equal(root.querySelector('.act-item').querySelector('button'),null);
  ActTwo.render({act2:a},root,false,async p=>sent.push(p));assert.equal(calls,2);const b=root.querySelector('.act-item').querySelector('button');await b.onclick();assert.equal(sent[0].type,'propose');assert.equal(sent[0].target,'shield');assert.equal(sent[0].key,'shop');
 });
+
+test('shared TV phone prompts cover readiness and interactions, then disappear',()=>{
+ const {GameUI,body}=setupActs();
+ for(const phase of ['act1','act2','act3','act4']){const field={act1:'act',act2:'act2',act3:'act3',act4:'endgame'}[phase];
+  GameUI.phonePrompt({phase,[field]:{kind:'ready',ready:phase==='act2'?2:['oleg','sima'],total:3}},true);
+  const p=body.querySelector('#phone-prompt');assert.equal(p.hidden,false);assert.equal(p.querySelector('strong').textContent,'Готовы');assert.equal(p.querySelector('span').textContent,'Смотри в телефон · 2 из 3');
+ }
+ for(const state of [{phase:'story',scene:{interactive:true}},{phase:'act1',act:{kind:'portraits'}},{phase:'act2',act2:{kind:'pot',mode:'input'}},{phase:'act3',act3:{kind:'register'}},{phase:'finale',endgame:{kind:'decision'}}]){
+  GameUI.phonePrompt(state,true);const p=body.querySelector('#phone-prompt');assert(!p.hidden);assert.equal(p.querySelector('strong').textContent,'Смотри в телефон');
+  GameUI.phonePrompt(state,false);assert(p.hidden);GameUI.phonePrompt({...state,paused:true},true);assert(p.hidden);
+ }
+ GameUI.phonePrompt({phase:'act2',act2:{kind:'line',id:'sprout'}},true);assert(body.querySelector('#phone-prompt').hidden);assert.equal(body.querySelectorAll('#phone-prompt').length,1);
+});
+test('Sprout readiness acknowledges the player and disables repeat submissions',()=>{
+ const {ActTwo,root}=setupActs();ActTwo.render({act2:{...actTwoBase,key:'ready',kind:'ready',id:'ready',isReady:true,ready:1}},root,false,async()=>{});
+ const b=root.querySelector('button');assert.equal(b.textContent,'Ждём остальных');assert.equal(b.disabled,true);
+});
+
+test('Act II retries a failed scene build instead of freezing the previous Sprout screen',()=>{
+ const {ActTwo,GameUI,root}=setupActs();
+ ActTwo.render({act2:{...actTwoBase,key:'ready',id:'ready',kind:'ready'}},root,true,async()=>{});
+ const original=GameUI.shopItem;let failed=false;GameUI.shopItem=i=>{if(!failed){failed=true;throw Error('interrupted build');}return original(i);};
+ const next={act2:{...actTwoBase,key:'shop',id:'shop',kind:'shop',items:[{id:'shield',name:'Щит',cost:3}]}};
+ assert.throws(()=>ActTwo.render(next,root,true,async()=>{}),/interrupted build/);
+ ActTwo.render(next,root,true,async()=>{});assert.equal(root.querySelector('.act-screen').dataset.scene,'shop');assert.equal(root.querySelectorAll('.act-item').length,1);
+});

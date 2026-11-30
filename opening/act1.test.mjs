@@ -11,11 +11,11 @@ function view(r,id='oleg',host=false,time=r.act1.clock){return act1View(r,cast,i
 function buy(r,target){call(r,'propose',{kind:'item',target});const v=r.act1.vote;for(const id of r.lineup.slice(1,Math.ceil(r.lineup.length*.6)))call(r,'vote',{voteId:v.id,yes:true},id);}
 for(const n of [3,4,5,6])test(`${n} players complete all scenes, personal portraits and six Simon rounds`,()=>{
  const r=roomFor(n);let now=1000,guard=0;const seen=new Set();
- while(++guard<150){tickAct1(r,now);const s=stepOf(r);seen.add(s.id);if(s.kind==='end')break;
+ while(++guard<150){tickAct1(r,now);const s=stepOf(r);seen.add(s.id);if(s.id==='act2-title')break;
   if(s.durationMs){now=r.act1.startedAt+s.durationMs;continue;}
   if(['ready','shop','note'].includes(s.kind)){if(s.kind==='shop')buy(r,'watch');for(const id of r.lineup)call(r,'ready',{},id,now);continue;}
   if(s.kind==='hunt'){
-   const h=r.act1.hunt;for(let spawn=0;spawn<12;spawn++)for(let i=0;i<n;i++)call(r,'tap',{spawn,cell:h.schedule[spawn][i]},r.lineup[i],r.act1.startedAt+HUNT.lead+spawn*HUNT.interval+500);
+   const h=r.act1.hunt;for(let spawn=0;spawn<12;spawn++){const cell=h.schedule[spawn][0];call(r,'tap',{spawn,cell},r.lineup[Math.floor(cell/3)],r.act1.startedAt+HUNT.lead+spawn*HUNT.interval+300);}
    now=r.act1.startedAt+huntDuration;tickAct1(r,now);assert.equal(r.bank.balance,30);assert(r.act1.inventory.note);continue;
   }
   if(s.kind==='portraits'){assert(!JSON.stringify(view(r)).includes('ЗЕРКАЛО'));for(const id of r.lineup){let i;while((i=currentPainting(r,id))!==null)call(r,'answer',{painting:i,answer:PAINTINGS[i][1]},id,now);}continue;}
@@ -27,7 +27,7 @@ for(const n of [3,4,5,6])test(`${n} players complete all scenes, personal portra
    }assert.equal(r.bank.balance,33);continue;
   }assert.fail(s.id);
  }
- assert(guard<150);assert.equal(stepOf(r).kind,'end');assert.equal(r.act1.solved.length,6);assert.equal(r.bank.ledger.filter(x=>x.key==='act1:chimes').length,1);assert(!seen.has('gear-rules'));assert(seen.has('gallery-journey'));
+ assert(guard<150);assert.equal(stepOf(r).id,'act2-title');assert.equal(stepOf(r).kind,'black');assert.equal(r.act1.solved.length,6);assert.equal(r.bank.ledger.filter(x=>x.key==='act1:chimes').length,1);assert(!seen.has('gear-rules'));assert(seen.has('gallery-journey'));
 });
 test('phone receives one assigned portrait; second assignment follows and other answers are forbidden',()=>{
  for(const n of [3,4,5,6]){const r=roomFor(n);stage(r,'portraits');for(let i=0;i<n;i++){const id=r.lineup[i],v=view(r,id);assert.equal(v.paintings.length,1);assert.equal(v.paintings[0].index,i);assert(v.paintings[0].clue);if(!r.act1.solved.includes((i+1)%6))assert.throws(()=>call(r,'answer',{painting:(i+1)%6,answer:PAINTINGS[(i+1)%6][1]},id));call(r,'answer',{painting:i,answer:PAINTINGS[i][1]},id);if(stepOf(r).kind==='portraits')assert.equal(view(r,id).assignment,i+n<6?i+n:null);}assert.equal(act1View(r,cast,'oleg',true).act.total,n);}
@@ -37,11 +37,25 @@ test('purchases are spoiler-free, shared, persistent, consumed once and contextu
  stage(r,'portraits');assert.throws(()=>call(r,'use',{item:'magnifier',painting:1}));call(r,'use',{item:'magnifier',painting:0});assert.equal(view(r).paintings[0].reveal,'ЗЕРКАЛО');assert.equal(view(r).pouch.length,2);assert.throws(()=>call(r,'use',{item:'magnifier',painting:0}));call(r,'use',{item:'note'});assert(view(r).note);assert.equal(view(r).pouch.length,1);
  stage(r,'chimes');assert.throws(()=>call(r,'use',{item:'watch'}));tickAct1(r,1000+chimeShowMs(r.act1.chimes));const old=r.act1.chimes.deadline;call(r,'use',{item:'watch'});assert.equal(r.act1.chimes.deadline,old+30000);assert.equal(view(r).pouch.length,0);assert.equal(view(structuredClone(r)).pouch.length,0);
 });
-test('Whac-A-Mole accepts delayed taps, rejects future/foreign targets and deduplicates hits',()=>{
- const r=roomFor();stage(r,'hunt');const h=r.act1.hunt,cell=h.schedule[0][0],at=1000+HUNT.lead;
- call(r,'tap',{cell,spawn:0},'oleg',at-1);assert.equal(h.hits.length,0);call(r,'tap',{cell,spawn:0},'oleg',at+HUNT.visible+250);assert.equal(h.hits.length,1);call(r,'tap',{cell,spawn:0},'oleg',at+HUNT.visible+350);assert.equal(h.hits.length,1);
- assert.throws(()=>call(r,'tap',{cell,spawn:1},'sima',at+HUNT.interval+500));call(r,'tap',{cell:h.schedule[1][0],spawn:1},'oleg',at+HUNT.interval+HUNT.visible+HUNT.grace+1);assert.equal(h.hits.length,1);
- const v=view(r);assert.equal(v.hunt.slots.length,3);assert.equal(v.hunt.schedule,null);assert.equal(view(r,'oleg',true).hunt.slots.length,9);assert.equal(v.hunt.goal,8);
+test('one Peeves per appearance, fair random ownership, short exposure and duplicate protection',()=>{
+ for(const n of [1,3,4,5,6]){const r=roomFor(n);stage(r,'hunt');const h=r.act1.hunt;
+  assert(h.schedule.every(c=>c.length===1));assert.equal(HUNT.visible,600);
+  for(let i=0;i+ n<=HUNT.turns;i+=n)assert.equal(new Set(h.schedule.slice(i,i+n).map(c=>Math.floor(c[0]/3))).size,n);
+  const cell=h.schedule[0][0],owner=r.lineup[Math.floor(cell/3)],at=1000+HUNT.lead;
+  call(r,'tap',{cell,spawn:0},owner,at-1);assert.equal(h.hits.length,0);
+  if(n>1)assert.throws(()=>call(r,'tap',{cell,spawn:0},r.lineup.find(id=>id!==owner),at+100));
+  call(r,'tap',{cell,spawn:0},owner,at+HUNT.visible+200);assert.equal(h.hits.length,1);
+  call(r,'tap',{cell,spawn:0},owner,at+HUNT.visible+250);assert.equal(h.hits.length,1);
+  const next=h.schedule[1][0];call(r,'tap',{cell:next,spawn:1},r.lineup[Math.floor(next/3)],at+HUNT.interval+HUNT.visible+HUNT.grace+1);assert.equal(h.hits.length,1);
+  const v=view(r);assert.equal(v.hunt.slots.length,3);assert.equal(v.hunt.schedule,null);assert.equal(view(r,'oleg',true).hunt.slots.length,n*3);
+ }
+});
+test('earned and purchased Peeves scroll opens without an inventory action',()=>{
+ const earned=roomFor();stage(earned,'hunt');earned.act1.hunt.hits=Array.from({length:8},(_,i)=>String(i));
+ let t=earned.act1.startedAt+huntDuration;tickAct1(earned,t);
+ while(stepOf(earned).durationMs){t=earned.act1.startedAt+stepOf(earned).durationMs;tickAct1(earned,t);}
+ assert.equal(stepOf(earned).kind,'note');assert(view(earned).note);assert(!view(earned).pouch.some(i=>i.id==='note'));
+ const bought=roomFor();stage(bought,'note');assert.equal(view(bought).note,null);buy(bought,'note');assert(view(bought).note);assert.equal(bought.bank.balance,29);assert(!view(bought).pouch.some(i=>i.id==='note'));
 });
 test('Simon hides input sequence, ignores stale beats, replays mistakes and restricts each pad',()=>{
  const r=roomFor();stage(r,'chimes');let g=r.act1.chimes;tickAct1(r,1000+chimeShowMs(g));assert.equal(view(r).chimes.sequence,null);const pad=g.sequence[0],id=r.lineup[pad%3],version=g.version;
@@ -58,7 +72,7 @@ test('votes need 60%, expire, do not overdraw; expenses above six coins remain p
  stage(r,'shop');r.act1.inventory={};call(r,'propose',{kind:'item',target:'watch'});tickAct1(r,r.act1.vote.until);assert.equal(r.act1.vote,null);r.bank.balance=0;assert.throws(()=>call(r,'propose',{kind:'item',target:'watch'}));
 });
 test('legacy gear rooms migrate to new game introduction and keep money, answers and inventory',()=>{
- const r=roomFor();r.act1.version=2;r.act1.stepId='gear-play-2';r.act1.inventory.watch=true;r.act1.solved=[0,1];r.bank.balance=24;tickAct1(r,1000);assert.equal(stepOf(r).id,'chime-explanation');assert.equal(r.act1.version,4);assert.equal(r.bank.balance,24);assert.deepEqual(r.act1.solved,[0,1]);assert(view(r).pouch.some(i=>i.id==='watch'));
+ const r=roomFor();r.act1.version=2;r.act1.stepId='gear-play-2';r.act1.inventory.watch=true;r.act1.solved=[0,1];r.bank.balance=24;tickAct1(r,1000);assert.equal(stepOf(r).id,'chime-explanation');assert.equal(r.act1.version,5);assert.equal(r.bank.balance,24);assert.deepEqual(r.act1.solved,[0,1]);assert(view(r).pouch.some(i=>i.id==='watch'));
 });
 test('Worker pause/resume preserves chime phase and timer; spectators cannot play',async()=>{
  let r=roomFor(),time=1000;stage(r,'chimes');const oldNow=Date.now;Date.now=()=>time;const storage={get:async()=>structuredClone(r),put:async(k,v)=>r=structuredClone(v),transaction:async fn=>fn(storage)},server=new OpeningRoom({storage});

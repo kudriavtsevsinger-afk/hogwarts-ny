@@ -8,10 +8,11 @@ export const actKey=room=>room.run+':act1:'+room.act1.serial;
 function event(room,cue,text='',speaker=''){const a=room.act1;a.event={id:room.run+':event:'+(++a.eventSerial),cue,text,speaker,at:a.clock};}
 function money(room,amount,key){const bank=room.bank;if(bank.ledger.some(x=>x.key===key))return false;if(bank.balance+amount<0)fail('В общем банке недостаточно монет.');bank.balance+=amount;if(amount<0)bank.spent-=amount;else bank.earned+=amount;bank.ledger.push({key,amount,balance:bank.balance});return true;}
 function enter(room,index,now){const a=room.act1;a.index=index;a.stepId=SCRIPT[index].id;a.serial++;a.startedAt=now;a.clock=now;a.ready=[];a.vote=null;a.feedback=null;a.event=null;const step=stepOf(room);
+ if(step.kind==='note'&&a.inventory.note){a.used.note=true;a.noteReadAt=now;}
  if(step.kind==='hunt')a.hunt=createHunt(room.lineup,random);
  if(step.kind==='chimes'){a.chimes=createChimes(random);showChimes(a.chimes,now);}
 }
-export function beginAct1(room,now=Date.now()){if(room.act1)return;room.phase='act1';room.act1={version:4,index:0,serial:0,startedAt:now,clock:now,ready:[],inventory:{},used:{},solved:[],firstHints:[],reveals:{},receipts:[],eventSerial:0,cleanRounds:0,spentAtStart:room.bank.spent,earnedAtStart:room.bank.earned};enter(room,0,now);}
+export function beginAct1(room,now=Date.now()){if(room.act1)return;room.phase='act1';room.act1={version:5,index:0,serial:0,startedAt:now,clock:now,ready:[],inventory:{},used:{},solved:[],firstHints:[],reveals:{},receipts:[],eventSerial:0,cleanRounds:0,spentAtStart:room.bank.spent,earnedAtStart:room.bank.earned};enter(room,0,now);}
 const go=(room,now)=>enter(room,room.act1.index+1,now);
 function finishHunt(room){const a=room.act1,n=a.hunt.hits.length;if(n>=8)a.inventory.note=true;if(n>=10)money(room,2,'act1:hunt');}
 function settleVote(room){const a=room.act1,v=a.vote;if(!v)return;const cost=v.cost;
@@ -20,18 +21,18 @@ function settleVote(room){const a=room.act1,v=a.vote;if(!v)return;const cost=v.c
  if(v.kind==='chime-hint'&&(stepOf(room).kind!=='chimes'||a.chimes.mode!=='input'||v.target!==a.chimes.version)){a.vote=null;return;}
  if(v.kind==='portrait-hint'&&a.solved.includes(v.target)){a.vote=null;return;}
  if(!money(room,-cost,'act1:purchase:'+v.id)){a.vote=null;return;}
- if(v.kind==='item')a.inventory[v.target]=true;
+ if(v.kind==='item'){a.inventory[v.target]=true;if(v.target==='note'&&stepOf(room).kind==='note'){a.used.note=true;a.noteReadAt=a.clock;}}
  if(v.kind==='portrait-hint')a.firstHints.push(v.target);
  if(v.kind==='chime-hint')a.chimes.hint=a.chimes.position;
  a.vote=null;a.ready=[];event(room,'coins',v.kind==='item'?'Вот, другое дело. Всё, что куплено, уже ваше, сдачи не будет.': 'Подсказка открыта.',v.kind==='item'?'Продавщица':'');
 }
 export function tickAct1(room,now=Date.now()){
  if(room.phase!=='act1')return false;const a=room.act1,time=nowOf(room,now);a.clock=time;let dirty=false;
- if(a.version!==4){
+ if(a.version!==5){
   const old=a.stepId||LEGACY_ACT1_IDS[a.index];const id=/^(gear-|mechanism-explanation)/.test(old||'')?'chime-explanation':old==='act-silence'?'vestibule-return':old;
-  const index=Math.max(0,SCRIPT.findIndex(s=>s.id===id));a.version=4;
+  const index=Math.max(0,SCRIPT.findIndex(s=>s.id===id));a.version=5;
   // Reaction schedule and removed gear stages restart safely; other progress stays intact.
-  if(id!==old||id==='hunt')enter(room,index,time);else{a.index=index;a.stepId=SCRIPT[index].id;a.serial++;a.vote=null;a.event=null;}
+  if(id!==old||id==='hunt')enter(room,index,time);else{a.index=index;a.stepId=SCRIPT[index].id;a.serial++;a.vote=null;a.event=null;if(id==='note'&&a.inventory.note){a.used.note=true;a.noteReadAt=time;}}
   dirty=true;
  }
  if(a.vote&&time>=a.vote.until){a.vote=null;event(room,'pickup','Голосование завершено. Покупка не состоялась.');dirty=true;}
@@ -93,7 +94,7 @@ export function act1Action(room,player,action,input,now=Date.now()){
   if(!Number.isInteger(spawn)||spawn<0||spawn>=HUNT.turns)return;
   h.attempted ||= [];const token=id+':'+spawn;if(h.attempted.includes(token)||h.hits.includes(token)||time-(h.lastTap[id]??-Infinity)<140)return;h.lastTap[id]=time;
   const age=elapsed-spawn*HUNT.interval;
-  if(age>=0&&age<=HUNT.visible+HUNT.grace&&h.schedule[spawn][owner]===input.cell){h.hits.push(token);event(room,'pickup');}
+  if(age>=0&&age<=HUNT.visible+HUNT.grace&&h.schedule[spawn].includes(input.cell)){h.hits.push(token);event(room,'pickup');}
   else if(age>=0&&age<HUNT.interval){h.misses++;h.attempted.push(token);}
  }else if(action==='answer'){
   if(step.kind!=='portraits'||!Number.isInteger(input.painting)||input.painting<0||input.painting>5||typeof input.answer!=='string'||input.answer.length>100)fail('Выбери картину и введи ответ.',400);
