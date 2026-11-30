@@ -352,7 +352,7 @@ function adminControls() {
   }
   const settings = element('details'); settings.open = adminExpanded;
   settings.ontoggle = () => { adminExpanded = settings.open; };
-  settings.append(element('summary', 'Звук и участники'));
+  settings.append(element('summary', 'Настройки'));
   const audio = state.audio || {enabled:true,volume:.45};
   button(settings, audio.enabled ? 'Выключить музыку и звуки' : 'Включить музыку и звуки', async () => accept(await api('/sound', {...audio, enabled:!audio.enabled})), 'secondary-action');
   const label = element('label', 'Громкость общего экрана');
@@ -367,6 +367,18 @@ function adminControls() {
       if (p.id !== 'oleg') button(row, 'Убрать', async () => accept(await api('/remove', {id:p.id})), 'small secondary-action');
       settings.append(row);
     }
+  }
+  if(state.canJump){
+    const jumps=element('section','','admin-jump');
+    jumps.append(element('h3','Проверка игры'),element('p','Начать выбранную часть с начала. Участники, ответы анкеты, общий банк и найденные улики сохранятся.','hint'));
+    const grid=element('div','','admin-jump-buttons');
+    const jumpRun=state.run;
+    for(const [target,label] of [['story','Пролог'],['act1','Акт I'],['act2','Акт II'],['act3','Акт III'],['act4','Акт IV'],['finale','Финал']]){
+      button(grid,label,async()=>{
+        if(window.confirm('Начать «'+label+'» с начала? Текущая сцена будет прервана.'))accept(await api('/jump',{target,run:jumpRun}));
+      },'secondary-action');
+    }
+    jumps.append(grid);settings.append(jumps);
   }
   button(settings, 'Начать заново', async () => {
     if (window.confirm('Начать заново? Ответы всех участников будут сброшены.')) accept(await api('/restart', {}));

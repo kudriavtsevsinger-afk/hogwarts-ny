@@ -40,3 +40,16 @@ test('a failed render is retried on the next identical snapshot',()=>{
  assert.throws(()=>vm.runInContext('accept(next)',context),/temporary render failure/);
  vm.runInContext('accept(next);accept(next)',context);assert.equal(vm.runInContext('attempts',context),2);
 });
+
+test('part navigation appears only for Oleg and submits the selected target with the current run',async()=>{
+ for(const isAdmin of [false,true]){
+  const body=new Node('body');for(const id of ['screen','error','weather','pause-label']){const n=new Node('div');n.id=id;body.append(n);}
+  const sent=[],next={phase:'act2',run:'after',isAdmin,canJump:true,names:[]};
+  const context=vm.createContext({setTimeout(){},clearTimeout(){},document:{body,querySelector:q=>body.querySelector(q),createElement:t=>new Node(t)},window:{confirm:()=>true,GameSound:{init(){},onComplete(){},sync(){}},TicketCamera:{close(){}}},fetch:async(url,opts)=>{sent.push({url,body:JSON.parse(opts.body)});return{ok:true,json:async()=>next};},location:{search:'?room=123456',origin:'https://game.local'},URLSearchParams,sessionStorage:{getItem(){},setItem(){}},localStorage:{getItem(){},setItem(){}}});
+  vm.runInContext(fs.readFileSync(new URL('../avatar-static/opening/app.js','file://'+__filename),'utf8').split("window.addEventListener('pageshow'")[0],context);
+  context.initial={phase:'act1',run:'before',isAdmin,canJump:true,names:[]};vm.runInContext('state=initial;render=()=>{};adminControls()',context);
+  const grid=body.querySelector('.admin-jump-buttons');if(!isAdmin){assert.equal(grid,null);continue;}
+  assert.deepEqual(grid.children.map(n=>n.textContent),['Пролог','Акт I','Акт II','Акт III','Акт IV','Финал']);
+  await grid.children[2].onclick();assert.deepEqual(sent,[{url:'/api/opening/rooms/123456/jump',body:{target:'act2',run:'before'}}]);
+ }
+});

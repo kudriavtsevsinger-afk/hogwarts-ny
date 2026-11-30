@@ -67,6 +67,7 @@ function view(room, auth) {
     })),
     player: player ? { id: player.id, name: cast[player.id], next: player.answers.length } : null
   };
+  if(isAdmin)state.canJump=room.players.size>0&&[...room.players.values()].every(p=>p.answers.length===questions.length);
   if(host || player)state.bank=bankView(room.bank || createBank());
   if (current === 'lobby' && player) state.question = questions[player.answers.length] ?? null;
   if (current === 'credits' && host) {
@@ -251,7 +252,9 @@ async function applyAction(txn, room, action, auth, input) {
   }
   const admin = room.players.get('oleg');
   if (!admin || !auth || auth !== admin.token) fail('Это действие недоступно.', 403);
-  if (action === 'next') { fail('История продолжается автоматически.');  } else if (action === 'sound') {
+  if (action === 'jump') {
+    jumpToPart(room,input);
+  } else if (action === 'next') { fail('История продолжается автоматически.');  } else if (action === 'sound') {
     if (typeof input.enabled !== 'boolean' || typeof input.volume !== 'number' || !Number.isFinite(input.volume) || input.volume < 0 || input.volume > 1) fail('Некорректная громкость.', 400);
     room.audio = { enabled: input.enabled, volume: input.volume };
   } else if (action === 'pause' && room.pausedAt == null && phase(room) !== 'lobby') {
@@ -293,3 +296,33 @@ async function applyAction(txn, room, action, auth, input) {
   return json(view(room, auth));
 }
 
+
+// Technical navigation is invoked only after the Oleg token check above.
+function jumpToPart(room,input,now=Date.now()) {
+ const targets=['story','act1','act2','act3','act4','finale'];
+ const target=input.target,index=targets.indexOf(target);
+ if(index<0)fail('Неизвестная часть игры.',400);
+ if(input.run!==(room.run||'legacy'))fail('Игра уже переключилась.');
+ if(!room.players.size||![...room.players.values()].every(p=>p.answers.length===questions.length))fail('Сначала закончите опрос участников.');
+ const lineup=room.lineup||Object.keys(cast).filter(id=>room.players.has(id));
+ if(!lineup.length||lineup.some(id=>!room.players.has(id)))fail('Состав участников недоступен.');
+ room.lineup=lineup;
+ // Fresh run keys reject delayed votes and playback acknowledgements from the old scene.
+ room.run=token();delete room.pausedAt;delete room.revealAt;
+ if(index<=1)delete room.act1;
+ if(index<=2)delete room.act2;
+ if(index<=3)delete room.act3;
+ if(index<=4)delete room.endgame;
+ if(target==='story'){
+  room.phase='story';room.storyIndex=0;room.storyStartedAt=now;
+  room.introductions={};room.tickets={};room.sweets={};room.wishes={};
+  room.flags={...(room.flags||{}),strikes:0};
+ }else if(target==='act1'){
+  room.flags={...(room.flags||{}),strikes:0};beginAct1(room,now);
+ }else if(target==='act2'){
+  // A replay uses only the short wish already retained in the player's profile.
+  room.wishes||=Object.fromEntries(lineup.filter(id=>room.players.get(id).flags?.wish_text).map(id=>[id,room.players.get(id).flags.wish_text]));
+  beginAct2(room,now);
+ }else if(target==='act3')beginAct3(room,now);
+ else beginEndgame(room,target,now);
+}

@@ -211,7 +211,7 @@ window.PrologueScene = (() => {
       if(scene.visual==='trolley') stage.append(img(art+'trolley.webp','Тележка с чемоданами','moving-trolley'));
       if(scene.visual==='threshold')stage.append(el('div','wall-shadow'));
       if(['platform','dialogue','choice','arrival','group','door','boarding','window','steam','end'].includes(scene.visual))stage.append(el('div','platform-steam'));
-      if(scene.chapter===2 && bg==='compartment'){stage.append(el('div',scene.visual==='castle-question'?'castle-window':'passing-fields'));if(['compartment','compartment-dusk','sweets-reactions'].includes(scene.visual)){stage.append(seated(scene),el('div','compartment-table'));}}
+      if(scene.chapter===2 && bg==='compartment'){stage.append(el('div',scene.visual==='castle-question'?'castle-window':'passing-fields'));if(['compartment','compartment-dusk','sweets-reactions'].includes(scene.visual)){stage.append(seated(scene));}}
       if(scene.actor)stage.append(portrait(scene.actor,scene.speaker,scene.expression));
       if(scene.castGroup)stage.append(group(scene));
       if(scene.sparkActor){const i=scene.cast.findIndex(p=>p.id===scene.sparkActor);const spark=el('div','wish-spark');spark.style.left=((i+.5)/scene.cast.length*100)+'%';stage.append(spark);}
@@ -225,7 +225,6 @@ window.PrologueScene = (() => {
       if(scene.visual==='boarding')stage.append(group(scene,true));
       if(scene.visual==='door')stage.append(el('div','door-light'));
       if(scene.visual==='sweet-reaction')sweet(scene);
-      if(scene.visual==='vendor-exit')stage.append(el('div','compartment-door'));
       if(scene.visual==='steam')stage.append(el('div','steam-curtain'));
       updateCopy(scene);
       parent.replaceChildren(stage);
