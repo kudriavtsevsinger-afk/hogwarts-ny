@@ -45,3 +45,9 @@ Backgrounds preserve 1672×941 framing. Laboratory brazier bowl centers in pixel
 Vane and the four artifacts preserve alpha. Alpha extrema: Vane 0–254; artifact sprites 0–255. All outer edges transparent (occasional alpha1 antialias pixel on lantern/shard corner). No black background was composited into production files.
 
 Reviewed each full generation visually for subject, count/composition and obvious defects, checked dimensions and alpha on saved WebP copies. Exact game labels must never depend on generated glyphs.
+
+## Командный патронус
+
+`avatar-static/opening/art/endgame/patronus.webp`: оригинальный рисунок, встроенная генерация изображений, прозрачный RGBA, 1536×1024. Используется общий серебряный олень; вид патронуса не связан с результатом психологического опроса.
+
+Промпт: hand-painted 2D Hogwarts winter adventure, magnificent full-body silver-blue stag Patronus materializing from luminous fine mist; elaborate natural antlers, three-quarter view, protective stance; visible painterly brushwork, detailed anatomy, cinematic magical glow. Transparent background, no floor, scenery, frame, text or black backdrop. Entire antlers and hooves inside canvas with generous margin. Single centered stag, landscape 3:2, readable silhouette, no plastic 3D rendering.

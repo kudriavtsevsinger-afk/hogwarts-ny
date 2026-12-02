@@ -27,6 +27,8 @@ window.GameUI=(()=>{
    if(state.phase==='act2')active ||=['consent','choice','herb'].includes(a.kind)||a.kind==='mirror'&&a.mode!=='reveal'||a.kind==='pot'&&a.mode==='input';
    if(state.phase==='act3')active ||=['register','testimony','choice'].includes(a.kind)||a.kind==='patrol'&&['vote','tie'].includes(a.patrol?.mode);
    if(['act4','finale'].includes(state.phase)){
+    active ||=!!a.coop;
+    if(a.coop&&['brief','retry'].includes(a.coop.mode)){ready=true;count=a.coop.ready;}
     active ||=['whisper','ticket','trace','barrier','voices','decision','seal'].includes(a.kind)||a.kind==='lockers'&&['plan','input'].includes(a.lockers?.mode);
     if(a.kind==='lockers'&&a.lockers?.mode==='plan'){ready=true;count=a.lockers.ready;}
    }

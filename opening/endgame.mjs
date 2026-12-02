@@ -1,3 +1,4 @@
+import {COOP_KINDS,newCoop,tickCoop,actCoop,coopView,coopItem,resumeCoop} from './cooperative.mjs';
 import {ACT4,FINALE} from './endgame-script.mjs';
 import {FRAGMENTS,norm,whisperCorrect,SYMBOLS,BARRIER_ORDER,ARCHIVE,TRACE_OPTIONS,TRACE_ANSWER,TRACE_FACTS,QUESTIONS,PERSONAL,LOCATIONS,assignedDocs,ownsBurner} from './endgame-rules.mjs';
 import {findings} from './act3-rules.mjs';
@@ -7,10 +8,10 @@ const fail=m=>{throw Object.assign(Error(m),{status:409});};
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const shuffled=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 export const ITEMS=[
- {id:'lantern',name:'Фонарь с обожжённой ручкой',cost:3,description:'Защищает погашенную горелку от повторного огня на 30 секунд.'},
- {id:'shard',name:'Осколок зеркала',cost:4,description:'Раскрывает ответ в одном задании: Шёпот, След или личный вопрос Вейна.'},
- {id:'ticket',name:'Старый билет без номера',cost:2,description:'Открывает скрытую позицию шкафчика.'},
- {id:'coin',name:'Монета с дыркой',cost:1,description:'Один раз отменяет неудачу в Камере хранения или Голосах.'}
+ {id:'lantern',name:'Фонарь с обожжённой ручкой',cost:3,description:'Добавляет 10 секунд к раунду. В битве патронусов также защищает всех участников.'},
+ {id:'shard',name:'Осколок зеркала',cost:4,description:'Раскрывает личные команды текущего раунда или выводы архива. Исчезает после применения.'},
+ {id:'ticket',name:'Старый билет без номера',cost:2,description:'Показывает получателей всего багажа в текущем раунде Камеры хранения.'},
+ {id:'coin',name:'Монета с дыркой',cost:1,description:'Добавляет 15 секунд. После неудачи перезапускает только текущий раунд с запасом времени.'}
 ].map(x=>({...x,image:'/art/endgame/'+(x.id==='shard'?'mirror-shard':x.id)+'.webp'}));
 export const steps=r=>r.phase==='act4'?ACT4:FINALE;
 export const step=r=>steps(r)[r.endgame.index];
@@ -21,6 +22,7 @@ function flag(r,id){r.flags[id]=true;r.flags.cluesFound=[...new Set([...(r.flags
 function enter(r,i,t){const a=r.endgame,list=steps(r);while(list[i]?.branch&&list[i].branch!==r.flags.ending)i++;if(!list[i])return;const s=list[i];a.index=i;a.serial++;a.at=t;a.deadline=s.duration?t+s.duration:0;a.ready=[];a.vote=null;a.event=null;
  if(s.strikes)r.flags.strikes=s.strikes;
  if(s.clue)flag(r,s.clue);
+ if(COOP_KINDS.includes(s.kind))a.coop=newCoop(s.kind,s.id);
  if(s.kind==='whisper')a.fragments=shuffled(FRAGMENTS);
  if(s.kind==='lockers'){a.lockers={sequence:shuffled([1,2,3,4,5,6,7,8,9]),hidden:1,mode:'show',at:t,until:t+9000,position:0,errors:0,failures:0,version:0,revealed:false,ready:[]};}
  if(s.kind==='barrier'){a.barrier={off:[],protected:{},rekindle:t+20000,hold:0,errors:0,last:0};}
@@ -42,6 +44,7 @@ function finishDecision(r,t){const a=r.endgame,enterVotes=Object.values(a.choice
 export function tickEndgame(r,now=Date.now()){
  if(!['act4','finale'].includes(r.phase)||r.pausedAt!=null)return false;const a=r.endgame;if(a.vote&&now>=a.vote.until)a.vote=null;
  for(let n=0;n<80;n++){const s=step(r);
+  if(COOP_KINDS.includes(s.kind)){if(!a.coop||a.coop.kind!==s.kind||a.coop.variant!==s.id)a.coop=newCoop(s.kind,s.id);if(tickCoop(a.coop,r.lineup,now)){const f={whisper:'whisperSolved',lockers:'suitcaseFound',barrier:'barrierBroken',voices:'voicesWon',seal:'ritualStopped'}[s.id];if(f)flag(r,f);r.flags.coopResults||={};r.flags.coopResults[s.id]={mistakes:a.coop.mistakes,retries:a.coop.failures,contributions:{...a.coop.stats}};next(r,now);continue;}}
   if(s.kind==='lockers'){const h=a.lockers;if(h.mode==='show'&&now>=h.until){h.mode='plan';h.ready=[];a.serial++;continue;}if(h.mode==='input'&&now>h.until){lockerFail(r,h.until);continue;}if(h.mode==='failed'&&now>=h.until){lockerShow(r,h.until);continue;}}
   if(s.kind==='barrier'){const h=a.barrier;if(h.hold&&now>=h.hold&&h.hold<=h.rekindle){flag(r,'barrierBroken');next(r,h.hold);continue;}if(now>=h.rekindle){const eligible=h.off.filter(b=>(h.protected[b]||0)<=h.rekindle);if(eligible.length){const b=eligible[rnd(eligible.length)];h.off=h.off.filter(x=>x!==b);h.hold=0;message(r,'Вейн: «Вы торопитесь. Это первая ошибка людей, которым не хватает времени».',h.rekindle);}h.rekindle+=20000;continue;}}
   if(s.kind==='voices'){const h=a.voices;if(h.retryAt&&now>=h.retryAt){voiceRound(r,now);continue;}if(r.lineup.every(id=>h.progress[id]===2)){flag(r,'voicesWon');next(r,now);continue;}}
@@ -56,6 +59,7 @@ export function tickEndgame(r,now=Date.now()){
  return true;
 }
 function usable(r,item,p){const a=r.endgame,s=step(r);if(!a.inventory[item]||a.used[item])return false;
+ if(COOP_KINDS.includes(s.kind)){const c=a.coop;if(!c||s.kind==='unison')return false;return item==='coin'?['active','retry'].includes(c.mode):c.mode==='active'&&(item==='lantern'||item==='shard'&&!c.help&&s.kind!=='unison'||item==='ticket'&&s.kind==='luggage'&&!c.help);}
  if(item==='shard')return ['whisper','trace'].includes(s.kind)||s.kind==='voices'&&a.voices.progress[p?.id]<2&&!a.voices.retryAt;
  if(item==='ticket')return s.kind==='lockers'&&!a.lockers.revealed;
  if(item==='lantern')return s.kind==='barrier'&&a.barrier.off.some(b=>ownsBurner(r.lineup.indexOf(p?.id),r.lineup.length,b));
@@ -66,7 +70,8 @@ function purchase(r,t){const a=r.endgame,v=a.vote;if(!v)return;if(v.key!==key(r)
 export function endgameAction(r,p,type,input,now=Date.now()){
  if(!['act4','finale'].includes(r.phase)||!p||!r.lineup.includes(p.id))fail('Нет доступа');if(r.pausedAt!=null)fail('Игра на паузе');tickEndgame(r,now);const a=r.endgame,s=step(r),id=p.id,pi=r.lineup.indexOf(id);
  if(typeof input.nonce!=='string'||input.nonce.length>100)fail('Обновите страницу');if(a.receipts.includes(input.nonce))return;if(input.key!==key(r))fail('Этот момент уже изменился');
- if(type==='ready'){if(['ready','shop'].includes(s.kind)){if(a.vote)fail('Дождитесь голосования');if(!a.ready.includes(id))a.ready.push(id);if(a.ready.length===r.lineup.length)next(r,now);}
+ if(type==='coop'){if(!COOP_KINDS.includes(s.kind))fail('Раунд уже завершён');actCoop(a.coop,r.lineup,id,input,now);
+ }else if(type==='ready'){if(['ready','shop'].includes(s.kind)){if(a.vote)fail('Дождитесь голосования');if(!a.ready.includes(id))a.ready.push(id);if(a.ready.length===r.lineup.length)next(r,now);}
   else if(s.kind==='lockers'&&a.lockers.mode==='plan'){const h=a.lockers;if(!h.ready.includes(id))h.ready.push(id);if(h.ready.length===r.lineup.length){h.mode='input';h.until=now+4000;a.serial++;a.vote=null;}}else fail('Сейчас другое действие');
  }else if(type==='whisper'){if(s.kind!=='whisper'||typeof input.answer!=='string'||input.answer.length>160)fail('Введите две фразы');if(whisperCorrect(input.answer)){flag(r,'whisperSolved');next(r,now);}else message(r,'Проверьте, все ли семь фрагментов вошли в две фразы.',now);
  }else if(type==='locker'){const h=a.lockers,b=input.number;if(s.kind!=='lockers'||h.mode!=='input'||input.version!==h.version||!Number.isInteger(b)||b<1||b>9||(b-1)%r.lineup.length!==pi)fail('Это не ваш шкафчик');if(b!==h.sequence[h.position])lockerFail(r,now);else{h.position++;h.until=now+4000;if(h.position===9){flag(r,'suitcaseFound');next(r,now);}}
@@ -79,6 +84,7 @@ export function endgameAction(r,p,type,input,now=Date.now()){
  }else if(type==='propose'){if(a.vote)fail('Уже идёт голосование');const item=ITEMS.find(x=>x.id===input.target);const cost=item&&s.kind==='shop'&&!a.inventory[item.id]?item.cost:hintTarget(r,input.target);if(cost==null)fail('Покупка недоступна');if(r.bank.balance<cost)fail('Недостаточно монет');a.vote={id:crypto.randomUUID(),target:input.target,cost,key:key(r),yes:[id],no:[],until:now+30000};if(a.vote.yes.length>=Math.ceil(r.lineup.length*.6))purchase(r,now);
  }else if(type==='vote'){const v=a.vote;if(!v||v.id!==input.voteId||[...v.yes,...v.no].includes(id)||typeof input.yes!=='boolean')fail('Голос недоступен');(input.yes?v.yes:v.no).push(id);if(v.yes.length>=Math.ceil(r.lineup.length*.6))purchase(r,now);else if(v.no.length>r.lineup.length-Math.ceil(r.lineup.length*.6))a.vote=null;
  }else if(type==='use'){const item=input.item;if(!usable(r,item,p))fail('Предмет сейчас недоступен');
+  if(COOP_KINDS.includes(s.kind)){coopItem(a.coop,item,r.lineup,now);a.used[item]=true;a.receipts.push(input.nonce);a.receipts=a.receipts.slice(-250);tickEndgame(r,now);return;}
   if(item==='shard'){if(s.kind==='whisper')a.hints.push('whisperFull');else if(s.kind==='trace')a.hints.push('traceFull');else a.voices.reveal[id]=a.voices.progress[id];}
   if(item==='ticket')a.lockers.revealed=true;
   if(item==='lantern'){if(!a.barrier.off.includes(input.burner)||!ownsBurner(pi,r.lineup.length,input.burner))fail('Выберите свою погашенную горелку');a.barrier.protected[input.burner]=now+30000;}
@@ -92,6 +98,7 @@ export function endgameView(r,cast,id,host,now=Date.now()){
  const a=r.endgame,s=step(r),t=r.pausedAt??now,p=r.players.get(id),pi=r.lineup.indexOf(id),v={...s,key:key(r),phase:r.phase,cast:r.lineup.map(id=>({id,name:cast[id]})),total:r.lineup.length,ready:a.ready.length,isReady:a.ready.includes(id),remaining:Math.max(0,a.deadline-t),event:a.event&&t-a.event.at<5000?a.event.text:null,background:locationUrl(s.location)};
  v.inventory=ITEMS.filter(i=>a.inventory[i.id]&&!a.used[i.id]).map(i=>({...i,usable:usable(r,i.id,p),help:i.description}));
  if(a.vote)v.vote={id:a.vote.id,target:a.vote.target,cost:a.vote.cost,yes:a.vote.yes.length,no:a.vote.no.length,remaining:Math.max(0,a.vote.until-t),voted:[...a.vote.yes,...a.vote.no].includes(id)};
+ if(COOP_KINDS.includes(s.kind))v.coop=coopView(a.coop||newCoop(s.kind,s.id),r.lineup,id,host,t);
  if(s.kind==='shop')v.items=ITEMS.map(i=>({...i,bought:!!a.inventory[i.id]}));
  if(s.kind==='whisper'){if(!host)v.fragments=a.fragments.filter((_,i)=>i%r.lineup.length===pi);v.hints=a.hints.filter(x=>x.startsWith('whisper'));}
  if(s.kind==='lockers'){const h=a.lockers;v.lockers={mode:h.mode,position:h.position,errors:h.errors,failures:h.failures,version:h.version,remaining:Math.max(0,h.until-t),ready:h.ready.length,isReady:h.ready.includes(id),revealed:h.revealed};
@@ -113,9 +120,10 @@ export function endgameView(r,cast,id,host,now=Date.now()){
  if(s.kind==='end')v.summary={ending:r.flags.ending,coins:r.bank.balance,strikes:12};
  const visual=s.kind==='black'?'blackout':s.kind==='bell'||s.kind==='clock'?'clock-stopped':s.kind==='personal'||s.location==='feast'?'castle-dialogue':'castle-dialogue';
  const scene={id:s.id,key:key(r),chapter:r.phase==='act4'?10:11,visual,backgroundUrl:v.background,actor:actorFor(v.speaker),speaker:v.speaker,text:['line','personal'].includes(s.kind)?v.text:'',expression:s.location==='feast'?'smile':'concerned',clock:['clock','bell'].includes(s.kind),clockTime:s.clockTime||'23:59',cast:v.cast,elapsedMs:t-a.at,music:s.music===null||['clock','bell','black'].includes(s.kind)||s.location==='hearth'?null:s.location?.startsWith('feast')?'christmas':'ambient-4',musicBoost:s.location?.startsWith('feast')?1.3:.35,...(s.bellCount?{cue:'bell-sequence',bellCount:s.bellCount,bellInterval:s.bellInterval||5}:{}),...(s.cue?{cue:s.cue,cueDuration:s.cueDuration}:{}),soundCut:s.kind==='black'};
+ if(v.coop?.mode==='active'){scene.musicBoost=.65;scene.musicUrgent=v.coop.remaining<10000;}
  if(s.id==='platform-reveal')scene.newspaper=true;
  if(s.id==='celebration-clock')scene.music='christmas';
  if(s.id==='toast-1'){scene.actor=null;scene.castGroup=true;scene.castPose='toast';scene.visual='hall-guests';}
  return{endgame:v,...(host?{scene}:{journal:findings(r).concat(r.flags.whisperSolved?[{title:'Шёпот',text:'Я не приходил. Меня не отпустили.'}]:[],r.flags.ticketFound?[{title:'Билет',text:'Тобиас Марш. На обороте: НЕ ОТПУСКАЙ.'}]:[],r.flags.traceSolved?[{title:'След',text:TRACE_FACTS.join(' ')}]:[])})};
 }
-export function resumeEndgame(r,delta){const a=r.endgame;if(!a)return;for(const k of ['at','deadline','lockUntil','sealAt'])if(a[k])a[k]+=delta;if(a.vote)a.vote.until+=delta;if(a.event)a.event.at+=delta;if(a.lockers){a.lockers.at+=delta;a.lockers.until+=delta;}if(a.barrier){a.barrier.rekindle+=delta;if(a.barrier.hold)a.barrier.hold+=delta;if(a.barrier.last)a.barrier.last+=delta;for(const k of Object.keys(a.barrier.protected))a.barrier.protected[k]+=delta;}if(a.voices){a.voices.at+=delta;if(a.voices.retryAt)a.voices.retryAt+=delta;for(const map of ['readyAt','lock'])for(const id of Object.keys(a.voices[map]))a.voices[map][id]+=delta;}}
+export function resumeEndgame(r,delta){const a=r.endgame;if(!a)return;if(a.coop)resumeCoop(a.coop,delta);for(const k of ['at','deadline','lockUntil','sealAt'])if(a[k])a[k]+=delta;if(a.vote)a.vote.until+=delta;if(a.event)a.event.at+=delta;if(a.lockers){a.lockers.at+=delta;a.lockers.until+=delta;}if(a.barrier){a.barrier.rekindle+=delta;if(a.barrier.hold)a.barrier.hold+=delta;if(a.barrier.last)a.barrier.last+=delta;for(const k of Object.keys(a.barrier.protected))a.barrier.protected[k]+=delta;}if(a.voices){a.voices.at+=delta;if(a.voices.retryAt)a.voices.retryAt+=delta;for(const map of ['readyAt','lock'])for(const id of Object.keys(a.voices[map]))a.voices[map][id]+=delta;}}

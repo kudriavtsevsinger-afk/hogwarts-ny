@@ -85,5 +85,20 @@ for x in out:
  x['performance']=x['tags']+' '+t
 assert len({x['number'] for x in out})==len(out)
 assert sorted(x['number'] for x in out)==list(range(1,len(out)+1))
+# Once a recording brief has been delivered, numbers are immutable.
+manifest=Path(__file__).with_name('voice-lines.json')
+if manifest.exists():
+ old=json.loads(manifest.read_text())
+ seen={(x['part'],x['id'],x['text']) for x in old}
+ current={(x['part'],x['id'],x['text']) for x in out}
+ for x in old:
+  if (x['part'],x['id'],x['text']) not in current:
+   x['status']='Исключена из игры'
+   x['note']='Номер сохранён. Реплика больше не используется.'
+ for x in out:
+  k=(x['part'],x['id'],x['text'])
+  if k not in seen:
+   x['number']=len(old)+1;x['file']=f"{x['number']:03d}.wav";old.append(x);seen.add(k)
+ out=old
 Path(__file__).with_name('voice-lines.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
 print('Numbered lines:',len(out),'new:',sum(x['status']=='Записать' for x in out))

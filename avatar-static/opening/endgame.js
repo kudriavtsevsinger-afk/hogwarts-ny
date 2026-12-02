@@ -1,14 +1,16 @@
 /* Shared cinematic stage and controls. Endgame content never owns a separate layout. */
 window.Endgame=(()=>{
  const UI=window.GameUI,el=UI.el,img=UI.image;let signature='',lastKey='',draft={},busy=false;
+ const namesForRunes=['Искра','Волна','Ветер'];
  const symbols=['☀','☾','✧','❄'],names=['Солнце','Луна','Звезда','Иней'];
  const hintNames={whisper1:'Начало фраз',whisper2:'Группы фрагментов',locker:'Позиция шкафчика',traceName:'Имя',tracePlace:'Место'};
  function render(state,parent,host,send){const a=state.endgame,s=state.scene;
+ if(host&&a.coop&&!state.paused){const c=a.coop;if(c.mode==='countdown')window.GameSound?.chime(1,a.key+':count:'+c.epoch+':'+Math.ceil(c.remaining/1000));else if(c.completed)window.GameSound?.chime(c.mode==='cleared'?5:3,a.key+':done:'+c.epoch+':'+c.completed);}
  if(lastKey!==a.key){draft={};lastKey=a.key;}
  const call=async(type,data={})=>{if(busy||state.paused)return;busy=true;try{await send({type,key:a.key,nonce:crypto.randomUUID(),...data});}catch(e){window.GameNotice?.show(e.message);}finally{busy=false;}};
  const button=(to,label,type,data={},quiet=false)=>{const b=UI.button(label,()=>call(type,typeof data==='function'?data():data),quiet);b.disabled=!!state.paused;to.append(b);return b;};
  const waiting=()=>{const text=a.kind==='end'?'Спасибо за этот вечер':a.phase==='act4'?'Межгодье':'Полночь';if(parent.querySelector('.act-waiting')?.dataset.title===text)return;const p=UI.waiting(text);p.dataset.title=text;parent.replaceChildren(p);};
- UI.inventory({owner:'endgame',host,key:a.key,items:a.inventory,disabled:state.paused||busy,hidden:['title','black','credits','memorial','end'].includes(a.kind),onUse:item=>{if(item==='lantern'){const p=parent.querySelector('.lantern-target');if(p){p.hidden=false;p.scrollIntoView({block:'center',behavior:'smooth'});}}else void call('use',{item});}});
+ UI.inventory({owner:'endgame',host,key:a.key,items:a.inventory,disabled:state.paused||busy,hidden:['title','black','credits','memorial','end'].includes(a.kind),onUse:item=>{if(item==='lantern'&&!a.coop){const p=parent.querySelector('.lantern-target');if(p){p.hidden=false;p.scrollIntoView({block:'center',behavior:'smooth'});}}else void call('use',{item});}});
  if(['line','black','bell','clock','shot','personal'].includes(a.kind)){
   signature='';if(!host){waiting();return;}window.PrologueScene.render(s,parent);window.PrologueScene.sync(s,state.paused);
   const stage=parent.querySelector('.story-stage');const guest=stage?.querySelector('.personal-guest');if(guest&&(a.kind!=='personal'||guest.dataset.player!==a.recipient.id))guest.remove();if(stage&&a.phase==='act4'&&['platform','doorway'].includes(a.location)&&!stage.querySelector('.frozen-snow')){const snow=el('div','frozen-snow');for(let i=0;i<35;i++){const n=el('i');n.style.left=((i*37+11)%100)+'%';n.style.top=((i*19+7)%90)+'%';n.style.opacity=.2+(i%5)/10;snow.append(n);}stage.append(snow);}
@@ -17,13 +19,63 @@ window.Endgame=(()=>{
   return;
  }
  if(!host&&['title','clue','credits','memorial','end'].includes(a.kind)){waiting();return;}
- const stable=JSON.parse(JSON.stringify(a));stable.remaining=0;stable.locked=!!stable.locked;if(stable.vote)stable.vote.remaining=0;if(stable.lockers)stable.lockers.remaining=0;if(stable.barrier){stable.barrier.remaining=0;stable.barrier.holding=!!stable.barrier.holding;}if(stable.voices){stable.voices.retry=!!stable.voices.retry;stable.voices.locked=!!stable.voices.locked;}
- const sig=JSON.stringify([stable,host,state.paused]);if(signature===sig&&parent.querySelector('.endgame')){for(const n of parent.querySelectorAll('[data-timer]')){const k=n.dataset.timer,ms=k==='lockers'?a.lockers.remaining:k==='barrier'?a.barrier.remaining:k==='decision'?a.remaining:k==='voices'?a.voices.retry:a.vote.remaining;n.textContent=Math.ceil(ms/1000)+' с';}return;}
+ const stable=JSON.parse(JSON.stringify(a));stable.remaining=0;if(stable.coop){stable.coop.remaining=0;stable.coop.cooldown=!!stable.coop.cooldown;}stable.locked=!!stable.locked;if(stable.vote)stable.vote.remaining=0;if(stable.lockers)stable.lockers.remaining=0;if(stable.barrier){stable.barrier.remaining=0;stable.barrier.holding=!!stable.barrier.holding;}if(stable.voices){stable.voices.retry=!!stable.voices.retry;stable.voices.locked=!!stable.voices.locked;}
+ const sig=JSON.stringify([stable,host,state.paused]);if(signature===sig&&parent.querySelector('.endgame')){if(a.coop)parent.querySelector('.endgame').style.setProperty('--pressure',String(Math.min(1,1-a.coop.remaining/a.coop.limit)));for(const n of parent.querySelectorAll('[data-timer]')){const k=n.dataset.timer,ms=k==='coop'?a.coop.remaining:k==='lockers'?a.lockers.remaining:k==='barrier'?a.barrier.remaining:k==='decision'?a.remaining:k==='voices'?a.voices.retry:a.vote.remaining;n.textContent=Math.ceil(ms/1000)+' с';}return;}
  signature=sig;window.PrologueScene.release();const frame=UI.activity({host,kind:a.kind,id:a.id,key:a.key,background:a.background,label:a.phase==='act4'?'Акт IV · Межгодье':'Финал · Полночь',kicker:a.phase==='act4'?'АКТ IV · МЕЖГОДЬЕ':'ФИНАЛ · ПОЛНОЧЬ'}),root=frame.root,main=frame.main,copy=frame.copy;root.classList.add('endgame');
  copy.append(el('h1','act-heading',a.text));if(a.instruction)copy.append(el('p','act-instruction',a.instruction));if(a.event)copy.append(el('p','act-event',a.event));
  const timer=(to,key,ms)=>{const n=el('span','act-timer',Math.ceil(ms/1000)+' с');n.dataset.timer=key;to.append(n);};
  const form=(fields,type,label)=>{const f=el('form','act-answer-form');for(const [id,title,options] of fields){const wrap=el('label','act-field',title),input=el(options?'select':'input');input.dataset.field=id;input.setAttribute('aria-label',title);input.required=true;input.maxLength=160;if(options){const blank=el('option','','Выберите');blank.value='';input.append(blank);for(const [value,text]of options){const o=el('option','',text);o.value=value;input.append(o);}}input.value=draft[id]||'';input.oninput=()=>draft[id]=input.value;input.onchange=()=>draft[id]=input.value;input.disabled=!!state.paused;wrap.append(input);f.append(wrap);}const b=el('button','act-button',label);b.type='submit';b.disabled=!!state.paused||!!a.locked;f.append(b);f.onsubmit=e=>{e.preventDefault();void call(type,{...draft});};main.append(f);};
  const docs=()=>{const list=el('div','archive-documents');for(const d of a.documents||[]){const paper=el('details','archive-document');paper.append(el('summary','',d.title),el('p','',d.text),el('p','archive-margin',d.margin));list.append(paper);}main.append(list);};
+ if(a.coop){
+  const c=a.coop,person=id=>a.cast.find(p=>p.id===id)?.name||id;
+  // The server explicitly addresses this view; never infer identity from host tokens.
+  const own=c.self,done=c.done.includes(own),active=c.mode==='active';
+  const invoke=(op,data={})=>({op,epoch:c.epoch,...data});
+  const action=(to,label,op,data={},disabled=false)=>{const b=button(to,label,'coop',invoke(op,data));b.disabled=!!state.paused||disabled||(!['ready'].includes(op)&&(!active||!!c.cooldown));return b;};
+  root.classList.add('coop-game','coop-kind-'+c.kind);root.dataset.mode=c.mode;root.style.setProperty('--pressure',String(Math.min(1,1-c.remaining/c.limit)));root.dataset.wave=c.wave;
+  const phases={brief:'Договоритесь — и начнём',countdown:'Приготовьтесь',active:'Раунд '+c.wave+' из '+c.waves,cleared:c.wave===c.waves?'Вы справились вместе':'Раунд пройден',retry:'Ещё одна попытка · прогресс сохранён',won:'Готово'};
+  copy.append(el('p','coop-phase',phases[c.mode]));
+  if(['active','countdown','cleared'].includes(c.mode))timer(copy,'coop',c.remaining);
+  if(!['brief','retry'].includes(c.mode))copy.append(el('p','act-help',`Выполнено ${c.completed} из ${c.total}${c.mistakes?' · Ошибок: '+c.mistakes:''}`));
+  if(c.notice)copy.append(el('p','act-event',c.notice));
+  if(!['brief','retry'].includes(c.mode))copy.querySelector('.act-instruction')?.remove();
+  if(['brief','retry'].includes(c.mode)){
+   if(!host)copy.append(el('p','act-help',`Готовы ${c.ready} из ${c.total}`));
+   if(!host)action(copy,c.isReady?'Ждём остальных':'Готов','ready',{},c.isReady);
+  }
+  if(host){
+   const stage=el('div','coop-stage');
+   if(c.kind==='patronus'||c.kind==='unison'){
+    const light=img('/art/endgame/patronus.webp','Общий патронус команды','coop-patronus');
+    light.style.opacity=String(.36+.64*(c.completed/Math.max(1,c.total)));stage.append(light);if(c.variant==='barrier'){const anchors=el('div','coop-anchors');for(let i=0;i<4;i++){const node=el('div','coop-anchor'+(i<(c.wave-1)*2+(c.mode==='cleared'?2:0)?' broken':''));node.append(el('span','',symbols[i]));anchors.append(node);}stage.append(anchors);}
+   }else if(c.kind==='relay'){
+    const signal=el('div','coop-signal-art');signal.append(img('/art/endgame/lantern.webp','Станционный фонарь',''),el('span','coop-signal-caption','СИГНАЛЫ МЕЖГОДЬЯ'));stage.append(signal);
+   }else{const luggage=el('div','coop-luggage-art');luggage.append(el('span','coop-signal-caption','КАМЕРА ХРАНЕНИЯ'),el('strong','',String(c.completed).padStart(2,'0')+' / '+String(c.total).padStart(2,'0')));stage.append(luggage);}
+   const team=el('div','coop-team');
+   for(const p of c.players){const n=el('div','coop-person'+(p.done?' done':'')+(p.shield?' shielded':''));n.append(img('/portraits/'+p.id+'-smile.webp',person(p.id),''),el('strong','',person(p.id)),el('span','',p.done?'Готово':c.kind==='patronus'&&!['brief','retry'].includes(c.mode)?(p.shield?'Под защитой':'Нужен щит'):'На связи'));if(c.kind==='patronus'){n.classList.add('under-shadow');}if(c.kind==='patronus')n.append(el('small','coop-energy','✦'.repeat(p.energy)+'·'.repeat(4-p.energy)));team.append(n);}
+   stage.append(team);main.append(stage);
+  }else if(!['brief','retry'].includes(c.mode)){
+   if(c.kind==='relay'&&c.order){
+    const order=el('section','coop-order');order.append(el('span','coop-eyebrow','СКАЖИ ВСЛУХ · '+person(c.order.target)),el('h2','',c.order.control+' — '+c.order.value),el('p','',c.orderDone?'Команда выполнена':'Этот прибор у товарища. Назови прибор и положение.'));main.append(order);
+    main.append(el('p','coop-eyebrow','ТВОЙ ПРИБОР'),el('h2','coop-control-name',c.control));
+    const row=el('div','coop-controls');for(let value=1;value<=5;value++)action(row,String(value),'control',{value},done);main.append(row,el('p','act-help',done?'Твой прибор настроен. Помоги прочитать команды.':'Жди команду от товарища и выставь нужное положение.'));if(c.answer!=null)main.append(el('p','act-hint','Осколок: твоё положение — '+c.answer));
+   }
+   if(c.kind==='luggage'){
+    const manifest=el('section','coop-order');manifest.append(el('span','coop-eyebrow','ТВОЯ НАКЛАДНАЯ'),el('h2','',c.manifest),el('p','',done?'Твоя ячейка заполнена. Передай оставшийся багаж.':'Назови вещь вслух: тот, у кого она, должен передать её тебе.'));main.append(manifest);
+    for(const parcel of c.parcels){const card=el('section','coop-parcel');card.append(el('span','coop-eyebrow','У ТЕБЯ В РУКАХ'),el('h2','',parcel.name));if(parcel.owner)card.append(el('p','act-hint','Получатель: '+person(parcel.owner)));action(card,'Принять в свою ячейку','load',{parcel:parcel.id},done);const destinations=el('div','coop-recipients');for(const p of a.cast.filter(p=>p.id!==own))action(destinations,'→ '+p.name,'pass',{parcel:parcel.id,target:p.id});card.append(destinations);main.append(card);}
+    if(!c.parcels.length)main.append(el('p','act-help','Сейчас у тебя нет багажа. Подскажи другим, какую вещь ты ждёшь.'));
+   }
+   if(c.kind==='patronus'&&c.clue){
+    const clue=el('section','coop-order');clue.append(el('span','coop-eyebrow','ПОДСКАЖИ · '+person(c.clue.target)),el('h2','',namesForRunes[c.clue.rune]),el('p','',c.clueDone?'Товарищ справился. Поддержи остальных.':'Это руна товарища. Твою видит кто-то другой.'));main.append(clue);
+    const power=el('div','coop-power');power.append(el('strong','',`Свет: ${c.energy} / 4`),el('span','',c.shield?'Щит получен':done?'Тень рассеяна':'Попроси щит'));main.append(power);
+    action(main,'Накопить свет +1','charge',{},c.energy>=4);
+    const allies=el('div','coop-recipients');for(const p of c.players.filter(p=>(p.id!==own||c.total===1)&&!p.done))action(allies,'Щит → '+person(p.id),'shield',{target:p.id},p.shield||c.energy<1);main.append(allies);
+    if(!done){main.append(el('p','coop-eyebrow','ВЫПУСТИТЬ ПАТРОНУСА · 3 СВЕТА'));const row=el('div','coop-controls');namesForRunes.forEach((name,rune)=>action(row,name,'cast',{rune},!c.shield||c.energy<3));main.append(row);if(c.answer!=null)main.append(el('p','act-hint','Твоя руна: '+namesForRunes[c.answer]));}else main.append(el('p','act-hint','Твоя тень исчезла! Накопи свет и прикрой остальных.'));
+   }
+   if(c.kind==='unison'){main.append(img('/art/endgame/patronus.webp','','coop-phone-patronus'));action(main,done?'Свет соединён':'Соединить свет','unite',{},done);main.append(el('p','act-help','Считайте вслух. Все должны нажать в течение шести секунд после первого.'));}
+  }
+ }
+
  if(a.kind==='title'){main.append(el('p','act-title',a.phase==='act4'?'АКТ IV':'ФИНАЛ'),el('h1','act-subtitle',a.text));copy.replaceChildren();}
  if(['ready','shop'].includes(a.kind)){copy.append(el('p','act-help','Готовы '+a.ready+' из '+a.total));if(!host)button(copy,a.isReady?'Готовность подтверждена':a.button||'Продолжить','ready').disabled=a.isReady||state.paused;}
  if(a.kind==='shop'){const shelf=el('div','act-items');for(const item of a.items){const card=UI.shopItem(item);if(item.bought)card.append(el('p','act-help','У команды'));else if(!host)button(card,'Предложить покупку','propose',{target:item.id});shelf.append(card);}main.append(shelf);}

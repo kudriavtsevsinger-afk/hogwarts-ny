@@ -569,3 +569,47 @@ body[data-phase="act4"] .admin-console,body[data-phase="finale"] .admin-console{
 .boss-figure.emotion-sprite{width:auto;aspect-ratio:1/2}
 .voices-emotion{height:100%;width:auto;aspect-ratio:1/2;filter:drop-shadow(0 0 45px #5b569b88)}
 @media(max-aspect-ratio:4/3){.story-stage .story-actor.emotion-sprite{left:60%}.story-stage .story-actor.emotion-framed{left:64%;height:60svh}}
+
+/* Shared cinematic party games: the same stage, typography and bottom captions. */
+.coop-game .coop-phase{font:500 17px/1.35 system-ui;color:#bce9f5;letter-spacing:.08em;margin:8px 0}
+.coop-game .act-timer{display:inline-block;min-width:100px;font-variant-numeric:tabular-nums;color:#e8c887}
+.coop-game[data-mode="active"] .act-timer{border-bottom:2px solid #d5b77c;padding-bottom:5px}
+.coop-game .coop-stage{position:relative;width:min(1220px,94vw);height:60svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.coop-patronus{position:absolute;height:55svh;width:min(820px,70vw);object-fit:contain;bottom:55px;filter:drop-shadow(0 0 32px #92d8ec66);transition:opacity .6s;pointer-events:none}
+.coop-team{display:flex;gap:clamp(10px,2vw,32px);align-items:flex-end;justify-content:center;position:relative;z-index:2;width:100%;padding:15px 20px;background:linear-gradient(90deg,transparent,#081520c7 18%,#081520c7 82%,transparent)}
+.coop-person{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 1 140px;font:16px/1.3 system-ui;text-align:center;transition:opacity .35s}
+.coop-person img{width:72px;height:72px;object-fit:cover;object-position:top;border-radius:50%;border:1px solid #c8a77288;box-shadow:0 0 18px #0008}
+.coop-person strong{font:500 20px/1.2 Georgia,serif;color:#f5e6ca}
+.coop-person span{font-size:13px;color:#b6c1cc}.coop-person.shielded img{border-color:#bdeafa;box-shadow:0 0 24px #87d8f6aa}.coop-person.done img{border-color:#ead29a;box-shadow:0 0 24px #ead29a77}.coop-person.done span{color:#f4d791}
+.coop-energy{min-height:20px;letter-spacing:5px;color:#bdeafa}
+.coop-signal-art{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding-bottom:100px}.coop-signal-art img{height:36svh;max-width:70vw;object-fit:contain;filter:drop-shadow(0 0 40px #dca75866)}
+.coop-signal-caption{font:500 14px/1.5 system-ui;letter-spacing:.3em;color:#e1c892;text-align:center;text-shadow:0 2px 6px #000}
+.coop-luggage-art{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding-bottom:110px}.coop-luggage-art strong{font:clamp(70px,12vw,160px)/1 Georgia,serif;color:#ead39d;text-shadow:0 3px 35px #000}
+.coop-game.act-tv .act-main{padding:130px 0 190px}.coop-game.act-tv .act-copy{max-height:230px}.coop-game.act-tv .act-heading{font-size:clamp(30px,3vw,48px);margin:8px 0}.coop-game.act-tv .act-help{margin:5px 0}
+.coop-game.act-phone{gap:15px;padding-bottom:140px}.coop-game.act-phone .act-heading{font-size:32px}.coop-game.act-phone .act-copy{padding:0 0 10px}.coop-game.act-phone .act-instruction{font:16px/1.6 system-ui}
+.coop-game.act-phone .act-main{gap:16px;width:100%;padding:0}.coop-game.act-phone .coop-phase{font-size:13px;letter-spacing:.03em}
+.coop-game.act-phone .act-timer{font-size:32px}.coop-game.act-phone .act-copy .act-help{font-size:13px;margin:6px 0}.coop-game.act-phone .act-button{width:100%;min-height:54px;margin:0;font:600 16px/1.3 system-ui;touch-action:manipulation;white-space:normal}
+.coop-order,.coop-parcel{width:100%;padding:20px;border:1px solid #c5ac744a;border-radius:12px;background:linear-gradient(130deg,#243b468f,#14212ba8);box-shadow:0 14px 35px #0002}
+.coop-order h2,.coop-parcel h2,.coop-control-name{font:400 25px/1.3 Georgia,serif!important;color:#f2e3c5;margin:10px 0}.coop-order p{font:14px/1.55 system-ui;color:#c5d5df;margin:8px 0 0}.coop-eyebrow{font:600 11px/1.4 system-ui;letter-spacing:.12em;color:#ccaf77}
+.coop-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}.coop-controls .act-button{padding:18px 6px;background:linear-gradient(#355263,#1b303e);border-color:#9bb6c45c;color:#e7f4ff}
+.coop-recipients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:12px}.coop-recipients .act-button{font-size:14px!important;padding:12px 8px;background:#1a2934;color:#e1d4bb}
+.coop-power{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;font:15px/1.4 system-ui;color:#bdeafa}.coop-power span{font-size:13px;text-align:right}.coop-phone-patronus{height:220px;max-width:100%;object-fit:contain}
+.coop-game[data-mode="countdown"] .act-timer{font-size:64px}.coop-game[data-mode="cleared"] .coop-phase{color:#edce8f}.coop-game[data-mode="retry"] .coop-phase{color:#e2af93}
+@media(max-height:760px) and (min-width:900px){.coop-game .coop-stage{height:54svh}.coop-patronus{height:47svh}.coop-person img{width:52px;height:52px}.coop-game.act-tv .act-main{padding:110px 0 150px}.coop-game.act-tv .act-copy{max-height:180px}.coop-game.act-tv .act-heading{font-size:30px}.coop-game.act-tv .act-instruction{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.coop-person,.coop-patronus{transition:none}}
+.coop-kind-relay .coop-controls{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.coop-kind-patronus[data-mode="active"]::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;box-shadow:inset 0 0 calc(60px + 100px * var(--pressure,0)) calc(30px * var(--pressure,0)) #080511b8;transition:box-shadow .4s}
+.coop-game .act-main{position:relative;z-index:1}.coop-person.under-shadow:not(.done):not(.shielded) img{filter:saturate(.6);box-shadow:0 0 calc(10px + 35px * var(--pressure,0)) #8a66a1a0;transition:box-shadow .4s,filter .4s}
+.coop-anchors{position:absolute;inset:8% 2% 120px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;pointer-events:none}.coop-anchor{width:80px;height:80px;display:grid;place-items:center;border:1px solid #c3976055;border-radius:50%;font:42px/1 Georgia,serif;color:#f8cc77;text-shadow:0 0 30px #fc862a;box-shadow:0 0 50px #c4642433,inset 0 0 30px #d58e4822;transition:opacity .5s}.coop-anchor.broken{opacity:.12;box-shadow:none}
+/* Keep time-critical controls within a phone viewport, including six-player teams. */
+.coop-game.act-phone[data-mode="active"] .act-copy,.coop-game.act-phone[data-mode="countdown"] .act-copy{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:4px 12px;padding-bottom:0}
+.coop-game.act-phone:is([data-mode="active"],[data-mode="countdown"]) .act-heading{grid-column:1/-1;font-size:26px;margin:0 0 6px}
+.coop-game.act-phone:is([data-mode="active"],[data-mode="countdown"]) .coop-phase{margin:0;font-size:12px}
+.coop-game.act-phone:is([data-mode="active"],[data-mode="countdown"]) .act-timer{font-size:28px;min-width:60px;text-align:right}
+.coop-game.act-phone:is([data-mode="active"],[data-mode="countdown"]) .act-copy .act-help{display:none}
+.coop-game.act-phone .coop-order{padding:14px}.coop-game.act-phone .coop-order h2{margin:6px 0;font-size:24px!important}.coop-game.act-phone .coop-order p{font-size:13px;line-height:1.45;margin:4px 0 0}
+.coop-kind-patronus.act-phone .coop-recipients{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}.coop-kind-patronus.act-phone .coop-recipients .act-button{font-size:13px!important;min-height:48px;padding:8px 4px}.coop-kind-patronus.act-phone .act-main{gap:12px}
+.coop-kind-patronus.act-phone .coop-controls .act-button{min-height:52px;padding:14px 5px}
+.coop-game.act-phone .act-copy .act-event{grid-column:1/-1}
+.coop-kind-patronus.act-phone[data-mode="active"]{padding-top:75px}
+.coop-kind-patronus.act-phone[data-mode="active"] .coop-order p{display:none}
