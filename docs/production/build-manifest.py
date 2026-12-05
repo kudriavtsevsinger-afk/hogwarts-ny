@@ -69,6 +69,8 @@ for p in r['a3']['PORTRAITS']:
  for i,t in enumerate(p['statements']):add({'id':f"testimony-{p['id']}-{i+1}",'speaker':p['name'],'text':t},'act3','Показание портрета; сейчас текст на карточке',note='Опциональная озвучка карточки; пока не подключена.')
 for q in r['end']['QUESTIONS']:add({'id':f"voice-question-{q['id']+1}",'speaker':'Корнелиус Вейн','text':q['text']},'finale','Личный вопрос в Голосах',note='Опциональная озвучка личного вопроса; пока текст на телефоне.')
 for i,(role,t) in enumerate(s['personal'].items()):add({'id':'personal-'+str(i+1),'speaker':'Дамблдор','text':t},'finale','Личное обращение к архетипу «'+role+'»')
+add({'id':'bag-aside','speaker':'Калининградский пакет','text':'А можно я в этот раз просто для продуктов?'},'act4','После второго Риддикулуса',note='Тихая просьба. До записи используется голос устройства.')
+out[-1]['tags']='[тихо] [с надеждой]'
 n=44
 for x in out:
  if x['number'] is None:x['number']=n;n+=1

@@ -26,6 +26,10 @@ window.Endgame=(()=>{
  const timer=(to,key,ms)=>{const n=el('span','act-timer',Math.ceil(ms/1000)+' с');n.dataset.timer=key;to.append(n);};
  const form=(fields,type,label)=>{const f=el('form','act-answer-form');for(const [id,title,options] of fields){const wrap=el('label','act-field',title),input=el(options?'select':'input');input.dataset.field=id;input.setAttribute('aria-label',title);input.required=true;input.maxLength=160;if(options){const blank=el('option','','Выберите');blank.value='';input.append(blank);for(const [value,text]of options){const o=el('option','',text);o.value=value;input.append(o);}}input.value=draft[id]||'';input.oninput=()=>draft[id]=input.value;input.onchange=()=>draft[id]=input.value;input.disabled=!!state.paused;wrap.append(input);f.append(wrap);}const b=el('button','act-button',label);b.type='submit';b.disabled=!!state.paused||!!a.locked;f.append(b);f.onsubmit=e=>{e.preventDefault();void call(type,{...draft});};main.append(f);};
  const docs=()=>{const list=el('div','archive-documents');for(const d of a.documents||[]){const paper=el('details','archive-document');paper.append(el('summary','',d.title),el('p','',d.text),el('p','archive-margin',d.margin));list.append(paper);}main.append(list);};
+ if(a.bog){const b=a.bog;if(b.mode==='brief'){if(!host)button(main,'Готов','boggart').disabled=a.isReady||state.paused;}else{
+  if(host){main.append(el('div',b.round?(b.mode==='result'?'bog-bag bog-flat':'bog-bag'):'bog-voice',b.round?'Калининград':'▶  11:00'),el('h2','act-subtitle',b.name),el('p','act-help',b.mode==='result'?b.chosen+' · '+b.result:b.entrance));}
+  else if(b.mode==='play'){if(b.fear)main.append(el('p','act-hint',b.fear));if(b.options)b.options.forEach((v,pick)=>button(main,v,'boggart',{pick}));if(!b.options&&!b.fear)main.append(el('p','act-help','Возьми палочку и предложи смешное превращение вслух.'));}
+  else main.append(el('p','act-help','Смотри на телевизор.'));}}
  if(a.coop){
   const c=a.coop,person=id=>a.cast.find(p=>p.id===id)?.name||id;
   // The server explicitly addresses this view; never infer identity from host tokens.
@@ -91,9 +95,18 @@ window.Endgame=(()=>{
   if(h.mode==='plan'){copy.append(el('p','act-help',`Готовы ${h.ready} из ${a.total}`));if(!host)button(copy,h.isReady?'Готовность подтверждена':'Начать очередь','ready').disabled=h.isReady||state.paused;}
   if(!host&&!h.revealed)button(main,'Открыть скрытую позицию · 1 мон.','propose',{target:'locker'},true);
  }
- if(a.kind==='ticket'){
+ if(a.kind==='ticket'&&a.archive){
+  const ar=a.archive;
+  if(host){const paper=el('section','interyear-page');paper.append(el('h2','','Ведомость отправления'),el('p','','Третий вагон. Последняя запись сохранилась лишь частично.'));
+   for(const seal of ar.seals){const row=el('p','archive-seal-row'),mark=el('span','box-sign');mark.style.backgroundPosition=(['Сова','Месяц','Ель','Колокол','Снежинка','Звезда'].indexOf(seal.sign)*20)+'% center';row.append(mark,document.createTextNode(seal.sign+'  ·  № '+seal.number));paper.append(row);}main.append(paper);}
+  else{if(ar.phase==='seals'&&!ar.piece){const hint=el('details','archive-document');hint.append(el('summary','','Напомнить мой знак'),el('p','',ar.sign));main.append(hint);
+   const field=el('input');field.inputMode='numeric';field.placeholder='Номер печати';field.setAttribute('aria-label','Номер своей печати');field.value=draft.number||'';field.oninput=()=>draft.number=field.value;main.append(field);button(main,'Снять печать','archive',()=>({op:'open',number:field.value}));}
+   if(ar.piece)for(const text of ar.piece)main.append(el('p','act-hint',text));
+   if(ar.phase==='discuss')button(main,'Мы обсудили свидетельства','archive',{op:'heard'}).disabled=ar.confirmed||state.paused;
+   if(ar.phase==='answer')ar.options.forEach((v,answer)=>button(main,v,'archive',{op:'answer',answer}));}
+ }else if(a.kind==='ticket'){
   if(host){main.append(el('div','ticket-initials','Т. М.'),el('p','act-help','Пять фрагментов · две стороны · одно имя'));}
-  else{for(const location of a.locations)main.append(el('p','act-hint','Проверь: '+location));if(!a.locations.length)main.append(el('p','act-hint','Помоги собрать найденные части билета.'));form([['front','Фамилия и инициал на лицевой стороне'],['back','Надпись на обороте']],'ticketAnswer','Билет собран');}
+  else{for(const location of a.locations)main.append(el('p','act-hint','Проверь: '+location));if(!a.locations.length)main.append(el('p','act-hint','Образец старого билета: лицевая сторона — пассажир и маршрут. На обороте — отметка. Проверьте обе стороны.'));form([['front','Фамилия и инициал на лицевой стороне'],['back','Надпись на обороте']],'ticketAnswer','Билет собран');}
  }
  if(a.kind==='trace'){
   if(host){main.append(el('div','archive-seal','✧'),el('p','act-help','Имя · место · уязвимость'));}else{docs();form([['name','Имя',a.options.name],['place','Место',a.options.place],['weakness','Уязвимость',a.options.weakness]],'trace','Проверить выводы');for(const [target,cost]of [['traceName',1],['tracePlace',2]])button(main,'Помощь: '+hintNames[target]+' · '+cost+' мон.','propose',{target},true);}

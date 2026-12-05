@@ -1,0 +1,5 @@
+const rounds=[
+ {name:'Голосовое на 11 минут',entrance:'«Я буквально в двух словах…»',fear:'Боится услышать себя до конца.',options:['Ускорить вчетверо','Включить ему собственный голос','Попросить свистнуть самое главное'],result:'Голос срывается на свист. На полу подпрыгивает пищащий чайник.'},
+ {name:'Калининградский пакет',entrance:'Шорох. Из шкафа вылетает пакет, надувается и поворачивается боком. «Калининград».',fear:'Боится снова отправиться в путешествие.',options:['Вручить список продуктов','Отправить в овощной отдел','Предложить должность пакета для пакетов'],result:'Пакет сдувается. «А можно я в этот раз просто для продуктов?»'}
+];
+export function bogView(b,ids,id,host){const r=rounds[b.round],reader=ids[b.round%ids.length],caller=ids[(b.round+1)%ids.length];return {round:b.round,mode:b.mode,name:r.name,entrance:r.entrance,reader,caller,...(!host&&id===reader?{fear:r.fear}:{}),...(!host&&id===caller?{options:r.options}:{}),...(b.mode==='result'?{result:r.result,chosen:r.options[b.pick]}:{})};}

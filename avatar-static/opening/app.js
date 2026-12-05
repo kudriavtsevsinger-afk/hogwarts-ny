@@ -343,7 +343,7 @@ function adminControls() {
   } else {
     if(state.phase==='title') button(controls,'Начать',async()=>accept(await api('/start',{})),'primary-action').disabled=state.paused;
     if (state.advance && !state.sceneEnded) {
-      if(state.advance.label==='Все получили')controls.append(element('p','Раздай каждому именной бокс. Запечатанный пергамент оставьте до финала. Бокс — подарок. Следующий выбор сладости влияет только на сцену в поезде.','hint'));
+      if(state.advance.label==='Все получили')controls.append(element('p','Раздай каждому именной бокс. В каждом боксе лежит талисман. Бокс — подарок. Следующий выбор сладости влияет только на сцену в поезде.','hint'));
       const stepKey=state.advance.key;
       button(controls,state.advance.label,async()=>accept(await api('/next',{key:stepKey})),'primary-action').disabled=!state.advance.enabled;
     }

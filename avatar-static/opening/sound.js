@@ -5,7 +5,7 @@ window.GameSound=(()=>{
  const gate=document.querySelector('#sound-gate');
  let unlocked=false,ctx,master,current=null,desired=null,paused=false,level=.45,musicBoost=1,latest;
  let fade,transition,musicJob=0,sceneKey,voiceSource,pendingVoice,playedVoice,pendingCue,playedCue;
- let playedEvent,pendingEvent,lastTone;
+ let playedEvent,pendingEvent,lastTone,asideKey;
  let noteKey,doneKey,failedKey,ackPending=false,complete=async()=>{};
  const effects=new Set(),raw=new Map(),decoded=new Map();
  function load(url){if(!raw.has(url))raw.set(url,fetch(url,globalThis.AbortSignal?.timeout?{signal:AbortSignal.timeout(8000)}:{}).then(r=>{if(!r.ok)throw Error('Audio unavailable');return r.arrayBuffer();}).catch(e=>{raw.delete(url);throw e;}));return raw.get(url);}
@@ -73,6 +73,11 @@ window.GameSound=(()=>{
   const scene=latest?.scene;if(!scene)return;
   if(scene.voice && doneKey!==sceneKey && failedKey!==sceneKey)void voice(scene);
   if(scene.cue)void effect(scene);
+  if(scene.spokenAside&&unlocked&&!paused&&level&&asideKey!==sceneKey&&window.speechSynthesis){
+   asideKey=sceneKey;const utterance=new SpeechSynthesisUtterance(scene.spokenAside);
+   utterance.lang='ru-RU';utterance.volume=level*.7;utterance.rate=.92;
+   window.speechSynthesis.speak(utterance);
+  }
   if(scene.musicBreak&&unlocked&&ctx?.createOscillator&&!paused&&level&&scene.elapsedMs>=2000&&scene.elapsedMs<3700&&noteKey!==sceneKey){
    noteKey=sceneKey;const note=ctx.createOscillator(),gain=ctx.createGain();note.type='sine';note.frequency.setValueAtTime(523.25,ctx.currentTime);note.frequency.exponentialRampToValueAtTime(492,ctx.currentTime+1.3);gain.gain.setValueAtTime(.035,ctx.currentTime);gain.gain.linearRampToValueAtTime(0,ctx.currentTime+1.5);note.connect(gain).connect(master);effects.add(note);note.onended=()=>{effects.delete(note);note.disconnect();gain.disconnect();};note.start();note.stop(ctx.currentTime+1.5);
   }
@@ -108,6 +113,7 @@ window.GameSound=(()=>{
    const key=state.scene?.key||state.run+':'+state.phase;
    const restartMusic=sceneKey!==key && Boolean(state.scene?.musicRestart);
    if(restartMusic){music.pause();music.currentTime=0;}
+   if(asideKey&&(sceneKey!==key||paused||!level)){window.speechSynthesis?.cancel();}
    if(sceneKey!==key){
     const carry=state.scene?.id==='steam-transition'&&sceneKey===state.run+':'+(Number(state.scene.key.split(':').pop())-1);
     sceneKey=key;stopVoice();if(!carry)stopEffects();if(state.phase==='lobby')music.currentTime=0;

@@ -13,8 +13,10 @@ function play(g,choice='stop',stopAt=null,collect=null){const {r,ids,act,view}=g
  if(s.kind==='personal'){g.t=a.deadline;g.tick();continue;}
  if(s.duration&&s.kind!=='decision'){g.t=a.deadline;g.tick();continue;}
  if(['ready','shop'].includes(s.kind)){for(const id of ids)act(id,'ready');}
+ else if(s.kind==='boggart'){const b=a.bog;if(b.mode==='brief')for(const id of ids)act(id,'boggart');else if(b.mode==='play')act(ids[(b.round+1)%ids.length],'boggart',{pick:1});else{g.t=a.deadline;g.tick();}}
  else if(s.kind==='whisper')act(ids[0],'whisper',{answer:'Меня не отпустили. Я не приходил.'});
  else if(s.kind==='lockers'){const h=a.lockers;if(['show','failed'].includes(h.mode)){g.t=h.until;g.tick();}else if(h.mode==='plan'){for(const id of ids)act(id,'ready');}else{const b=h.sequence[h.position];g.t+=250;act(ids[(b-1)%ids.length],'locker',{number:b,version:h.version});}}
+ else if(s.kind==='ticket'&&a.archive){const ar=a.archive;for(const id of ids){const v=view(id).endgame.archive;if(v.phase==='seals')act(id,'archive',{op:'open',number:ar.seals.find(x=>x.sign===v.sign).number});else if(v.phase==='discuss')act(id,'archive',{op:'heard'});else{act(id,'archive',{op:'answer',answer:0});break;}}}
  else if(s.kind==='ticket')act(ids[0],'ticketAnswer',{front:'МАРШ Т.',back:'Не отпускай'});
  else if(s.kind==='trace')act(ids[0],'trace',TRACE_ANSWER);
  else if(s.kind==='barrier'){const b=BARRIER_ORDER.find(b=>!a.barrier.off.includes(b));if(b!=null){g.t+=500;act(ids.find((_,i)=>ownsBurner(i,ids.length,b)),'burner',{burner:b});}else{g.t=a.barrier.hold;g.tick();}}
@@ -29,9 +31,7 @@ test('Act II paper rules stay off phones and six full strikes precede Listen and
 test('Worker hands finished Act III into Act IV and persists reload, then resets all',async()=>{const g=game(3);const {STEPS}=await import('./act3.mjs');g.r.phase='act3';delete g.r.endgame;g.r.act3={index:STEPS.length-1,at:g.t,serial:1,inventory:{},used:{},ready:[]};let stored=g.r;const storage={transaction:fn=>fn({get:async()=>stored,put:async(_,r)=>{stored=r;}})};const api=new OpeningRoom({storage});const call=(path,method='GET',body,auth='oleg')=>api.fetch(new Request('https://room.internal/'+path,{method,headers:{Authorization:'Bearer '+auth},...(body?{body:JSON.stringify(body)}:{})}));let v=await(await call('state')).json();assert.equal(v.phase,'act4');assert.equal(v.endgame.id,'door-0');const index=stored.endgame.index;await call('state');assert.equal(stored.endgame.index,index);const res=await call('restart','POST',{});assert.equal(res.status,200);assert.equal(stored.endgame,undefined);assert.equal(stored.bank.balance,30);});
 
 test('cooperative clues, manifests and private wishes never leak to TV or wrong phone',()=>{
- const g=game(6);play(g,'stop','whisper');for(const id of g.ids)g.act(id,'coop',{op:'ready',epoch:0});g.t=g.r.endgame.coop.until;g.tick();
- const host=g.view('oleg',true).endgame.coop;assert.equal(host.order,undefined);assert.equal(host.answer,undefined);
- for(const id of g.ids){const v=g.view(id).endgame.coop;assert.notEqual(v.order.target,id);assert.equal(v.answer,undefined);assert.equal(v.control,g.r.endgame.coop.orders[g.ids.find(x=>g.r.endgame.coop.orders[x].target===id)].control);}
+ const g=game(6);play(g,'stop','whisper');for(const id of g.ids)g.act(id,'boggart');const b=g.view('oleg').endgame.bog;assert(b.fear);assert(!b.options);assert(!g.view('oleg',true).endgame.bog.fear);assert.throws(()=>g.act('oleg','boggart',{pick:0}));
  play(g,'stop','trace');assert.equal(g.view('oleg').endgame.documents.length,1);assert.equal(g.view('oleg',true).endgame.documents,undefined);
  play(g,'stop','voices');for(const id of g.ids)g.act(id,'coop',{op:'ready',epoch:0});g.t=g.r.endgame.coop.until;g.tick();
  for(const id of g.ids){const v=g.view(id).endgame.coop;assert.notEqual(v.clue.target,id);assert.equal(v.answer,undefined);}assert.equal(g.view('oleg',true).endgame.coop.clue,undefined);assert(!JSON.stringify(g.view('oleg',true)).includes('Личное желание'));
@@ -41,7 +41,7 @@ test('baggage purchase is voted, consumed once and reveals recipients only for p
  play(g,'stop','lockers');for(const id of g.ids)g.act(id,'coop',{op:'ready',epoch:0});g.t=g.r.endgame.coop.until;g.tick();g.act('oleg','use',{item:'ticket'});assert(g.r.endgame.coop.help);assert(g.view('oleg').endgame.coop.parcels[0].owner);assert(!g.view('oleg').endgame.inventory.some(i=>i.id==='ticket'));assert.throws(()=>g.act('oleg','use',{item:'ticket'}));assert.equal(g.r.bank.balance,28);
 });
 test('cooperative retry keeps completed rounds; pause, reload, stale epochs and receipts are safe',()=>{
- const g=game(3);play(g,'stop','whisper');while(g.r.endgame.coop.wave===0)moveCoop(g);const c=g.r.endgame.coop;
+ const g=game(3);play(g,'stop','lockers');while(g.r.endgame.coop.wave===0)moveCoop(g);const c=g.r.endgame.coop;
  g.t=c.until;g.tick();const before=c.until;g.r.pausedAt=g.t;g.t+=20000;g.tick();assert.equal(c.until,before);assert.throws(()=>g.act('oleg','coop',{op:'control',epoch:c.epoch,value:1}));resumeEndgame(g.r,20000);delete g.r.pausedAt;assert.equal(c.until,before+20000);
  g.t=c.until;g.tick();assert.equal(c.mode,'retry');assert.equal(c.wave,1);const epoch=c.epoch;assert.throws(()=>g.act('oleg','coop',{op:'ready',epoch:epoch-1}));
  const req={key:g.view().endgame.key,nonce:'repeat',op:'ready',epoch};endgameAction(g.r,g.r.players.get('oleg'),'coop',req,g.t);endgameAction(g.r,g.r.players.get('oleg'),'coop',req,g.t);assert.equal(c.ready.length,1);

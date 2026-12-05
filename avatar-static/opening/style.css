@@ -613,3 +613,8 @@ body[data-phase="act4"] .admin-console,body[data-phase="finale"] .admin-console{
 .coop-game.act-phone .act-copy .act-event{grid-column:1/-1}
 .coop-kind-patronus.act-phone[data-mode="active"]{padding-top:75px}
 .coop-kind-patronus.act-phone[data-mode="active"] .coop-order p{display:none}
+
+.bog-bag,.bog-voice{padding:2rem 3rem;color:#362a20;background:linear-gradient(115deg,#c59f70,#f4dbae 40%,#bc9160);font:italic 2.4rem Georgia;box-shadow:0 12px 35px #0006}.bog-bag{border-radius:8% 10% 18% 16%;animation:bag-inflate 2s ease both}.bog-voice{border-radius:3rem;color:#d9eff6;background:#254552}.archive-seal-row{border-bottom:1px solid #98764255;padding:.25em}.act-tv .interyear-page:has(.archive-seal-row){padding:1em 2em}.archive-seal-row{margin:.2em auto!important}@keyframes bag-inflate{from{transform:scale(.6,.15) rotate(-8deg)}to{transform:scale(1) rotate(3deg)}}@media(prefers-reduced-motion:reduce){.bog-bag{animation:none}}
+
+.box-sign{display:inline-block;width:1.75em;height:1.75em;vertical-align:middle;margin-right:.65em;background:url('/art/seals.svg') left center/600% 100% no-repeat;background-color:#f4ead6;border-radius:50%}
+.bog-bag{position:relative;transform-origin:50% 95%}.bog-bag::before{content:'';position:absolute;bottom:94%;left:25%;width:50%;height:38%;border:5px solid #c5a77f;border-bottom:0;border-radius:50% 50% 0 0}.bog-flat{animation:bag-collapse 1.5s ease-in-out both}@keyframes bag-collapse{from{transform:rotate(3deg)}to{transform:scale(1.09,.24) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.bog-flat{animation:none;transform:scaleY(.5)}}
