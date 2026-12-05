@@ -16,7 +16,7 @@ function play(g,choice='stop',stopAt=null,collect=null){const {r,ids,act,view}=g
  else if(s.kind==='boggart'){const b=a.bog;if(b.mode==='brief')for(const id of ids)act(id,'boggart');else if(b.mode==='play')act(ids[(b.round+1)%ids.length],'boggart',{pick:1});else{g.t=a.deadline;g.tick();}}
  else if(s.kind==='whisper')act(ids[0],'whisper',{answer:'Меня не отпустили. Я не приходил.'});
  else if(s.kind==='lockers'){const h=a.lockers;if(['show','failed'].includes(h.mode)){g.t=h.until;g.tick();}else if(h.mode==='plan'){for(const id of ids)act(id,'ready');}else{const b=h.sequence[h.position];g.t+=250;act(ids[(b-1)%ids.length],'locker',{number:b,version:h.version});}}
- else if(s.kind==='ticket'&&a.archive){const ar=a.archive;for(const id of ids){const v=view(id).endgame.archive;if(v.phase==='seals')act(id,'archive',{op:'open',number:ar.seals.find(x=>x.sign===v.sign).number});else if(v.phase==='discuss')act(id,'archive',{op:'heard'});else{act(id,'archive',{op:'answer',answer:0});break;}}}
+ else if(s.kind==='ticket'&&a.archive){const ar=a.archive;for(const id of ids){const v=view(id).endgame.archive;if(v.phase==='seals')act(id,'archive',{op:'open',number:ar.seals.find(x=>!x.owner).number});else if(v.phase==='discuss')act(id,'archive',{op:'heard'});else{act(id,'archive',{op:'answer',answer:0});break;}}}
  else if(s.kind==='ticket')act(ids[0],'ticketAnswer',{front:'МАРШ Т.',back:'Не отпускай'});
  else if(s.kind==='trace')act(ids[0],'trace',TRACE_ANSWER);
  else if(s.kind==='barrier'){const b=BARRIER_ORDER.find(b=>!a.barrier.off.includes(b));if(b!=null){g.t+=500;act(ids.find((_,i)=>ownsBurner(i,ids.length,b)),'burner',{burner:b});}else{g.t=a.barrier.hold;g.tick();}}

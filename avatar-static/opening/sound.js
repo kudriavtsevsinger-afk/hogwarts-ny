@@ -25,7 +25,15 @@ window.GameSound=(()=>{
    voiceSource=source;playedVoice=key;volume(targetVolume());
    source.onended=()=>{source.disconnect();gain.disconnect();if(voiceSource===source){voiceSource=null;doneKey=key;volume(targetVolume());}};
    source.start(0);
-  }catch{failedKey=key;}finally{if(pendingVoice===key)pendingVoice=null;}
+  }catch{
+   if(key===sceneKey&&scene.ruleVoice&&!paused&&level&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
+    const speech=new SpeechSynthesisUtterance(scene.text);speech.lang='ru-RU';speech.volume=level;speech.rate=1;
+    asideKey=key;playedVoice=key;
+    speech.onend=speech.onerror=()=>{if(sceneKey===key)doneKey=key;};
+    window.speechSynthesis.speak(speech);
+    setTimeout(()=>{if(sceneKey===key&&!paused&&doneKey!==key&&!window.speechSynthesis.speaking)doneKey=key;},scene.voice.durationMs+1500);
+   }else failedKey=key;
+  }finally{if(pendingVoice===key)pendingVoice=null;}
  }
  async function effect(scene){
   if(!unlocked||paused||!level||!ctx||pendingCue===sceneKey||playedCue===sceneKey)return;
@@ -102,7 +110,7 @@ window.GameSound=(()=>{
   onComplete(fn){complete=fn;},
   init(display){gate.hidden=!display;if(display)for(let i=1;i<=43;i++)void load('/audio/voice/'+String(i).padStart(2,'0')+'.ogg').catch(()=>{});},
   sync(state){
-   latest=state;const track=['story','act1','act2','act3','act4','finale'].includes(state.phase)?state.scene?.music:({crossing:'intro',credits:'intro',lineup:'intro',title:'intro'})[state.phase]||null;
+   latest=state;const track=['story','act1','act2','act3','act4','finale'].includes(state.phase)?state.scene?.music:({journey:'intro',crossing:'intro',credits:'intro',lineup:'intro',title:'intro'})[state.phase]||null;
    const nextLevel=state.audio?.enabled===false?0:(state.audio?.volume??.45);
    const nextPaused=Boolean(state.paused);
    const breakMusic=state.scene?.musicBreak&&state.scene.elapsedMs>=2000;
@@ -113,7 +121,7 @@ window.GameSound=(()=>{
    const key=state.scene?.key||state.run+':'+state.phase;
    const restartMusic=sceneKey!==key && Boolean(state.scene?.musicRestart);
    if(restartMusic){music.pause();music.currentTime=0;}
-   if(asideKey&&(sceneKey!==key||paused||!level)){window.speechSynthesis?.cancel();}
+   if(asideKey&&(sceneKey!==key||paused||!level)){window.speechSynthesis?.cancel();asideKey=null;if(paused&&state.scene?.ruleVoice)playedVoice=null;}
    if(sceneKey!==key){
     const carry=state.scene?.id==='steam-transition'&&sceneKey===state.run+':'+(Number(state.scene.key.split(':').pop())-1);
     sceneKey=key;stopVoice();if(!carry)stopEffects();if(state.phase==='lobby')music.currentTime=0;

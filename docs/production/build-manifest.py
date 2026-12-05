@@ -71,6 +71,13 @@ for q in r['end']['QUESTIONS']:add({'id':f"voice-question-{q['id']+1}",'speaker'
 for i,(role,t) in enumerate(s['personal'].items()):add({'id':'personal-'+str(i+1),'speaker':'Дамблдор','text':t},'finale','Личное обращение к архетипу «'+role+'»')
 add({'id':'bag-aside','speaker':'Калининградский пакет','text':'А можно я в этот раз просто для продуктов?'},'act4','После второго Риддикулуса',note='Тихая просьба. До записи используется голос устройства.')
 out[-1]['tags']='[тихо] [с надеждой]'
+# Keep the recording brief and in-game briefing text in lockstep.
+import subprocess
+module=(Path(__file__).resolve().parents[2]/'opening/briefings.mjs').as_uri()
+rules=json.loads(subprocess.check_output(['node','--input-type=module','-e',f'import {{briefings}} from {json.dumps(module)};console.log(JSON.stringify(briefings))'],text=True))
+for key,(number,title,text) in rules.items():
+ add({'id':f'rules-{number}','speaker':'Диктор','text':text},key.split('/')[0],title,note='Общий экран перед игрой.')
+ out[-1]['tags']='[ясно] [доброжелательно]'
 n=44
 for x in out:
  if x['number'] is None:x['number']=n;n+=1

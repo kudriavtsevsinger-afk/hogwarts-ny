@@ -98,9 +98,12 @@ window.Endgame=(()=>{
  if(a.kind==='ticket'&&a.archive){
   const ar=a.archive;
   if(host){const paper=el('section','interyear-page');paper.append(el('h2','','Ведомость отправления'),el('p','','Третий вагон. Последняя запись сохранилась лишь частично.'));
-   for(const seal of ar.seals){const row=el('p','archive-seal-row'),mark=el('span','box-sign');mark.style.backgroundPosition=(['Сова','Месяц','Ель','Колокол','Снежинка','Звезда'].indexOf(seal.sign)*20)+'% center';row.append(mark,document.createTextNode(seal.sign+'  ·  № '+seal.number));paper.append(row);}main.append(paper);}
-  else{if(ar.phase==='seals'&&!ar.piece){const hint=el('details','archive-document');hint.append(el('summary','','Напомнить мой знак'),el('p','',ar.sign));main.append(hint);
-   const field=el('input');field.inputMode='numeric';field.placeholder='Номер печати';field.setAttribute('aria-label','Номер своей печати');field.value=draft.number||'';field.oninput=()=>draft.number=field.value;main.append(field);button(main,'Снять печать','archive',()=>({op:'open',number:field.value}));}
+   for(const seal of ar.seals){const row=el('p','archive-seal-row'),mark=el('span','box-sign');mark.style.backgroundPosition=(['Сова','Месяц','Ель','Колокол','Снежинка','Звезда'].indexOf(seal.sign)*20)+'% center';row.append(mark,document.createTextNode(seal.sign+'  ·  № '+seal.number+(seal.opened?'  ✓':'')));paper.append(row);}main.append(paper);}
+  else{if(ar.phase==='seals'){
+   main.append(el('p','act-help','Найди на телевизоре рисунок своего талисмана. Если у тебя несколько, введи их номера по очереди.'));
+   const hint=el('details','archive-document');hint.append(el('summary','','Потерялся талисман?'),el('p','','Сверьте знаки в комнате. Любой участник может открыть оставшуюся печать по номеру с экрана.'));main.append(hint);
+   const field=el('input');field.inputMode='numeric';field.placeholder='Номер печати';field.setAttribute('aria-label','Номер печати');field.value=draft.number||'';field.oninput=()=>draft.number=field.value;main.append(field);button(main,'Снять печать','archive',()=>{draft.number='';return {op:'open',number:field.value};});}
+   if(ar.mySigns?.length)main.append(el('p','act-help','Твои печати · '+ar.mySigns.join(', ')));
    if(ar.piece)for(const text of ar.piece)main.append(el('p','act-hint',text));
    if(ar.phase==='discuss')button(main,'Мы обсудили свидетельства','archive',{op:'heard'}).disabled=ar.confirmed||state.paused;
    if(ar.phase==='answer')ar.options.forEach((v,answer)=>button(main,v,'archive',{op:'answer',answer}));}

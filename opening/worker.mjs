@@ -1,4 +1,5 @@
-import {beginEndgame,tickEndgame,endgameAction,endgameView,resumeEndgame} from './endgame.mjs';
+import {briefings} from './briefings.mjs';
+import {beginEndgame,tickEndgame,endgameAction,endgameView,resumeEndgame,step as endStep} from './endgame.mjs';
 import {beginAct3,tickAct3,act3Action,act3View,step as act3Step} from './act3.mjs';
 import {findings} from './act3-rules.mjs';
 import {beginAct2,tickAct2,act2Action,act2View,step as act2Step} from './act2.mjs';
@@ -6,7 +7,7 @@ import { questions, score } from './quiz.mjs';
 import { introductions, storyPosition } from './scene01.mjs';
 import { sweets } from './scene02.mjs';
 import { createBank, bankView } from './economy.mjs';
-import { beginAct1, tickAct1, act1Action, act1View } from './act1.mjs';
+import { beginAct1, tickAct1, act1Action, act1View, stepOf as act1Step } from './act1.mjs';
 
 const cast = { oleg: 'Олег', sima: 'Сима', masha: 'Маша', vanya: 'Ваня', liza: 'Лиза', amina: 'Амина' };
 const CARD_MS = 2600;
@@ -45,6 +46,7 @@ function phase(room, now = Date.now()) {
   if (room.phase === 'story') return 'story';
   if (!room.revealAt) return room.phase;
   
+  if(room.journey)return now<room.revealAt+30000?'journey':'title';
   if (now >= titleAt(room)) return 'title';
   if (now >= lineupAt(room)) return 'lineup';
   return now >= room.revealAt ? 'credits' : 'crossing';
@@ -67,6 +69,10 @@ function view(room, auth) {
     })),
     player: player ? { id: player.id, name: cast[player.id], next: player.answers.length } : null
   };
+  if(room.journey&&['journey','title'].includes(current)&&host){
+    state.journeyMs=Math.max(0,Math.min(30000,(room.pausedAt??now)-room.revealAt));
+    state.scene={id:'journey',key:room.run+':journey',music:'intro',elapsedMs:state.journeyMs,...(current==='journey'?{cue:'journey-atmosphere'}:{})};
+  }
   if(isAdmin)state.canJump=room.players.size>0&&[...room.players.values()].every(p=>p.answers.length===questions.length);
   if(host || player)state.bank=bankView(room.bank || createBank());
   if (current === 'lobby' && player) state.question = questions[player.answers.length] ?? null;
@@ -108,7 +114,35 @@ function view(room, auth) {
   if(['act4','finale'].includes(current)&&(host||player))Object.assign(state,endgameView(room,cast,player?.id,host,now));
   if(current==='act3'&&(host||player))Object.assign(state,act3View(room,cast,player?.id,host,now));
   if(player&&['act1','act2'].includes(current))state.journal=findings(room);
+  if(room.brief&&(host||player)){
+    const b=room.brief,[number,title,text]=briefings[b.id];
+    const background=state.scene?.backgroundUrl||state.act2?.background||state.endgame?.background;
+    state.brief={key:b.key,number,title,text,background};
+    for(const key of ['act','act2','act3','endgame','wish','sweetChoice','introduction','ticket'])delete state[key];
+    if(host)state.scene={id:'rules',key:b.key,elapsedMs:Math.max(0,(room.pausedAt??now)-b.at),music:state.scene?.music||'calm',ruleVoice:true,text,voice:{url:'/audio/voice/'+number+'.ogg',durationMs:b.duration}};
+  }
   return state;
+}
+function shiftClocks(room,delta){
+    if (room.revealAt) room.revealAt += delta;
+    if (room.storyStartedAt != null) room.storyStartedAt += delta;
+    if(room.act1){room.act1.startedAt+=delta;if(room.act1.noteReadAt!=null)room.act1.noteReadAt+=delta;if(room.act1.chimes){room.act1.chimes.modeAt+=delta;room.act1.chimes.deadline+=delta;if(room.act1.chimes.last)room.act1.chimes.last.at+=delta;}if(room.act1.vote)room.act1.vote.until+=delta;if(room.act1.event)room.act1.event.at+=delta;for(const id of Object.keys(room.act1.hunt?.lastTap||{}))room.act1.hunt.lastTap[id]+=delta;}
+    if(room.act2){const d=delta;room.act2.at+=d;if(room.act2.deadline)room.act2.deadline+=d;if(room.act2.lockedUntil)room.act2.lockedUntil+=d;if(room.act2.vote)room.act2.vote.until+=d;}
+    if(room.act3){const d=delta,a=room.act3;a.at+=d;if(a.deadline)a.deadline+=d;if(a.testLock)a.testLock+=d;if(a.vote)a.vote.until+=d;if(a.event)a.event.at+=d;if(a.patrol)a.patrol.until+=d;}
+    resumeEndgame(room,delta);
+}
+function openBrief(room,now=Date.now()){
+ if(!room.useBriefs||room.brief)return false;
+ const phase=room.phase;let target;
+ if(phase==='story')target=storyPosition(room,cast,now).step.interaction;
+ if(phase==='act1')target=act1Step(room)?.id;
+ if(phase==='act2')target=act2Step(room)?.id;
+ if(phase==='act3')target=act3Step(room)?.id;
+ if(phase==='act4'||phase==='finale'){target=endStep(room)?.id;if(target==='ticket'&&room.endgame.archive)target='archive';}
+ const id=phase+'/'+target,rule=briefings[id],key=room.run+':rules:'+id;
+ if(!rule||room.readBriefs?.includes(key))return false;
+ room.brief={id,key,at:room.pausedAt??now,duration:Math.max(6500,rule[2].length*75)};
+ return true;
 }
 export const OPENING_PATH = '/api/opening/rooms';
 export async function serveOpening(request, env) {
@@ -158,6 +192,7 @@ export class OpeningRoom {
       if (method === 'GET') {
         const room = await this.storage.transaction(async txn=>{
           const latest=await txn.get('room');if(!latest)fail('Комната не найдена. Проверь код.',404);
+          if(latest.brief)return latest;
           let dirty=false;if(!latest.bank){latest.bank=createBank();dirty=true;}
           if(phase(latest)==='story' && latest.pausedAt==null){const p=storyPosition(latest,cast);if(p.step.end && p.elapsedMs>=5000){beginAct1(latest,Date.now());dirty=true;}}
           if(tickAct1(latest))dirty=true;
@@ -167,6 +202,7 @@ export class OpeningRoom {
           if(tickAct3(latest))dirty=true;
           if(latest.phase==='act3'&&act3Step(latest)?.kind==='end'&&latest.pausedAt==null){beginEndgame(latest);dirty=true;}
           if(tickEndgame(latest))dirty=true;
+          if(openBrief(latest))dirty=true;
           if(dirty)await txn.put('room',latest);return latest;
         });
         if (action === 'state') return json(view(room, auth));
@@ -177,13 +213,23 @@ export class OpeningRoom {
       return await this.storage.transaction(async txn => {
         const room = await txn.get('room');
         if (!room) fail('Комната не найдена. Проверь код.', 404);
-        return applyAction(txn, room, action, auth, input);
+        const result=await applyAction(txn,room,action,auth,input);
+        if(openBrief(room)){await txn.put('room',room);return json(view(room,auth));}
+        return result;
       });
     } catch (error) { return openingError(error); }
   }
 }
 async function applyAction(txn, room, action, auth, input) {
   room.bank ||= createBank();
+  if(room.brief && action==='complete'){
+    const b=room.brief;
+    if(auth!==room.host)fail('Это действие недоступно.',403);
+    if(room.pausedAt!=null||input.key!==b.key||Date.now()-b.at<b.duration)fail('Правила ещё на экране.');
+    shiftClocks(room,Date.now()-b.at);(room.readBriefs||=[]).push(b.key);delete room.brief;
+    await txn.put('room',room);return json(view(room,auth));
+  }
+  if(room.brief&&!['sound','jump','restart','pause','resume'].includes(action))fail('Сначала послушайте правила.');
   if(action==='act'){
     const player=[...room.players.values()].find(p=>p.token===auth);
     if(['act4','finale'].includes(room.phase))endgameAction(room,player,input.type,input);else if(room.phase==='act3')act3Action(room,player,input.type,input);else if(room.phase==='act2')act2Action(room,player,input.type,input);else act1Action(room,player,input.type,input);await txn.put('room',room);return json(view(room,auth));
@@ -266,15 +312,12 @@ async function applyAction(txn, room, action, auth, input) {
   } else if (action === 'pause' && room.pausedAt == null && phase(room) !== 'lobby') {
     room.pausedAt = Date.now();
   } else if (action === 'resume' && room.pausedAt != null) {
-    if (room.revealAt) room.revealAt += Date.now() - room.pausedAt;
-    if (room.storyStartedAt != null) room.storyStartedAt += Date.now() - room.pausedAt;
-    if(room.act1){const delta=Date.now()-room.pausedAt;room.act1.startedAt+=delta;if(room.act1.noteReadAt!=null)room.act1.noteReadAt+=delta;if(room.act1.chimes){room.act1.chimes.modeAt+=delta;room.act1.chimes.deadline+=delta;if(room.act1.chimes.last)room.act1.chimes.last.at+=delta;}if(room.act1.vote)room.act1.vote.until+=delta;if(room.act1.event)room.act1.event.at+=delta;for(const id of Object.keys(room.act1.hunt?.lastTap||{}))room.act1.hunt.lastTap[id]+=delta;}
-    if(room.act2){const d=Date.now()-room.pausedAt;room.act2.at+=d;if(room.act2.deadline)room.act2.deadline+=d;if(room.act2.lockedUntil)room.act2.lockedUntil+=d;if(room.act2.vote)room.act2.vote.until+=d;}
-    if(room.act3){const d=Date.now()-room.pausedAt,a=room.act3;a.at+=d;if(a.deadline)a.deadline+=d;if(a.testLock)a.testLock+=d;if(a.vote)a.vote.until+=d;if(a.event)a.event.at+=d;if(a.patrol)a.patrol.until+=d;}
-    resumeEndgame(room,Date.now()-room.pausedAt);
+    const delta=Date.now()-room.pausedAt;
+    shiftClocks(room,delta);
+    if(room.brief)room.brief.at+=delta;
     delete room.pausedAt;
   } else if (action === 'restart') {
-    room.bank=createBank();delete room.act1;delete room.act2;delete room.act3;delete room.endgame;delete room.flags;for(const p of room.players.values()){delete p.ability;delete p.flags;}
+    delete room.journey;delete room.brief;delete room.readBriefs;room.bank=createBank();delete room.act1;delete room.act2;delete room.act3;delete room.endgame;delete room.flags;for(const p of room.players.values()){delete p.ability;delete p.flags;}
     room.phase = 'lobby';
     delete room.revealAt; delete room.lineup; resumeEndgame(room,Date.now()-room.pausedAt);
     delete room.pausedAt;
@@ -289,7 +332,7 @@ async function applyAction(txn, room, action, auth, input) {
     if (players.length < 1 || !players.every(p => p.answers.length === questions.length)) fail('Нужен хотя бы один игрок, и все должны закончить опрос.');
     room.lineup = Object.keys(cast).filter(id => room.players.has(id));
     room.run = token(); room.phase = 'opening';
-    room.revealAt = Date.now() + 1200;
+    room.revealAt = Date.now();room.journey=true;room.useBriefs=true;room.readBriefs=[];
     room.storyIndex=0;room.storyStartedAt=titleAt(room)+5000;room.introductions={};room.tickets={};room.sweets={};room.wishes={};
   } else if (action === 'start' && phase(room) === 'title' && room.pausedAt == null) {
     room.phase='story';room.storyIndex=0;room.storyStartedAt=Date.now();
@@ -314,7 +357,7 @@ function jumpToPart(room,input,now=Date.now()) {
  if(!lineup.length||lineup.some(id=>!room.players.has(id)))fail('Состав участников недоступен.');
  room.lineup=lineup;
  // Fresh run keys reject delayed votes and playback acknowledgements from the old scene.
- room.run=token();delete room.pausedAt;delete room.revealAt;
+ room.useBriefs=true;room.readBriefs=[];delete room.brief;delete room.journey;room.run=token();delete room.pausedAt;delete room.revealAt;
  if(index<=1)delete room.act1;
  if(index<=2)delete room.act2;
  if(index<=3)delete room.act3;

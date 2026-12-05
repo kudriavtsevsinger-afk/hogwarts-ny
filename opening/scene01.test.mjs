@@ -14,11 +14,11 @@ for(let count=1;count<=6;count++)test(`${count} players: complete automatic prol
  async function call(action,auth='screen',body){const r=await server.fetch(new Request('https://room/'+action,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+auth},...(body===undefined?{}:{body:JSON.stringify(body)})}));return{status:r.status,data:await r.json()};}
  const state=async(auth='screen')=>(await call('state',auth)).data;
  for(const a of ['start','pause','resume','restart','next','sound'])assert.equal((await call(a,'screen',{})).status,403);
- await call('start','oleg',{});now=room.revealAt+count*2600+3600;assert.equal((await state()).phase,'title');assert.equal((await state('oleg')).advance,undefined);
+ await call('start','oleg',{});now=room.revealAt+16000;assert.equal((await state()).journeyMs,16000);assert.equal((await state()).phase,'journey');now=room.revealAt+30000;assert.equal((await state()).phase,'title');assert.equal((await state('oleg')).advance,undefined);
  now+=60000;assert.equal((await state()).phase,'title');await call('start','oleg',{});assert.equal((await state()).scene.id,'blackout');
  const seen=[],spoken=[];
  for(let guard=0;guard<180;guard++){
-  const sc=(await state()).scene;seen.push(sc.id);if(sc.end)break;
+  const v=await state(),sc=v.scene;if(v.brief){now+=sc.voice.durationMs;assert.equal((await call('complete','screen',{key:sc.key})).status,200);continue;}seen.push(sc.id);if(sc.end)break;
   if(sc.giftBoxes){now+=60000;assert.equal((await state()).scene.id,'gift-boxes');assert.equal((await call('next','screen',{key:sc.key})).status,403);assert.equal((await call('next','oleg',{key:sc.key})).status,200);continue;}
   assert.equal((await call('next','oleg',{key:sc.key})).status,409,'no manual advancement');
   if(sc.durationMs){now+=sc.durationMs-sc.elapsedMs;continue;}

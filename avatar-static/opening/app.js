@@ -103,7 +103,7 @@ function accept(next) {
   if(!bank){bank=element('aside','','team-bank');bank.id='team-bank';bank.setAttribute('role','status');bank.setAttribute('aria-live','polite');bank.setAttribute('aria-atomic','true');const icon=element('span','✦','bank-coin');icon.setAttribute('aria-hidden','true');bank.append(icon,element('span','Общий банк','bank-label'),element('strong','','bank-amount'));const hud=element('div','','game-hud');hud.id='game-hud';const roster=element('div','','team-roster');roster.id='team-roster';roster.setAttribute('role','group');roster.setAttribute('aria-label','Участники');hud.append(roster,bank);document.body.append(hud);}
   bank.hidden=!state.bank;
   const hud=document.querySelector('#game-hud'),roster=document.querySelector('#team-roster');
-  hud.hidden=!state.bank||Boolean(host&&(state.act&&['title','end','black'].includes(state.act.kind)||state.act2&&(state.act2.id==='title'||state.act2.kind==='end')||state.act3&&['title','end','black'].includes(state.act3.kind)||state.endgame&&['title','end','black','credits','memorial'].includes(state.endgame.kind)||state.scene&&['blackout','final-title'].includes(state.scene.visual)));
+  hud.hidden=(host&&state.journeyMs!=null)||!state.bank||Boolean(host&&(state.act&&['title','end','black'].includes(state.act.kind)||state.act2&&(state.act2.id==='title'||state.act2.kind==='end')||state.act3&&['title','end','black'].includes(state.act3.kind)||state.endgame&&['title','end','black','credits','memorial'].includes(state.endgame.kind)||state.scene&&['blackout','final-title'].includes(state.scene.visual)));
   const members=host && ['lineup','title','story','act1','act2','act3','act4','finale'].includes(state.phase)?(state.endgame?.cast || state.act3?.cast || state.act2?.cast || state.scene?.cast || state.lineup || []):[];
   roster.hidden=!members.length;
   const rosterKey=members.map(p=>p.id+':'+p.name).join('|');
@@ -202,7 +202,7 @@ function playerLobby() {
   }
   const [title, ...choices] = state.question;
   const index = state.player.next;
-  const box = panel(title);
+  const box = panel(title,index===0?'Ответь на восемь вопросов. В каждом выбери один вариант.':'' );
   box.prepend(element('p', (index + 1) + ' из 8', 'eyebrow'));
   const progress = element('progress');
   progress.value = index + 1;
@@ -215,11 +215,47 @@ function playerLobby() {
   }
   box.append(progress, list);
 }
+const openingShots=[
+ [0,'neva','Санкт-Петербург. 31 декабря'],
+ [8000,'departure',''],
+ [12000,'london','Лондон'],
+ [17000,'wall',''],
+ [24000,'express','Platform 9¾']
+];
+function renderJourney(){
+ const ms=state.journeyMs,shot=openingShots.filter(([start])=>ms>=start).at(-1);
+ let stage=screen.querySelector('.opening-film');
+ if(!stage){stage=element('section','','opening-film');screen.replaceChildren(stage);}
+ if(stage.dataset.shot!==shot[1]){
+  stage.dataset.shot=shot[1];
+  const frame=element('div','','film-shot');frame.style.backgroundImage='url('+(shot[1]==='express'?'/art/scene-01/platform.webp':'/art/journey/'+shot[1]+'.webp')+')';
+  frame.style.animationDelay=-(ms-shot[0])+'ms';
+  const previous=stage.querySelector('.film-shot:last-of-type');stage.append(frame);
+  if(previous)setTimeout(()=>previous.remove(),650);
+  stage.querySelector('.film-place')?.remove();
+  if(shot[2])stage.append(element('p',shot[2],'film-place'));
+ }
+ if(ms>=25750&&!stage.querySelector('.film-logo')){
+  const logo=element('img','','film-logo');logo.alt='Хогвартс. Тайна последней полуночи';logo.src='/art/game-logo.webp';stage.append(logo);
+ }
+ stage.classList.toggle('film-hold',state.paused||ms===30000);
+}
+function renderBrief(){
+ const b=state.brief,ui=window.GameUI;
+ if(screen.querySelector('.brief-frame')?.dataset.key===b.key)return;
+ const fallback={story:'/art/scene-01/platform.webp',act1:'/art/act1/tower.webp',act2:'/art/act2/greenhouse.webp',act3:'/art/act3/library.webp',act4:'/art/endgame/platform.webp',finale:'/art/endgame/platform.webp'};
+ const frame=ui.activity({host,kind:'brief',id:'brief',key:b.key,background:b.background?.startsWith('/')?b.background:fallback[state.phase],label:'Правила игры'});
+ frame.root.classList.add('brief-frame');frame.main.append(element('p','Правила игры','brief-kicker'),element('h1',b.title,'act-heading'),element('p',b.text,'brief-text'));
+ if(!host)frame.copy.append(element('p','Игра начнётся после правил','act-help'));
+ screen.replaceChildren(frame.root);
+}
 function render() {
   document.body.dataset.phase = state?.phase || 'entry';
   if (!state) return entry();
   if (!state.ticket) window.TicketCamera.close();
   document.body.dataset.outdoor = String(host && Boolean(state.scene?.outdoor));
+  if(state.brief){window.GameUI.hideInventory();renderBrief();if(!host)adminControls();return;}
+  if(host&&state.journeyMs!=null){renderJourney();return;}
   if (state.phase === 'lobby') {
     host ? hostLobby() : playerLobby();
     if(host)window.PrologueScene.preload();
@@ -343,7 +379,7 @@ function adminControls() {
   } else {
     if(state.phase==='title') button(controls,'Начать',async()=>accept(await api('/start',{})),'primary-action').disabled=state.paused;
     if (state.advance && !state.sceneEnded) {
-      if(state.advance.label==='Все получили')controls.append(element('p','Раздай каждому именной бокс. В каждом боксе лежит талисман. Бокс — подарок. Следующий выбор сладости влияет только на сцену в поезде.','hint'));
+      if(state.advance.label==='Все получили')controls.append(element('p','Раздай боксы и все шесть талисманов случайно. Каждый получает хотя бы один знак. Если участников меньше шести, раздай оставшиеся знаки любым игрокам. Бокс — подарок. Следующий выбор сладости влияет только на сцену в поезде.','hint'));
       const stepKey=state.advance.key;
       button(controls,state.advance.label,async()=>accept(await api('/next',{key:stepKey})),'primary-action').disabled=!state.advance.enabled;
     }
