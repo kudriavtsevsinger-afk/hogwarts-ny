@@ -98,6 +98,7 @@ function view(room, auth) {
       choice:room.introductions?.[player.id] ?? null, answered:answered.length,total:room.lineup.length
     };
     if (player && pos.step.end) { state.result = score(player.answers); state.sceneEnded = true; state.profile={wish:room.wishes?.[player.id]??null}; }
+    if(isAdmin && pos.step.giftBoxes)state.advance={key,label:'Все получили',enabled:room.pausedAt==null};
     if (isAdmin) {
       state.waiting=pos.step.interactive?'Ждём участников: '+room.lineup.filter(id=>!answered.includes(id)).map(id=>cast[id]).join(', '):null;
     }
@@ -254,7 +255,12 @@ async function applyAction(txn, room, action, auth, input) {
   if (!admin || !auth || auth !== admin.token) fail('Это действие недоступно.', 403);
   if (action === 'jump') {
     jumpToPart(room,input);
-  } else if (action === 'next') { fail('История продолжается автоматически.');  } else if (action === 'sound') {
+  } else if (action === 'next') { 
+    if(phase(room)!=='story'||room.pausedAt!=null)fail('Сейчас переход недоступен.');
+    const pos=storyPosition(room,cast);
+    if(!pos.step.giftBoxes||input.key!==room.run+':'+pos.index)fail('История продолжается автоматически.');
+    advance(pos);
+  } else if (action === 'sound') {
     if (typeof input.enabled !== 'boolean' || typeof input.volume !== 'number' || !Number.isFinite(input.volume) || input.volume < 0 || input.volume > 1) fail('Некорректная громкость.', 400);
     room.audio = { enabled: input.enabled, volume: input.volume };
   } else if (action === 'pause' && room.pausedAt == null && phase(room) !== 'lobby') {

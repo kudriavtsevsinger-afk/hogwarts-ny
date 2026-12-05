@@ -12,6 +12,7 @@ export function secondScene(ids,cast,choices={}) {
   shot('compartment-reveal','compartment',6000),
   shot('vendor-arrives','vendor-enter',3500,{actor:'vendor'}),
   line('vendor-sweets','Сладости, мои дорогие? Шоколадные лягушки, тыквенные пирожки, лакричные палочки и драже Берти Боттс!',8),
+  {id:'gift-boxes',visual:'vendor',chapter:2,background:'compartment',actor:'vendor',giftBoxes:true},
   line('vendor-soap','Только с драже будьте осторожнее. Вчера один молодой волшебник уверял, что ему попалась клубника со сливками. Оказалось, мыло. Очень убедительное мыло.',9),
   line('vendor-brave','Ну что, кто у нас самый смелый?',10),
   {id:'sweets-choice',visual:'sweets-choice',chapter:2,background:'compartment',actor:'vendor',speaker:'Продавщица',text:'Что попробуем?',interactive:true,interaction:'sweets'},
