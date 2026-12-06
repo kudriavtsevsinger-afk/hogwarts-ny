@@ -246,6 +246,37 @@ function renderBrief(){
  if(!host)frame.copy.append(element('p','Игра начнётся после правил','act-help'));
  screen.replaceChildren(frame.root);
 }
+const filmInserts = {
+  'act3/broom-gone': ['whistle', 'На полях книги проступает вопрос: «Вы тоже слышите свисток?»'],
+  'act3/page-smell': ['light', 'Вторая записка на полях о свете и проходящем поезде'],
+  'act4/name': ['signature', 'На запотевшем стекле вагона написано: Тобиас Марш'],
+  'finale/photo-light': ['window', 'Свет высоких окон за снежной платформой'],
+  'finale/threshold': ['threshold', 'Тобиас переступает порог со звездой в руке', 'Вижу! Подержите дверь, у меня руки заняты.'],
+  'finale/gift': ['star', 'Бумажная звезда на верхушке ёлки']
+};
+
+function renderFilmInsert() {
+  const beat = state.act3 && state.phase === 'act3' ? state.act3 : state.endgame;
+  const shot = beat && filmInserts[state.phase + '/' + beat.id];
+  if (!host || !shot) return false;
+  const existing = screen.querySelector('.film-insert');
+  if (existing?.dataset.key === beat.key) {
+    existing.style.animationPlayState = state.paused ? 'paused' : 'running';
+    return true;
+  }
+  window.PrologueScene.release();
+  window.GameUI.hideInventory();
+  const frame = element('figure', '', 'film-insert');
+  frame.dataset.key = beat.key;
+  const photo = document.createElement('img');
+  photo.src = '/art/inserts/' + shot[0] + '.webp';
+  photo.alt = shot[1];
+  frame.append(photo);
+  if (shot[2]) frame.append(element('figcaption', shot[2]));
+  screen.replaceChildren(frame);
+  return true;
+}
+
 function render() {
   document.body.dataset.phase = state?.phase || 'entry';
   if (!state) return entry();
@@ -259,6 +290,7 @@ function render() {
     if (!host) adminControls();
     return;
   }
+  if(renderFilmInsert())return;
   if(['act4','finale'].includes(state.phase)){window.Endgame.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);});if(!host)adminControls();return;}
   if(state.phase==='act3'){window.ActThree.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);});if(!host)adminControls();return;}
   if(state.phase==='act2'){window.ActTwo.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);});if(!host)adminControls();return;}
