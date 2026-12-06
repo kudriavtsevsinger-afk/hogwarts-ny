@@ -95,6 +95,11 @@ window.Endgame=(()=>{
   if(h.mode==='plan'){copy.append(el('p','act-help',`Готовы ${h.ready} из ${a.total}`));if(!host)button(copy,h.isReady?'Готовность подтверждена':'Начать очередь','ready').disabled=h.isReady||state.paused;}
   if(!host&&!h.revealed)button(main,'Открыть скрытую позицию · 1 мон.','propose',{target:'locker'},true);
  }
+ if(a.bureau){
+  const b=a.bureau;main.append(el('h2','act-subtitle',b.object));
+  for(const clue of b.evidence)main.append(el('p','act-help',clue));
+  if(!host){draft.turn=b.turn;const options=arr=>arr.map((text,i)=>[String(i),text]);form([['tag','Бирка',options(b.tags)],['clue','Подтверждающая улика',options(b.evidence)]],'tag','Приложить бирку');}
+ }
  if(a.kind==='ticket'&&a.archive){
   const ar=a.archive;
   if(host){const paper=el('section','interyear-page');paper.append(el('h2','','Ведомость отправления'),el('p','','Третий вагон. Последняя запись сохранилась лишь частично.'));
@@ -107,9 +112,19 @@ window.Endgame=(()=>{
    if(ar.piece)for(const text of ar.piece)main.append(el('p','act-hint',text));
    if(ar.phase==='discuss')button(main,'Мы обсудили свидетельства','archive',{op:'heard'}).disabled=ar.confirmed||state.paused;
    if(ar.phase==='answer')ar.options.forEach((v,answer)=>button(main,v,'archive',{op:'answer',answer}));}
+ }else if(a.kind==='ticket'&&a.ticketStage==='hunt'){
+  main.append(el('h2','act-subtitle','Найдено '+a.found.length+' из 5'));
+  if(!host){
+   for(const spot of a.huntLocations){button(main,'Нашёл · '+spot.name,'found',{part:spot.part}).disabled=spot.found||state.paused;}
+   if(!a.huntLocations.length)main.append(el('p','act-help','Ты сверяешь сборку. Собери товарищей у стола, когда найдутся пять частей.'));
+  }
  }else if(a.kind==='ticket'){
   if(host){main.append(el('div','ticket-initials','Т. М.'),el('p','act-help','Пять фрагментов · две стороны · одно имя'));}
-  else{for(const location of a.locations)main.append(el('p','act-hint','Проверь: '+location));if(!a.locations.length)main.append(el('p','act-hint','Образец старого билета: лицевая сторона — пассажир и маршрут. На обороте — отметка. Проверьте обе стороны.'));form([['front','Фамилия и инициал на лицевой стороне'],['back','Надпись на обороте']],'ticketAnswer','Билет собран');}
+  else{for(const location of a.ticketStage==='flip'?[]:a.locations)main.append(el('p','act-hint','Проверь: '+location));if(!a.locations.length)main.append(el('p','act-hint','Образец старого билета: лицевая сторона — пассажир и маршрут. На обороте — отметка. Проверьте обе стороны.'));form([['front','Фамилия и инициал на лицевой стороне'],['back','Надпись на обороте']],'ticketAnswer','Билет собран');}
+ }
+ if(a.stamps){const stamps=a.stamps;main.append(el('p','act-help','Архивных проверок осталось · '+stamps.left));
+  for(const [claim,c] of stamps.claims.entries()){if(c.result)main.append(el('p','act-hint',c.text+' '+c.result));else if(!host&&stamps.left)button(main,'Сверить · '+c.text,'checkTime',{claim},true);}
+  if(!host&&!stamps.extra&&!a.vote)button(main,'Дополнительная печать · 7 мон.','propose',{target:'archiveStamp'},true);
  }
  if(a.kind==='trace'){
   if(host){main.append(el('div','archive-seal','✧'),el('p','act-help','Имя · место · уязвимость · время у шкафа'));}else{docs();form([['name','Имя',a.options.name],['place','Место',a.options.place],['weakness','Уязвимость',a.options.weakness],...(a.options.window?[['window','Когда шкаф был доступен?',a.options.window]]:[])],'trace','Проверить выводы');for(const [target,cost]of [['traceName',1],['tracePlace',2]])button(main,'Помощь: '+hintNames[target]+' · '+cost+' мон.','propose',{target},true);}

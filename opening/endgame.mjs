@@ -1,3 +1,4 @@
+import {objects,tags,evidence,timeClaims} from './bureau.mjs';
 import {bogView} from './boggart.mjs';
 import {archive,archiveView,archiveAction} from './platform-evidence.mjs';
 import {COOP_KINDS,newCoop,tickCoop,actCoop,coopView,coopItem,resumeCoop} from './cooperative.mjs';
@@ -30,7 +31,8 @@ function enter(r,i,t){const a=r.endgame,list=steps(r);while(list[i]?.branch&&lis
  if(s.kind==='barrier'){a.barrier={off:[],protected:{},rekindle:t+20000,hold:0,errors:0,last:0};}
  if(s.kind==='voices'){a.voices={round:0,failures:0,near:0,progress:{},lastFailure:null};voiceRound(r,t);}
  if(s.kind==='boggart')a.bog={round:0,mode:'brief'};
- if(s.kind==='ticket')delete a.archive;
+ if(s.kind==='ticket'){delete a.archive;a.found=[];a.ticketStage='hunt';}
+ if(s.kind==='bureau'){a.bureau={turn:0,correct:0};}
  if(s.kind==='decision')a.choices={};
  if(s.kind==='personal'){a.personal=0;a.deadline=t+10000;}
  if(s.kind==='seal'){a.sealAt=t;a.sealErrors=0;}
@@ -70,25 +72,41 @@ function usable(r,item,p){const a=r.endgame,s=step(r);if(!a.inventory[item]||a.u
  if(item==='lantern')return s.kind==='barrier'&&a.barrier.off.some(b=>ownsBurner(r.lineup.indexOf(p?.id),r.lineup.length,b));
  if(item==='coin')return s.kind==='lockers'&&a.lockers.mode==='failed'||s.kind==='voices'&&!!a.voices.retryAt;return false;
 }
-function hintTarget(r,target){const a=r.endgame,s=step(r);const definitions={whisper1:[1,'whisper'],whisper2:[2,'whisper'],locker:[1,'lockers'],traceName:[1,'trace'],tracePlace:[2,'trace']};const d=definitions[target];if(!d||s.kind!==d[1]||a.hints.includes(target))return null;return d[0];}
-function purchase(r,t){const a=r.endgame,v=a.vote;if(!v)return;if(v.key!==key(r)||r.bank.balance<v.cost){a.vote=null;return;}spend(r,v.cost,r.phase+':buy:'+v.id);if(ITEMS.some(i=>i.id===v.target))a.inventory[v.target]=true;else{a.hints.push(v.target);if(v.target==='locker')a.lockers.revealed=true;}a.vote=null;}
+function hintTarget(r,target){const a=r.endgame,s=step(r);if(target==='archiveStamp')return s.kind==='trace'&&!r.flags.extraStamp?7:null;const definitions={whisper1:[1,'whisper'],whisper2:[2,'whisper'],locker:[1,'lockers'],traceName:[1,'trace'],tracePlace:[2,'trace']};const d=definitions[target];if(!d||s.kind!==d[1]||a.hints.includes(target))return null;return d[0];}
+function purchase(r,t){const a=r.endgame,v=a.vote;if(!v)return;if(v.key!==key(r)||r.bank.balance<v.cost){a.vote=null;return;}spend(r,v.cost,r.phase+':buy:'+v.id);if(v.target==='archiveStamp')r.flags.extraStamp=true;else if(ITEMS.some(i=>i.id===v.target))a.inventory[v.target]=true;else{a.hints.push(v.target);if(v.target==='locker')a.lockers.revealed=true;}a.vote=null;}
 export function endgameAction(r,p,type,input,now=Date.now()){
  if(!['act4','finale'].includes(r.phase)||!p||!r.lineup.includes(p.id))fail('Нет доступа');if(r.pausedAt!=null)fail('Игра на паузе');tickEndgame(r,now);const a=r.endgame,s=step(r),id=p.id,pi=r.lineup.indexOf(id);
  if(typeof input.nonce!=='string'||input.nonce.length>100)fail('Обновите страницу');if(a.receipts.includes(input.nonce))return;if(input.key!==key(r))fail('Этот момент уже изменился');
  if(type==='boggart'){const b=a.bog;if(s.kind!=='boggart'||!b)fail('Сейчас другое действие');if(b.mode==='brief'){if(!a.ready.includes(id))a.ready.push(id);if(a.ready.length===r.lineup.length){b.mode='play';a.serial++;}}else if(b.mode==='play'&&id===r.lineup[(b.round+1)%r.lineup.length]&&Number.isInteger(input.pick)&&input.pick>=0&&input.pick<3){b.pick=input.pick;b.mode='result';a.deadline=now+8000;a.serial++;}else fail('Сейчас слово у другого участника');
+ }else if(type==='tag'){
+  if(s.kind!=='bureau')fail('Бюро закрыто');
+  const b=a.bureau||={turn:0,correct:0},object=objects[b.turn];
+  if(Number(input.turn)!==b.turn||!/^[012]$/.test(String(input.tag))||!/^[012]$/.test(String(input.clue))||!tags[Number(input.tag)]||!evidence[Number(input.clue)])fail('Уточните бирку и улику');
+  if(object.tag===Number(input.tag)&&object.clue===Number(input.clue))b.correct++;
+  b.turn++;a.serial++;
+  if(b.turn===objects.length){r.flags.bureauCorrect=b.correct;if(b.correct===3&&!r.bank.ledger.some(e=>e.key==='bureau:award')){r.flags.extraStamp=true;r.bank.earned+=4;r.bank.balance+=4;r.bank.ledger.push({key:'bureau:award',amount:4,balance:r.bank.balance});}flag(r,'suitcaseFound');next(r,now);}
+ }else if(type==='checkTime'){
+  const index=input.claim,checks=a.checks||=[];
+  if(s.kind!=='trace'||!Number.isInteger(index)||!timeClaims[index]||checks.includes(index)||checks.length>=(r.lineup.length===1?1:2)+Number(!!r.flags.extraStamp))fail('Проверка недоступна');
+  checks.push(index);
+ }else if(type==='found'){
+  const i=input.part;
+  if(s.kind!=='ticket'||a.ticketStage!=='hunt'||!Number.isInteger(i)||i<0||i>=5||i%r.lineup.length!==pi||a.found.includes(i))fail('Часть уже отмечена или назначена другому игроку');
+  a.found.push(i);
+  if(a.found.length===5){a.archive=archive();a.ticketStage='archive';a.serial++;}
  }else if(type==='coop'){if(!COOP_KINDS.includes(s.kind))fail('Раунд уже завершён');actCoop(a.coop,r.lineup,id,input,now);
  }else if(type==='ready'){if(['ready','shop'].includes(s.kind)){if(a.vote)fail('Дождитесь голосования');if(!a.ready.includes(id))a.ready.push(id);if(a.ready.length===r.lineup.length)next(r,now);}
   else if(s.kind==='lockers'&&a.lockers.mode==='plan'){const h=a.lockers;if(!h.ready.includes(id))h.ready.push(id);if(h.ready.length===r.lineup.length){h.mode='input';h.until=now+4000;a.serial++;a.vote=null;}}else fail('Сейчас другое действие');
  }else if(type==='whisper'){if(s.kind!=='whisper'||typeof input.answer!=='string'||input.answer.length>160)fail('Введите две фразы');if(whisperCorrect(input.answer)){flag(r,'whisperSolved');next(r,now);}else message(r,'Проверьте, все ли семь фрагментов вошли в две фразы.',now);
  }else if(type==='locker'){const h=a.lockers,b=input.number;if(s.kind!=='lockers'||h.mode!=='input'||input.version!==h.version||!Number.isInteger(b)||b<1||b>9||(b-1)%r.lineup.length!==pi)fail('Это не ваш шкафчик');if(b!==h.sequence[h.position])lockerFail(r,now);else{h.position++;h.until=now+4000;if(h.position===9){flag(r,'suitcaseFound');next(r,now);}}
- }else if(type==='archive'){if(s.kind!=='ticket'||!a.archive)fail('Сейчас другое действие');if(archiveAction(a.archive,id,r.lineup,input)){flag(r,'ticketFound');next(r,now);}
- }else if(type==='ticketAnswer'){if(s.kind!=='ticket'||a.archive||typeof input.front!=='string'||typeof input.back!=='string'||input.front.length>80||input.back.length>80)fail('Прочитайте обе стороны билета');if(['МАРШТ','ТМАРШ'].includes(norm(input.front))&&norm(input.back)==='НЕОТПУСКАЙ'){a.archive=archive(r.lineup);a.serial++;}else message(r,'Проверьте фамилию с инициалом и надпись на обороте.',now);
+ }else if(type==='archive'){if(s.kind!=='ticket'||!a.archive)fail('Сейчас другое действие');if(archiveAction(a.archive,id,r.lineup,input)){if(a.ticketStage==='archive'){a.ticketStage='flip';delete a.archive;a.serial++;}else{flag(r,'ticketFound');next(r,now);}}
+ }else if(type==='ticketAnswer'){if(s.kind!=='ticket'||a.archive||(a.ticketStage&&a.ticketStage!=='flip')||typeof input.front!=='string'||typeof input.back!=='string'||input.front.length>80||input.back.length>80)fail('Прочитайте обе стороны билета');if(['МАРШТ','ТМАРШ'].includes(norm(input.front))&&norm(input.back)==='НЕОТПУСКАЙ'){if(a.ticketStage==='flip'){flag(r,'ticketFound');next(r,now);}else{a.archive=archive();a.serial++;}}else message(r,'Проверьте фамилию с инициалом и надпись на обороте.',now);
  }else if(type==='trace'){if(s.kind!=='trace'||now<a.lockUntil)fail('Дайте архиву несколько секунд');if(Object.keys(TRACE_ANSWER).some(k=>!TRACE_OPTIONS[k].some(o=>o[0]===input[k])))fail('Укажите выводы и время доступа к шкафу');if(Object.entries(TRACE_ANSWER).every(([k,v])=>input[k]===v)){flag(r,'traceSolved');next(r,now);}else{a.lockUntil=now+4000;message(r,'Не все выводы подтверждены. Сопоставьте документы.',now);}
  }else if(type==='burner'){const h=a.barrier,b=input.burner;if(s.kind!=='barrier'||!Number.isInteger(b)||!ownsBurner(pi,r.lineup.length,b)||b<0||b>3||h.off.includes(b))fail('Выберите свою горелку');if(now-h.last<400)fail('Дождитесь отклика огня');h.last=now;const expected=BARRIER_ORDER.find(x=>!h.off.includes(x));if(b!==expected){h.errors++;h.off=[];h.hold=0;message(r,'Вейн: «Нет, нет. Порядок важен. В этой работе порядок — это всё».',now);}else{h.off.push(b);if(h.off.length===4)h.hold=now+3000;else if(h.off.length===3)message(r,'Вейн: «Интересно. Вы работаете слаженно. Редкость».',now);}
  }else if(type==='answerVoice'){const h=a.voices,pos=h.progress[id];if(s.kind!=='voices'||pos>=2||h.retryAt||now<(h.readyAt[id]||0)||now<(h.lock[id]||0)||input.round!==h.round||input.position!==pos||!Number.isInteger(input.answer)||input.answer<0||input.answer>2)fail('Вопрос уже изменился');const q=QUESTIONS[h.questions[id][pos]];if(input.answer===q.answer){h.progress[id]++;h.readyAt[id]=now+1000;message(r,'Вейн: «Хорошая память. Идём дальше».',now);}else{h.near++;h.lock[id]=now+3000;message(r,h.near===2?'Вейн: «Два шага. Ещё один — и мне хватит времени».':'Вейн: «Нет. Ты помнишь хуже, чем думаешь. Или не хочешь помнить».',now);if(h.near>=3){h.lastFailure={progress:{...h.progress},questions:structuredClone(h.questions)};h.failures++;h.retryAt=now+6000;a.serial++;a.vote=null;}}
  }else if(type==='decision'){if(s.kind!=='decision'||id in a.choices||!['stop','enter'].includes(input.choice))fail('Выбор недоступен');a.choices[id]=input.choice;p.flags||={};p.flags.final_choice=input.choice;
  }else if(type==='seal'){if(s.kind!=='seal')fail('Ритуал уже завершён');const symbol=Math.floor((now-a.sealAt)/1600)%4;if(symbol===3){flag(r,'ritualStopped');next(r,now);}else{a.sealErrors++;message(r,'Дождитесь символа инея на общем экране.',now);}
- }else if(type==='propose'){if(a.vote)fail('Уже идёт голосование');const item=ITEMS.find(x=>x.id===input.target);const cost=item&&s.kind==='shop'&&!a.inventory[item.id]?item.cost:hintTarget(r,input.target);if(cost==null)fail('Покупка недоступна');if(r.bank.balance<cost)fail('Недостаточно монет');a.vote={id:crypto.randomUUID(),target:input.target,cost,key:key(r),yes:[id],no:[],until:now+30000};if(a.vote.yes.length>=Math.ceil(r.lineup.length*.6))purchase(r,now);
+ }else if(type==='propose'){if(a.vote)fail('Уже идёт голосование');const item=ITEMS.find(x=>x.id===input.target);const cost=item&&item.id!=='ticket'&&s.kind==='shop'&&!a.inventory[item.id]?item.cost:hintTarget(r,input.target);if(cost==null)fail('Покупка недоступна');if(r.bank.balance<cost)fail('Недостаточно монет');a.vote={id:crypto.randomUUID(),target:input.target,cost,key:key(r),yes:[id],no:[],until:now+30000};if(a.vote.yes.length>=Math.ceil(r.lineup.length*.6))purchase(r,now);
  }else if(type==='vote'){const v=a.vote;if(!v||v.id!==input.voteId||[...v.yes,...v.no].includes(id)||typeof input.yes!=='boolean')fail('Голос недоступен');(input.yes?v.yes:v.no).push(id);if(v.yes.length>=Math.ceil(r.lineup.length*.6))purchase(r,now);else if(v.no.length>r.lineup.length-Math.ceil(r.lineup.length*.6))a.vote=null;
  }else if(type==='use'){const item=input.item;if(!usable(r,item,p))fail('Предмет сейчас недоступен');
   if(COOP_KINDS.includes(s.kind)){coopItem(a.coop,item,r.lineup,now);a.used[item]=true;a.receipts.push(input.nonce);a.receipts=a.receipts.slice(-250);tickEndgame(r,now);return;}
@@ -107,13 +125,21 @@ export function endgameView(r,cast,id,host,now=Date.now()){
  if(a.vote)v.vote={id:a.vote.id,target:a.vote.target,cost:a.vote.cost,yes:a.vote.yes.length,no:a.vote.no.length,remaining:Math.max(0,a.vote.until-t),voted:[...a.vote.yes,...a.vote.no].includes(id)};
  if(COOP_KINDS.includes(s.kind))v.coop=coopView(a.coop||newCoop(s.kind,s.id),r.lineup,id,host,t);
  if(s.kind==='boggart')v.bog=bogView(a.bog||{round:0,mode:'brief'},r.lineup,id,host);
- if(s.kind==='shop')v.items=ITEMS.map(i=>({...i,bought:!!a.inventory[i.id]}));
+ if(s.kind==='shop')v.items=ITEMS.filter(i=>i.id!=='ticket').map(i=>({...i,bought:!!a.inventory[i.id]}));
  if(s.kind==='whisper'){if(!host)v.fragments=a.fragments.filter((_,i)=>i%r.lineup.length===pi);v.hints=a.hints.filter(x=>x.startsWith('whisper'));}
  if(s.kind==='lockers'){const h=a.lockers;v.lockers={mode:h.mode,position:h.position,errors:h.errors,failures:h.failures,version:h.version,remaining:Math.max(0,h.until-t),ready:h.ready.length,isReady:h.ready.includes(id),revealed:h.revealed};
   if(host){v.lockers.open=h.sequence.slice(0,h.position);if(h.mode==='show'){const i=Math.floor((t-h.at)/(h.failures>=2?1500:1000));v.lockers.flash=h.sequence[i]??null;}}
   else{v.lockers.owned=Array.from({length:9},(_,i)=>i+1).filter(b=>(b-1)%r.lineup.length===pi).map(b=>({number:b,position:b===h.hidden&&!h.revealed?null:h.sequence.indexOf(b)+1,open:h.sequence.slice(0,h.position).includes(b)}));if(pi===1)v.lockers.foreign={number:h.hidden,position:h.sequence.indexOf(h.hidden)+1};}
  }
  if(s.kind==='ticket'&&a.archive){v.archive=archiveView(a.archive,id,host);v.text='Архив платформы';v.instruction=({seals:'Найдите свои печати на архивном листе.',discuss:'Расскажите друг другу, что удалось прочитать.',answer:'Почему Марш остался на платформе?'})[a.archive.phase];}
+ if(s.kind==='bureau'){
+  const b=a.bureau||{turn:0,correct:0};v.bureau={turn:b.turn,object:objects[b.turn].name,tags,evidence};
+ }
+ if(s.kind==='ticket'){v.ticketStage=a.ticketStage;v.found=a.found||[];
+  if(!host)v.huntLocations=LOCATIONS.map((name,part)=>({name,part,found:v.found.includes(part)})).filter(l=>l.part%r.lineup.length===pi);
+  if(a.ticketStage==='flip'){v.text='Билет Марша';v.instruction='Сложите пять найденных частей. Прочитайте имя, переверните билет и прочитайте надпись.';}
+ }
+ if(s.kind==='trace'){const checks=a.checks||[];v.stamps={left:(r.lineup.length===1?1:2)+Number(!!r.flags.extraStamp)-checks.length,extra:!!r.flags.extraStamp,claims:timeClaims.map((c,i)=>({text:c.text,result:checks.includes(i)?c.result:null}))};}
  if(s.kind==='ticket'&&!host)v.locations=LOCATIONS.filter((_,i)=>i%r.lineup.length===pi);
  if(s.kind==='trace'){if(!host){v.documents=assignedDocs(pi,r.lineup.length);v.options=TRACE_OPTIONS;}v.hints=a.hints.filter(x=>x.startsWith('trace')).flatMap(k=>k==='traceFull'?TRACE_FACTS:[TRACE_FACTS[k==='traceName'?0:1]]);v.locked=Math.max(0,a.lockUntil-t);}
  if(s.kind==='barrier'){const h=a.barrier;v.barrier={off:h.off,holding:Math.max(0,h.hold-t),remaining:Math.max(0,h.rekindle-t),errors:h.errors,protected:Object.keys(h.protected).filter(b=>h.protected[b]>t).map(Number)};if(!host){v.barrier.owned=SYMBOLS.filter(b=>ownsBurner(pi,r.lineup.length,b.id));v.documents=assignedDocs(pi,r.lineup.length);}}
