@@ -112,7 +112,7 @@ window.Endgame=(()=>{
   else{for(const location of a.locations)main.append(el('p','act-hint','Проверь: '+location));if(!a.locations.length)main.append(el('p','act-hint','Образец старого билета: лицевая сторона — пассажир и маршрут. На обороте — отметка. Проверьте обе стороны.'));form([['front','Фамилия и инициал на лицевой стороне'],['back','Надпись на обороте']],'ticketAnswer','Билет собран');}
  }
  if(a.kind==='trace'){
-  if(host){main.append(el('div','archive-seal','✧'),el('p','act-help','Имя · место · уязвимость'));}else{docs();form([['name','Имя',a.options.name],['place','Место',a.options.place],['weakness','Уязвимость',a.options.weakness]],'trace','Проверить выводы');for(const [target,cost]of [['traceName',1],['tracePlace',2]])button(main,'Помощь: '+hintNames[target]+' · '+cost+' мон.','propose',{target},true);}
+  if(host){main.append(el('div','archive-seal','✧'),el('p','act-help','Имя · место · уязвимость · время у шкафа'));}else{docs();form([['name','Имя',a.options.name],['place','Место',a.options.place],['weakness','Уязвимость',a.options.weakness],...(a.options.window?[['window','Когда шкаф был доступен?',a.options.window]]:[])],'trace','Проверить выводы');for(const [target,cost]of [['traceName',1],['tracePlace',2]])button(main,'Помощь: '+hintNames[target]+' · '+cost+' мон.','propose',{target},true);}
   for(const text of a.hints)main.append(el('p','act-hint',text));
  }
  if(a.kind==='barrier'){const h=a.barrier;

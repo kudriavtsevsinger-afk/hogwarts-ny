@@ -1,0 +1,15 @@
+/* The team can read the artefacts and the shared bank on opposite sides of the TV. */
+.host .display-inventory {
+  top: max(20px, env(safe-area-inset-top));
+  left: max(22px, env(safe-area-inset-left));
+  right: auto;
+  max-width: calc(50vw - 32px);
+  box-sizing: border-box;
+}
+.host .display-inventory .inventory-row {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.host:has(.act-kicker) .display-inventory {
+  top: max(62px, calc(env(safe-area-inset-top) + 52px));
+}
