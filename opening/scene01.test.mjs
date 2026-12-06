@@ -14,7 +14,12 @@ for(let count=1;count<=6;count++)test(`${count} players: complete automatic prol
  async function call(action,auth='screen',body){const r=await server.fetch(new Request('https://room/'+action,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+auth},...(body===undefined?{}:{body:JSON.stringify(body)})}));return{status:r.status,data:await r.json()};}
  const state=async(auth='screen')=>(await call('state',auth)).data;
  for(const a of ['start','pause','resume','restart','next','sound'])assert.equal((await call(a,'screen',{})).status,403);
- await call('start','oleg',{});now=room.revealAt+16000;assert.equal((await state()).journeyMs,16000);assert.equal((await state()).phase,'journey');now=room.revealAt+30000;assert.equal((await state()).phase,'title');assert.equal((await state('oleg')).advance,undefined);
+ await call('start','oleg',{});now=room.revealAt+16000;assert.equal((await state()).journeyMs,16000);assert.equal((await state()).phase,'journey');for(const [i,id] of ids.entries()){
+  now=room.revealAt+30000+i*2600;const credits=await state();
+  assert.equal(credits.phase,'credits');assert.equal(credits.card.id,id);assert.equal(credits.journeyMs,undefined);
+ }
+ now+=2600;const ensemble=await state();assert.equal(ensemble.phase,'lineup');assert.deepEqual(ensemble.lineup.map(p=>p.id),ids);
+ now+=3600;assert.equal((await state()).phase,'title');assert.equal((await state('oleg')).advance,undefined);
  now+=60000;assert.equal((await state()).phase,'title');await call('start','oleg',{});assert.equal((await state()).scene.id,'blackout');
  const seen=[],spoken=[];
  for(let guard=0;guard<180;guard++){

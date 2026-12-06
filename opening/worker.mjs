@@ -35,7 +35,8 @@ async function readBody(request, limit) {
   try { return JSON.parse(raw + decoder.decode()) ?? {}; }
   catch { fail('Некорректный запрос.', 400); }
 }
-function lineupAt(room) { return room.revealAt + room.lineup.length * CARD_MS; }
+function creditsAt(room) { return room.revealAt + (room.journey ? 30000 : 0); }
+function lineupAt(room) { return creditsAt(room) + room.lineup.length * CARD_MS; }
 function titleAt(room) { return lineupAt(room) + LINEUP_MS; }
 function phase(room, now = Date.now()) {
   now = room.pausedAt ?? now;
@@ -46,7 +47,7 @@ function phase(room, now = Date.now()) {
   if (room.phase === 'story') return 'story';
   if (!room.revealAt) return room.phase;
   
-  if(room.journey)return now<room.revealAt+30000?'journey':'title';
+  if(room.journey && now<creditsAt(room))return 'journey';
   if (now >= titleAt(room)) return 'title';
   if (now >= lineupAt(room)) return 'lineup';
   return now >= room.revealAt ? 'credits' : 'crossing';
@@ -69,7 +70,7 @@ function view(room, auth) {
     })),
     player: player ? { id: player.id, name: cast[player.id], next: player.answers.length } : null
   };
-  if(room.journey&&['journey','title'].includes(current)&&host){
+  if(room.journey&&current==='journey'&&host){
     state.journeyMs=Math.max(0,Math.min(30000,(room.pausedAt??now)-room.revealAt));
     state.scene={id:'journey',key:room.run+':journey',music:'intro',elapsedMs:state.journeyMs,...(current==='journey'?{cue:'journey-atmosphere'}:{})};
   }
@@ -77,7 +78,7 @@ function view(room, auth) {
   if(host || player)state.bank=bankView(room.bank || createBank());
   if (current === 'lobby' && player) state.question = questions[player.answers.length] ?? null;
   if (current === 'credits' && host) {
-    const index = Math.floor(((room.pausedAt ?? now) - room.revealAt) / CARD_MS);
+    const index = Math.floor(((room.pausedAt ?? now) - creditsAt(room)) / CARD_MS);
     const id = room.lineup[index];
     state.card = { id, name: cast[id], index, count: room.lineup.length };
   }

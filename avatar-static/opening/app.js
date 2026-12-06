@@ -228,15 +228,12 @@ function renderJourney(){
  if(!stage){stage=element('section','','opening-film');screen.replaceChildren(stage);}
  if(stage.dataset.shot!==shot[1]){
   stage.dataset.shot=shot[1];
-  const frame=element('div','','film-shot');frame.style.backgroundImage='url('+(shot[1]==='express'?'/art/scene-01/platform.webp':'/art/journey/'+shot[1]+'.webp')+')';
+  const frame=element('div','','film-shot');frame.style.backgroundImage='url('+(shot[1]==='express'?'/art/scene-01/platform.webp':'/art/journey/'+shot[1]+'-wide.webp')+')';
   frame.style.animationDelay=-(ms-shot[0])+'ms';
   const previous=stage.querySelector('.film-shot:last-of-type');stage.append(frame);
   if(previous)setTimeout(()=>previous.remove(),650);
   stage.querySelector('.film-place')?.remove();
   if(shot[2])stage.append(element('p',shot[2],'film-place'));
- }
- if(ms>=25750&&!stage.querySelector('.film-logo')){
-  const logo=element('img','','film-logo');logo.alt='Хогвартс. Тайна последней полуночи';logo.src='/art/game-logo.webp';stage.append(logo);
  }
  stage.classList.toggle('film-hold',state.paused||ms===30000);
 }

@@ -26,13 +26,7 @@ window.GameSound=(()=>{
    source.onended=()=>{source.disconnect();gain.disconnect();if(voiceSource===source){voiceSource=null;doneKey=key;volume(targetVolume());}};
    source.start(0);
   }catch{
-   if(key===sceneKey&&scene.ruleVoice&&!paused&&level&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
-    const speech=new SpeechSynthesisUtterance(scene.text);speech.lang='ru-RU';speech.volume=level;speech.rate=1;
-    asideKey=key;playedVoice=key;
-    speech.onend=speech.onerror=()=>{if(sceneKey===key)doneKey=key;};
-    window.speechSynthesis.speak(speech);
-    setTimeout(()=>{if(sceneKey===key&&!paused&&doneKey!==key&&!window.speechSynthesis.speaking)doneKey=key;},scene.voice.durationMs+1500);
-   }else failedKey=key;
+   failedKey=key;
   }finally{if(pendingVoice===key)pendingVoice=null;}
  }
  async function effect(scene){
