@@ -2,7 +2,7 @@ const line=(id,speaker,text,location='library')=>({id,kind:'line',speaker,text,l
 export const STEPS=[
  {id:'title',kind:'title',text:'ЗАПРЕТНЫЙ РАЗДЕЛ',duration:5500,music:null,cue:'library-echo'},
  {id:'silence',kind:'black',duration:3000,music:null,soundCut:true},
- line('entrance','Дамблдор','В башне остановился звук. В теплице остановилось тепло. Здесь, если я не ошибаюсь, остановились слова.','corridor'),
+ line('entrance','Дамблдор','Слышали свисток в теплице? До ближайшей станции несколько миль. В библиотеке хранят расписания даже тех поездов, которые давно перестали ходить.','corridor'),
  line('quiet','Дамблдор','Не шумите. Мадам Пинс не любит шума даже в обычные дни. А сегодня у неё, полагаю, день особенно неудачный.','corridor'),
  {id:'enter',kind:'ready',text:'У дверей библиотеки',button:'Войти',location:'corridor'},
  line('pince-quiet','Мадам Пинс','Тихо. Ради всего святого, тихо.'),
@@ -32,11 +32,11 @@ export const STEPS=[
  {id:'testimony',kind:'testimony',text:'Показания портретов',location:'restricted'},
  {id:'retrieve',kind:'ready',text:'Найдите конверт',instruction:'Полка Кастора Брума. Четыре книги. Во второй слева — ленточка-закладка и конверт. Достаньте его, затем подтвердите на телефонах.',button:'Конверт найден',location:'restricted'},
  line('broom-spine','Кастор Брум','Только не рвите корешок! Мне эти книги достались ещё от прадеда.','restricted'),
- line('broom-wait','Кастор Брум','Он положил её сюда и сказал: «Пусть лежит, пока не понадобится». Я подумал, что он вернётся.','restricted'),
- line('broom-gone','Кастор Брум','Он не вернулся.','restricted'),
+ line('broom-wait','Кастор Брум','У страницы был загнут угол. Утром я его расправил. Ночью он снова загнулся — с другой стороны. Кто-то листает эту книгу вместе с нами.','restricted'),
+ line('broom-gone','Кастор Брум','Смотрите на поля. Только что здесь было пусто. Теперь карандашом выведено: «Вы тоже слышите свисток?»','restricted'),
  {id:'page',kind:'page',text:'Дверь Межгодья',location:'restricted'},
  line('page-name','Мадам Пинс','«Назови ушедшего по имени»…','restricted'),
- line('page-truth','Мадам Пинс','Так вот почему страницу вырвали. Не чтобы спрятать дверь. Чтобы никто не смог её закрыть.','restricted'),
+ line('page-truth','Мадам Пинс','Я постучу по обложке. Раз, два… Слышите? Из шкафа ответили теми же двумя ударами. По ту сторону кто-то есть.','restricted'),
  {id:'dumbledore-silent',kind:'line',actor:'dumbledore',location:'restricted',text:'',duration:4000},
  line('albus','Макгонагалл','Альбус?','restricted'),
  line('leave','Дамблдор','Идёмте.','restricted'),
@@ -46,6 +46,6 @@ export const STEPS=[
  {id:'cut',kind:'black',duration:3000,music:null,soundCut:true},
  {id:'whistle',kind:'line',text:'',duration:5000,cue:'train-whistle',cueDuration:4,music:null,location:'corridor'},
  line('station','Мадам Пинс','Вокзалом пахнет. В моей библиотеке. Вокзалом.','corridor'),
- line('page-smell','Макгонагалл','Этот запах был на странице. Когда её достали из книги.','corridor'),
+ line('page-smell','Макгонагалл','На полях проступает ещё одна строчка: «Я вижу ваш свет. Только поезд каждый раз проходит мимо». Открывайте шкаф.','corridor'),
  {id:'end',kind:'end',text:'МЕЖГОДЬЕ',location:'corridor',music:null}
 ];
