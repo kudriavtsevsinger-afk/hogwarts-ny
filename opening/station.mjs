@@ -21,7 +21,7 @@ function enter(r,i,t){
  if(s.id==='interview')a.witness=witnesses.map(()=>({asked:[],shown:false,done:false}));
  if(s.id==='ninth')r.flags.strikes=9;
  if(s.id==='custody')a.votes={};
- if(s.id==='hunt')a.found=[];
+ if(s.id==='hunt'){a.found=[];a.collected=[];}
  if(s.id==='reconstruction'){a.events=0;r.flags.strikes=10;}
  if(s.id==='engine')a.engine={stage:0,turn:0,until:0,latch:false,whistles:0};
  if(s.id==='boy'){a.asked=[];r.flags.strikes=11;}
@@ -77,13 +77,18 @@ export function stationAction(r,p,type,input,t=Date.now()){
  }else if(s.id==='hunt'&&type==='found'){
   const i=input.part;if(!Number.isInteger(i)||i<0||i>4||participant(r,i)!==id||a.found.includes(i))deny('Этот фрагмент уже найден или назначен другому игроку.');
   a.found.push(i);
- }else if(s.id==='hunt'&&type==='identify'&&a.found.length===5){
+ }else if(s.id==='hunt'&&type==='collect'){
+  const i=input.item;
+  if(!Number.isInteger(i)||i<1||i>=evidence.length||participant(r,i)!==id)deny('Проверь свою улику.');
+  a.collected??=[];
+  if(!a.collected.includes(i))a.collected.push(i);
+ }else if(s.id==='hunt'&&type==='identify'&&a.found.length===5&&(a.collected?.length??0)===5){
   if(!['ТОБИАСМАРШ','МАРШТОБИАС','ТМАРШ','МАРШТ'].includes(clean(input.name)))deny('Сверьте фамилию и имя или инициал на билете.');
   advance(r,t);
  }else if(s.id==='reconstruction'&&type==='evidence'){
   if(input.slot!==a.events)deny('Табло уже обновилось.');
   if(input.item!==a.events)deny('Эта улика относится к другому моменту. Сверьте её с расписанием.');
-  const i=a.events++;say(a,'31 декабря 1986',evidence[i][2],t,a.events===6,evidence[i][3]);
+  const i=a.events++;say(a,'31 декабря 1986',evidence[i][2],t,a.events===6,evidence[i][3]);a.reply.until=Math.max(a.reply.until,t+7600);
  }else if(s.id==='engine'&&type==='drive'){
   const e=a.engine,n=input.instrument;if(!Number.isInteger(n)||participant(r,n)!==id||input.stage!==e.stage)deny('Дождитесь своей команды.');
   if(n===0&&e.stage===0){if(!['hold','release'].includes(input.move))deny('Возьмите клапан.');if(r.lineup.length===1)e.latch=input.move==='hold';else e.until=input.move==='hold'?t+2400:0;}
@@ -113,12 +118,14 @@ export function stationView(r,id,host,cast,t=Date.now()){
  if(s.id==='interview')v.witnesses=witnesses.map((w,i)=>({name:w.name,art:w.art,truth:a.witness[i].done?w.truth:null,...(!host?{...a.witness[i],questions:w.questions,evidence:w.evidence,retort:w.retort}:{})}));
  if(s.id==='interview'&&!host)v.lens=!!r.act3?.inventory.magnifier&&!r.act3.used.magnifier;
  if(s.id==='custody')v.voted=!!a.votes[id];
- if(s.id==='hunt'){v.count=a.found.length;if(!host)v.spots=LOCATIONS.flatMap((name,i)=>participant(r,i)===id?[{name,i,found:a.found.includes(i)}]:[]);}
+ if(s.id==='hunt'){v.count=a.found.length;v.collected=a.collected?.length??0;
+  if(!host)v.objects=evidence.flatMap(([name],i)=>i&&participant(r,i)===id?[{name,i,found:!!a.collected?.includes(i)}]:[]);
+  if(!host)v.spots=LOCATIONS.flatMap((name,i)=>participant(r,i)===id?[{name,i,found:a.found.includes(i)}]:[]);}
  if(s.id==='reconstruction'){v.events=a.events;v.timeline=evidence.map((e,i)=>i<a.events?e[1]:'');v.options=[3,0,5,2,1,4].filter(i=>i>=a.events).map(i=>({i,name:evidence[i][0]}));}
  if(s.id==='engine'){v.engine={stage:engine.stage,turn:engine.turn,whistles:engine.whistles,steam:pressure(engine,r.pausedAt??t),command:moves[engine.stage],tools:instruments.flatMap((name,i)=>participant(r,i)===id?[{name,i}]:[]),solo:r.lineup.length===1};}
  if(s.id==='boy'){v.asked=a.asked.includes(id);v.count=a.asked.length;if(!host)v.questions=boy.map(q=>q[0]);}
  if(s.id==='wishes'&&!host){v.wish=r.players.get(id)?.flags?.wish_text||r.wishes?.[id]||'';v.answered=a.acks.includes(id);}
  if(s.id==='rift'){const f=a.rift,i=f.node;const role=k=>riftRole(r,id,i,k);v.rift={node:i,name:nodes[i],tuned:f.tuned,aligned:f.aligned,signs,...(!host?{beat:role(0)?f.rhythm+1:null,sign:role(1)?signs[f.sign]:null,tune:role(1),align:role(2),close:role(0)}:{})};}
- if(reply){v.reply={speaker:reply.speaker,text:reply.text,art:reply.art};if(s.id==='reconstruction')v.background=places[reply.art];}
+ if(reply){v.reply={speaker:reply.speaker,text:reply.text,art:reply.art};if(s.id==='reconstruction')v.background='/art/station/'+evidence[a.events-1][3]+'.webp';}
  return v;
 }

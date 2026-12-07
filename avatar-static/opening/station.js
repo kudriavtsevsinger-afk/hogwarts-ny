@@ -11,11 +11,13 @@ window.StationGame=(()=>{
  const act=(to,label,type,data)=>btn(to,label,()=>send(type,data));
  function instrument(to,n,name){
   const pad=el('button','cab-control tool-'+n);pad.type='button';pad.setAttribute('aria-label',name);
-  pad.append(el('span','gauge-mark'),el('span','gauge-handle'),el('strong','',name));
+  pad.style.backgroundImage='url(/art/station/cab-'+n+'.webp)';
+  const meter=el('span','cab-travel');meter.setAttribute('aria-hidden','true');pad.append(meter);
+  to.append(el('h2','instrument-name',name));
   const help=['Держи рукоять внизу','Проведи по ободу по часовой стрелке','Отведи ручку вправо','Веди по дуге до второй зарубки','Плавно потяни вниз','Потяни и отпусти шнур дважды'][n];
   to.append(pad,el('p','act-help',help));let pointer=null,heartbeat=null,start,last,arc=0,steps=live.v.engine.turn,progress=0;
   const drive=(move,extra={})=>send('drive',{instrument:n,stage:live.v.engine.stage,move,...extra});
-  function stopHold(){if(heartbeat){clearInterval(heartbeat);heartbeat=null;if(live.v.engine?.stage===0&&!live.v.engine.solo)void drive('release');}}
+  function stopHold(){if(heartbeat){clearInterval(heartbeat);heartbeat=null;if(live?.v.engine?.stage===0&&!live.v.engine.solo)void drive('release');}}
   const prevCleanup=gestureCleanup;gestureCleanup=()=>{stopHold();prevCleanup();};
   function point(e){const r=pad.getBoundingClientRect();return {x:e.clientX,y:e.clientY,a:Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2),w:r.width,h:r.height};}
   pad.onpointerdown=e=>{if(pointer!==null||live.state.paused)return;pointer=e.pointerId;pad.setPointerCapture(pointer);start=last=point(e);progress=0;pad.classList.add('engaged');};
@@ -40,7 +42,7 @@ window.StationGame=(()=>{
  }
  function render(state,parent,host,post){
   const v=state.station;live={v,state,post};const e=v.engine;
-  const stable=JSON.stringify([v.key,v.open,v.reply,v.witnesses,v.voted,v.count,v.spots,v.events,v.asked,v.answered,v.rift,e?.stage,state.paused,host,witness]);
+  const stable=JSON.stringify([v.key,v.open,v.reply,v.witnesses,v.voted,v.count,v.collected,v.objects,v.spots,v.events,v.asked,v.answered,v.rift,e?.stage,state.paused,host,witness]);
   if(stable===screenKey&&parent.querySelector('.station-stage')){
    if(e){const meter=parent.querySelector('.engine-state');if(meter)meter.textContent=engineStatus(e);parent.querySelector('.station-stage').dataset.steam=e.steam?'on':'off';}
    return;
@@ -48,7 +50,7 @@ window.StationGame=(()=>{
   gestureCleanup();gestureCleanup=()=>{};screenKey=stable;
   window.PrologueScene.release();UI.hideInventory();
   const {root,main,copy}=UI.activity({host,kind:'station',id:v.id,key:v.key,background:v.background,label:v.title||v.speaker||'Межгодье'});
-  root.classList.add('station-stage');if(v.doorOpen)root.classList.add('door-open');root.dataset.beat=v.id;if(e)root.dataset.engine=e.stage;
+  root.classList.add('station-stage');if(v.doorOpen)root.classList.add('door-open');root.dataset.beat=v.id;if(e){root.dataset.engine=e.stage;root.dataset.steam=e.steam?'on':'off';}
   if(host&&v.place==='door'){const door=el('div','rail-door');door.setAttribute('aria-label','Открытая дверь на заснеженную платформу');root.prepend(door);}
   if(host&&['wall','ninth'].includes(v.id))root.prepend(el('div','library-wall'));
   if(host&&v.place==='ball'){
@@ -59,10 +61,8 @@ window.StationGame=(()=>{
     for(const entry of [['23:18','Пригородный','Убыл'],['23:39','Почтовый','Убыл'],['23:59','Последний рейс','Задержан']]){const row=el('div');entry.forEach(t=>row.append(el('span','',t)));schedule.append(row);}main.append(schedule);}
   if(v.id==='interview'&&host){const wall=el('div','witness-gallery');for(const w of v.witnesses){const f=el('figure');f.append(UI.image('/art/act3/'+w.art+'.webp',w.name),el('figcaption','',w.name));if(v.reply?.art===w.art)f.classList.add('speaking');wall.append(f);}main.append(wall);}
   if(v.reply){if(host&&v.id==='reconstruction'){root.classList.add('memory-flash');root.dataset.frame=v.events;const strip=el('div','memory-film');strip.append(el('span','',String(v.events).padStart(2,'0')+' / 06'),el('strong','',v.timeline[v.events-1]));main.append(strip);
-    if([2,4,5,6].includes(v.events)){const adult=window.CharacterArt.create('caretaker','Эдвард','concerned','memory-adult');main.append(adult);}
-    if(v.events===5)main.append(window.CharacterArt.create('cornelius','Корнелиус Вейн','neutral','memory-mage'));
-    if(v.events===3)main.append(el('div','signal-lamp'));
-    if([1,2,6].includes(v.events))main.append(UI.image('/art/station/boy.svg','Тобиас на платформе','station-boy'));
+    const frame=UI.image(v.background,v.timeline[v.events-1],'memory-picture');root.prepend(frame);
+    root.prepend(el('div','memory-grain'));
    }else if(v.id==='boy'&&host)main.append(UI.image('/art/station/boy.svg','Тобиас','station-boy'));
    copy.append(el('small','act-help',v.reply.speaker),el('p','act-instruction',v.reply.text));}
   else if(!v.rules){
@@ -85,10 +85,11 @@ window.StationGame=(()=>{
    }
    if(['envelope','promise','spell'].includes(v.id)&&!host&&v.canLead)act(main,{envelope:'Страница найдена',promise:'Показать приписку',spell:'Дать свет'}[v.id],'confirm');
    if(v.id==='custody'&&!host&&!v.voted){act(main,'Передать страницу Макгонагалл','vote',{value:'professor'});act(main,'Сначала показать Эдварду','vote',{value:'grey'});}
-   if(v.id==='hunt'){copy.append(el('p','act-help','Найдено '+v.count+' из 5'));if(!host){v.spots.filter(x=>!x.found).forEach(x=>act(main,'Нашёл · '+x.name,'found',{part:x.i}));if(!v.spots.length)main.append(el('p','act-help','У тебя стол сборки. Проверь имя по лицевой стороне билета.'));
-    if(v.count===5){const box=el('input');box.placeholder='Пассажир';box.setAttribute('aria-label','Имя пассажира');main.append(box);btn(main,'Прочитать имя',()=>send('identify',{name:box.value}));}}}
+   if(v.id==='hunt'){copy.append(el('p','act-help','Части билета · '+v.count+'/5　 Улики на столе · '+v.collected+'/5'));if(!host){v.spots.filter(x=>!x.found).forEach(x=>act(main,'Нашёл · '+x.name,'found',{part:x.i}));v.objects?.filter(x=>!x.found).forEach(x=>act(main,'На столе · '+x.name,'collect',{item:x.i}));if(!v.spots.length)main.append(el('p','act-help','У тебя стол сборки. Проверь имя по лицевой стороне билета.'));
+    if(v.count===5&&v.collected===5){const box=el('input');box.placeholder='Пассажир';box.setAttribute('aria-label','Имя пассажира');main.append(box);btn(main,'Прочитать имя',()=>send('identify',{name:box.value}));}}}
    if(v.id==='reconstruction'){if(host){const board=el('ol','memory-board');v.timeline.forEach((name,i)=>board.append(el('li','',name||'— — —')));main.append(board);}else{main.append(el('p','act-help','Событие '+(v.events+1)+' · '+['Кто приехал?','Кто встретил пассажира?','Что случилось?','Кто остался?','О чём договорились?','Когда открыли проход?'][v.events]));v.options.forEach(o=>act(main,o.name,'evidence',{item:o.i,slot:v.events}));}}
-   if(e){copy.append(el('p','act-instruction',e.command),el('small','engine-state',engineStatus(e)));if(host){main.append(UI.image('/art/station/engine.svg','Маневровый локомотив','switch-engine'),el('div','rail-track'));}else{
+   if(e){copy.append(el('p','act-instruction',e.command),el('small','engine-state',engineStatus(e)));if(host){const yard=el('div','engine-yard');
+     yard.append(el('div','engine-vapour'),UI.image('/art/station/engine.webp','Маневровый локомотив','switch-engine'),el('div','rail-track'));main.append(yard);}else{
      const active=e.tools.filter(t=>e.stage===0?t.i<=1:t.i===e.stage+1);for(const t of active)instrument(main,t.i,t.name);
      if(!active.length)main.append(el('p','act-help','Твой пост · '+e.tools.map(x=>x.name).join(' и ')+'. Смотри за поездом.'));}}
    if(v.id==='boy'){if(host)main.append(UI.image('/art/station/boy.svg','Тобиас','station-boy'));else if(!v.asked)v.questions.forEach((q,i)=>act(main,q,'askBoy',{q:i}));}

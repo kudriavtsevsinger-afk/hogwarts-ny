@@ -25,7 +25,7 @@ for(let count=1;count<=6;count++)for(const professor of [true,false]){
     case 'promise':sawPromise=true;
     case 'envelope':case 'spell':act('confirm');break;
     case 'custody':for(const id of ids)act('vote',{value:professor?'professor':'grey'},id);break;
-    case 'hunt':for(let i=0;i<5;i++)act('found',{part:i},ids[i%count]);act('identify',{name:'Тобиас Марш'});break;
+    case 'hunt':for(let i=0;i<5;i++)act('found',{part:i},ids[i%count]);assert.throws(()=>act('identify',{name:'Тобиас Марш'}));for(let i=1;i<=5;i++)act('collect',{item:i},ids[i%count]);act('identify',{name:'Тобиас Марш'});break;
     case 'reconstruction':assert.throws(()=>act('evidence',{item:9,slot:v.events}));act('evidence',{item:v.events,slot:v.events});break;
     case 'engine':{const stage=v.engine.stage,drive=(instrument,move,extra={})=>act('drive',{stage,instrument,move,...extra},ids[instrument%count]);
      if(!stage){assert.throws(()=>drive(1,'quarter',{quarter:0}));drive(0,'hold');drive(1,'quarter',{quarter:0});

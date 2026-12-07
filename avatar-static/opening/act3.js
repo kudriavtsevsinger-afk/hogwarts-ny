@@ -46,7 +46,7 @@ window.ActThree=(()=>{
  if(a.kind==='patrol'){
   const h=a.patrol;const stats=el('div','act-stats');stats.append(el('span','','Ход '+h.turn+' / 8'),el('span','','Попытка '+h.attempt));clock(stats,'patrol',h.remaining);main.append(stats);
   const noise=el('div','patrol-noise');noise.setAttribute('aria-label','Шум: '+h.noise+' из 3');noise.append(el('span','','Шум'));for(let i=0;i<3;i++)noise.append(el('i',i<h.noise?'filled':''));main.append(noise);
-  if(host){const board=el('div','patrol-board');board.setAttribute('aria-label','Карта библиотеки, 5 столбцов и 4 ряда');for(let y=1;y<=4;y++)for(const x of 'ABCDE'){const cell=x+y,n=el('div','patrol-cell'+(cell==='E4'?' exit':''));n.dataset.cell=cell;n.append(el('span','patrol-coordinate',cell));if(h.history?.includes(cell))n.classList.add('traversed');if(cell===h.cell){const cart=img('/art/station/cart.svg','Тележка возврата книг: '+cell,'map-cart');if(h.mode==='caught'||h.mode==='retry'){cart.classList.add('caught');n.append(el('i','fallen-book'));}n.append(cart);}for(const g of h.guards||[])if(g.cell===cell){const token=el('div','patrol-guard '+g.id);token.append(el('b','',g.id==='filch'?'Ф':g.id==='norris'?'Н':'С'),el('small','',g.name));n.append(token);}board.append(n);}main.append(board);}
+  if(host){const board=el('div','patrol-board');board.setAttribute('aria-label','Карта библиотеки, 5 столбцов и 4 ряда');for(let y=1;y<=4;y++)for(const x of 'ABCDE'){const cell=x+y,n=el('div','patrol-cell'+(cell==='E4'?' exit':''));n.dataset.cell=cell;n.append(el('span','patrol-coordinate',cell));if(h.history?.includes(cell))n.classList.add('traversed');if(cell===h.cell){const cart=img('/art/station/bookcart.webp','Тележка возврата книг: '+cell,'map-cart');if(h.mode==='caught'||h.mode==='retry'){cart.classList.add('caught');n.append(el('i','fallen-book'));}n.append(cart);}for(const g of h.guards||[])if(g.cell===cell){const token=el('div','patrol-guard '+g.id);token.append(el('b','',g.id==='filch'?'Ф':g.id==='norris'?'Н':'С'),el('small','',g.name));n.append(token);}board.append(n);}main.append(board);}
   else{
    const intel=el('section','patrol-intel');for(const g of h.assigned||[]){intel.append(el('span','quest-eyebrow','ТВОЙ СТРАЖ'),el('h2','',g.name),el('p','','Сейчас: '+g.current+' · Следующий ход: '+g.next));}main.append(intel);
    for(const f of h.forecast||[]){const detail=el('p','act-hint','Ход '+f.round+': '+f.guards.map(g=>g.name+' — '+g.cell).join(' · '));main.append(detail);}
@@ -70,7 +70,15 @@ window.ActThree=(()=>{
  // Preserve typing focus and caret when another participant answers or buys a hint.
  const focus=parent.contains(document.activeElement)&&document.activeElement.matches?.('textarea,select')?document.activeElement.getAttribute('aria-label'):null;
  const start=document.activeElement?.selectionStart,end=document.activeElement?.selectionEnd;
- UI.mount(parent,root);if(focus){const control=[...parent.querySelectorAll('textarea,select')].find(e=>e.getAttribute('aria-label')===focus);control?.focus();if(control?.setSelectionRange&&Number.isInteger(start))control.setSelectionRange(start,end);}
+ const oldCart=host&&a.kind==='patrol'?parent.querySelector('.act-three .map-cart'):null;
+ const oldCell=oldCart?.parentElement.dataset.cell,from=oldCart?.getBoundingClientRect();
+ const stage=UI.mount(parent,root);
+ const newCart=from&&stage.querySelector('.map-cart');
+ if(newCart&&oldCell!==newCart.parentElement.dataset.cell&&!state.paused&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const to=newCart.getBoundingClientRect();
+  newCart.animate([{translate:(from.left-to.left)+'px '+(from.top-to.top)+'px',rotate:'-3deg'},{translate:'0px 0px',rotate:'0deg'}],{duration:680,easing:'ease-in-out'});
+ }
+ if(focus){const control=[...parent.querySelectorAll('textarea,select')].find(e=>e.getAttribute('aria-label')===focus);control?.focus();if(control?.setSelectionRange&&Number.isInteger(start))control.setSelectionRange(start,end);}
  }
  return{render};
 })();
