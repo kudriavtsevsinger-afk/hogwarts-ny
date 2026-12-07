@@ -14,6 +14,10 @@ export default {
       url.pathname = "/opening" + url.pathname;
       return env.AVATAR_ASSETS.fetch(new Request(url, request));
     }
+    if (url.pathname === "/print/station-evidence.pdf") {
+      url.pathname = "/opening" + url.pathname;
+      return env.AVATAR_ASSETS.fetch(new Request(url, request));
+    }
     if (url.pathname.startsWith("/portraits/")) {
       return env.AVATAR_ASSETS.fetch(request);
     }

@@ -104,7 +104,7 @@ function accept(next) {
   bank.hidden=!state.bank;
   const hud=document.querySelector('#game-hud'),roster=document.querySelector('#team-roster');
   hud.hidden=(host&&state.journeyMs!=null)||!state.bank||Boolean(host&&(state.act&&['title','end','black'].includes(state.act.kind)||state.act2&&(state.act2.id==='title'||state.act2.kind==='end')||state.act3&&['title','end','black'].includes(state.act3.kind)||state.endgame&&['title','end','black','credits','memorial'].includes(state.endgame.kind)||state.scene&&['blackout','final-title'].includes(state.scene.visual)));
-  const members=host && ['lineup','title','story','act1','act2','act3','act4','finale'].includes(state.phase)?(state.endgame?.cast || state.act3?.cast || state.act2?.cast || state.scene?.cast || state.lineup || []):[];
+  const members=host && ['lineup','title','story','act1','act2','act3','act4','finale'].includes(state.phase)?(state.station?.cast || state.endgame?.cast || state.act3?.cast || state.act2?.cast || state.scene?.cast || state.lineup || []):[];
   roster.hidden=!members.length;
   const rosterKey=members.map(p=>p.id+':'+p.name).join('|');
   if(roster.dataset.members!==rosterKey){roster.dataset.members=rosterKey;roster.replaceChildren(...members.map(p=>{const avatar=element('span','','team-avatar');avatar.title=p.name;avatar.append(image(p.id,p.name));return avatar;}));}
@@ -290,6 +290,7 @@ function render() {
     if (!host) adminControls();
     return;
   }
+  if(state.station){window.StationGame.render(state,screen,host,async payload=>{revision++;try{accept(await api('/act',payload));}finally{revision++;}});if(!host)adminControls();return;}
   if(renderFilmInsert())return;
   if(['act4','finale'].includes(state.phase)){window.Endgame.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);});if(!host)adminControls();return;}
   if(state.phase==='act3'){window.ActThree.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);});if(!host)adminControls();return;}

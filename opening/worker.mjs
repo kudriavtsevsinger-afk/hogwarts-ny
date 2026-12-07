@@ -1,3 +1,4 @@
+import {startStation,tickStation,stationAction,stationView,shiftStation} from './station.mjs';
 import {briefings} from './briefings.mjs';
 import {beginEndgame,tickEndgame,endgameAction,endgameView,resumeEndgame,step as endStep} from './endgame.mjs';
 import {beginAct3,tickAct3,act3Action,act3View,step as act3Step} from './act3.mjs';
@@ -112,8 +113,13 @@ function view(room, auth) {
   }
   if(current==='act1' && (host||player))Object.assign(state,act1View(room,cast,player?.id,host,now));
   if(current==='act2'&&(host||player)){Object.assign(state,act2View(room,cast,player?.id,host,now));if(host)state.scene={id:state.act2.id,key:state.act2.key,elapsedMs:(room.pausedAt??now)-room.act2.at,music:state.act2.kind==='pot'?'joy':'ambient-3',...(state.act2.kind==='flower'?{music:null,cue:'bell-sequence',bellCount:6,bellInterval:5,clock:true,clockTime:'23:59',visual:'clock-stopped'}:{}),...(state.act2.id==='silence'?{music:null,soundCut:true}:{}),...(state.act2.id==='train-whistle'?{music:null,cue:'train-whistle',cueDuration:4}:{})};}
-  if(['act4','finale'].includes(current)&&(host||player))Object.assign(state,endgameView(room,cast,player?.id,host,now));
-  if(current==='act3'&&(host||player))Object.assign(state,act3View(room,cast,player?.id,host,now));
+  if(!room.station&&['act4','finale'].includes(current)&&(host||player))Object.assign(state,endgameView(room,cast,player?.id,host,now));
+  if(!room.station&&current==='act3'&&(host||player))Object.assign(state,act3View(room,cast,player?.id,host,now));
+  if(room.station&&(host||player)){
+    const station=stationView(room,player?.id,host,cast,now);
+    state.station=station;
+    if(host)state.scene={key:station.key,id:station.id,elapsedMs:(room.pausedAt??now)-room.station.at,music:station.place==='ball'?'christmas':station.id==='wall'||station.id==='ninth'?null:'calm',...(station.id==='ninth'?{cue:'bell-sequence',bellCount:9,bellInterval:1.15}:station.id==='approach'?{cue:'train-whistle',cueDuration:4}:{})};
+  }
   if(player&&['act1','act2'].includes(current))state.journal=findings(room);
   if(room.brief&&(host||player)){
     const b=room.brief,[number,title,text]=briefings[b.id];
@@ -130,10 +136,10 @@ function shiftClocks(room,delta){
     if(room.act1){room.act1.startedAt+=delta;if(room.act1.noteReadAt!=null)room.act1.noteReadAt+=delta;if(room.act1.chimes){room.act1.chimes.modeAt+=delta;room.act1.chimes.deadline+=delta;if(room.act1.chimes.last)room.act1.chimes.last.at+=delta;}if(room.act1.vote)room.act1.vote.until+=delta;if(room.act1.event)room.act1.event.at+=delta;for(const id of Object.keys(room.act1.hunt?.lastTap||{}))room.act1.hunt.lastTap[id]+=delta;}
     if(room.act2){const d=delta;room.act2.at+=d;if(room.act2.deadline)room.act2.deadline+=d;if(room.act2.lockedUntil)room.act2.lockedUntil+=d;if(room.act2.vote)room.act2.vote.until+=d;}
     if(room.act3){const d=delta,a=room.act3;a.at+=d;if(a.deadline)a.deadline+=d;if(a.testLock)a.testLock+=d;if(a.vote)a.vote.until+=d;if(a.event)a.event.at+=d;if(a.patrol)a.patrol.until+=d;}
-    resumeEndgame(room,delta);
+    shiftStation(room,delta);resumeEndgame(room,delta);
 }
 function openBrief(room,now=Date.now()){
- if(!room.useBriefs||room.brief)return false;
+ if(room.station||!room.useBriefs||room.brief)return false;
  const phase=room.phase;let target;
  if(phase==='story')target=storyPosition(room,cast,now).step.interaction;
  if(phase==='act1')target=act1Step(room)?.id;
@@ -185,7 +191,7 @@ export class OpeningRoom {
       if (action === 'create' && method === 'POST') {
         return await this.storage.transaction(async txn => {
           if (await txn.get('room')) fail('Этот код занят.');
-          const room = { host: token(), players: new Map(), phase: 'lobby',bank:createBank() };
+          const room = { stationEdition:true,host: token(), players: new Map(), phase: 'lobby',bank:createBank() };
           await txn.put('room', room);
           return json({ token: room.host }, 201);
         });
@@ -200,9 +206,10 @@ export class OpeningRoom {
           if(latest.phase==='act1'&&latest.act1?.stepId==='act2-title'&&latest.pausedAt==null&&Date.now()-latest.act1.startedAt>=650){beginAct2(latest);dirty=true;}
           if(tickAct2(latest))dirty=true;
           if(latest.phase==='act2'&&act2Step(latest)?.kind==='end'&&latest.pausedAt==null){beginAct3(latest);dirty=true;}
-          if(tickAct3(latest))dirty=true;
-          if(latest.phase==='act3'&&act3Step(latest)?.kind==='end'&&latest.pausedAt==null){beginEndgame(latest);dirty=true;}
-          if(tickEndgame(latest))dirty=true;
+          if(!latest.station&&tickAct3(latest))dirty=true;
+          if(latest.stationEdition&&!latest.station&&latest.phase==='act3'&&act3Step(latest)?.id==='portraits-intro'){startStation(latest,'act3');dirty=true;}
+          if(!latest.station&&latest.phase==='act3'&&act3Step(latest)?.kind==='end'&&latest.pausedAt==null){beginEndgame(latest);dirty=true;}
+          if(latest.station?tickStation(latest):tickEndgame(latest))dirty=true;
           if(openBrief(latest))dirty=true;
           if(dirty)await txn.put('room',latest);return latest;
         });
@@ -233,7 +240,7 @@ async function applyAction(txn, room, action, auth, input) {
   if(room.brief&&!['sound','jump','restart','pause','resume'].includes(action))fail('Сначала послушайте правила.');
   if(action==='act'){
     const player=[...room.players.values()].find(p=>p.token===auth);
-    if(['act4','finale'].includes(room.phase))endgameAction(room,player,input.type,input);else if(room.phase==='act3')act3Action(room,player,input.type,input);else if(room.phase==='act2')act2Action(room,player,input.type,input);else act1Action(room,player,input.type,input);await txn.put('room',room);return json(view(room,auth));
+    if(room.station)stationAction(room,player,input.type,input);else if(['act4','finale'].includes(room.phase))endgameAction(room,player,input.type,input);else if(room.phase==='act3')act3Action(room,player,input.type,input);else if(room.phase==='act2')act2Action(room,player,input.type,input);else act1Action(room,player,input.type,input);await txn.put('room',room);return json(view(room,auth));
   }
   const advance=(pos)=>{room.phase='story';room.storyIndex=pos.index+1;room.storyStartedAt=Date.now();};
   const advanceWhenReady=(pos,responses)=>{if(room.lineup.every(id=>Object.hasOwn(responses,id)))advance(pos);};
@@ -318,7 +325,7 @@ async function applyAction(txn, room, action, auth, input) {
     if(room.brief)room.brief.at+=delta;
     delete room.pausedAt;
   } else if (action === 'restart') {
-    delete room.journey;delete room.brief;delete room.readBriefs;room.bank=createBank();delete room.act1;delete room.act2;delete room.act3;delete room.endgame;delete room.flags;for(const p of room.players.values()){delete p.ability;delete p.flags;}
+    delete room.station;room.stationEdition=true;delete room.journey;delete room.brief;delete room.readBriefs;room.bank=createBank();delete room.act1;delete room.act2;delete room.act3;delete room.endgame;delete room.flags;for(const p of room.players.values()){delete p.ability;delete p.flags;}
     room.phase = 'lobby';
     delete room.revealAt; delete room.lineup; resumeEndgame(room,Date.now()-room.pausedAt);
     delete room.pausedAt;
@@ -329,6 +336,7 @@ async function applyAction(txn, room, action, auth, input) {
     if (input.id === 'oleg') fail('Этого участника нельзя удалить.', 400);
     room.players.delete(input.id);
   } else if (action === 'start' && phase(room) === 'lobby') {
+    room.stationEdition=true;
     const players = [...room.players.values()];
     if (players.length < 1 || !players.every(p => p.answers.length === questions.length)) fail('Нужен хотя бы один игрок, и все должны закончить опрос.');
     room.lineup = Object.keys(cast).filter(id => room.players.has(id));
@@ -356,7 +364,7 @@ function jumpToPart(room,input,now=Date.now()) {
  if(!room.players.size||![...room.players.values()].every(p=>p.answers.length===questions.length))fail('Сначала закончите опрос участников.');
  const lineup=room.lineup||Object.keys(cast).filter(id=>room.players.has(id));
  if(!lineup.length||lineup.some(id=>!room.players.has(id)))fail('Состав участников недоступен.');
- room.lineup=lineup;
+ room.lineup=lineup;delete room.station;room.stationEdition=true;
  // Fresh run keys reject delayed votes and playback acknowledgements from the old scene.
  room.useBriefs=true;room.readBriefs=[];delete room.brief;delete room.journey;room.run=token();delete room.pausedAt;delete room.revealAt;
  if(index<=1)delete room.act1;
@@ -374,5 +382,5 @@ function jumpToPart(room,input,now=Date.now()) {
   room.wishes||=Object.fromEntries(lineup.filter(id=>room.players.get(id).flags?.wish_text).map(id=>[id,room.players.get(id).flags.wish_text]));
   beginAct2(room,now);
  }else if(target==='act3')beginAct3(room,now);
- else beginEndgame(room,target,now);
+ else startStation(room,target,now);
 }

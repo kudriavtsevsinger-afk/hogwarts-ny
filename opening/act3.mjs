@@ -10,12 +10,20 @@ export const ITEMS=[
  {id:'invisible',name:'Пергамент-невидимка',cost:2,image:art+'parchment.webp',description:'Выбранный участник прикрывает общую тележку от стражей на один ход.'},
  {id:'watch',name:'Карманные часы «Тик-так»',cost:2,image:'/art/act1/props/watch.webp',description:'Добавляют 30 секунд к голосованию за ход.'},
  {id:'magnifier',name:'Лупа Слизнорта',cost:3,image:'/art/act1/props/magnifier.webp',description:'Раскрывает часть расшифровки или верное время в показаниях. Один раз.'}];
-export const step=r=>STEPS[r.act3.index];
+const revised={
+ title:{cue:'train-whistle',cueDuration:4},entrance:{speaker:'Макгонагалл',text:'Я уже слышала этот гудок в замке. В новогоднюю ночь восемьдесят шестого. Утром я сама отнесла отчёт в библиотеку.'},
+ 'pince-books':{text:'Вот отчёт. Вчера я проверяла переплёт — страница была на месте.'},
+ 'pince-page':{text:'Сегодня в 23:41 я услышала, как рвут бумагу. К полке я подошла, когда посетитель уже ушёл.'},
+ 'ledger-outsider':{kind:'signature',duration:0,text:'Переверните свои билеты. Кто проверял их на платформе? Сравните подпись с инициалами в журнале.'},
+ 'ledger-initials':{text:'«Проверил Э. Грей». Теперь вы знаете, кто взял книгу.'},
+ 'patrol-key':{text:'До полки Брума тележку довезёте? Только тихо. Левое колесо скрипит. Вот ключ.'}
+};
+export const step=r=>{const s=STEPS[r.act3.index];return r.stationEdition&&revised[s.id]?{...s,...revised[s.id]}:s;};
 const key=r=>r.run+':act3:'+r.act3.serial;
 function money(r,n,id){if(r.bank.ledger.some(x=>x.key===id))return;if(n>0&&r.act3.noRewards)n=0;if(r.bank.balance+n<0)fail('Недостаточно монет');r.bank.balance+=n;r.bank[n<0?'spent':'earned']+=Math.abs(n);r.bank.ledger.push({key:id,amount:n,balance:r.bank.balance});}
 function clue(r,id){r.flags.cluesFound=[...new Set([...(r.flags.cluesFound||[]),id])];}
 function event(r,text,cue,now){r.act3.event={id:crypto.randomUUID(),text,cue,at:now};}
-function enter(r,index,t){const a=r.act3;a.index=index;a.serial++;a.at=t;a.deadline=STEPS[index].duration?t+STEPS[index].duration:0;a.ready=[];a.vote=null;a.event=null;const s=step(r);
+function enter(r,index,t){const a=r.act3;a.index=index;a.serial++;a.at=t;a.deadline=STEPS[index].duration?t+STEPS[index].duration:0;a.ready=[];a.vote=null;a.event=null;const s=step(r);if(r.stationEdition&&revised[s.id]?.text)a.deadline=t+Math.max(5000,s.text.length*83);
  if(s.kind==='patrol'){a.patrol={round:0,cell:'A1',history:['A1'],noise:0,penalty:0,failures:0,attempt:1,mode:'flash',until:t+4000,votes:{},invisible:null,spy:{},tied:[]};}
  if(s.kind==='page'){r.flags.pageFound=true;clue(r,'page');}
  if(s.kind==='choice')a.choices={};
@@ -47,6 +55,7 @@ function decide(r,t){const h=r.act3.patrol,counts={};for(const v of Object.value
 function choiceResult(r,t){const a=r.act3,yes=Object.values(a.choices).filter(v=>v==='show').length;r.flags.told_mcgonagall=yes>r.lineup.length/2;r.flags.journalWithTeam=!r.flags.told_mcgonagall;next(r,t);}
 export function tickAct3(r,now=Date.now()){if(r.phase!=='act3'||r.pausedAt!=null)return false;const a=r.act3;if(a.vote&&now>=a.vote.until)a.vote=null;
  for(let guard=0;guard<60;guard++){const s=step(r);
+ if(r.stationEdition&&s.id==='portraits-intro')break;
  if(s.kind==='register'&&now-a.at>=600000&&!a.noRewards){a.noRewards=true;event(r,'Мадам Пинс: «Ключ повторяется по кругу. Считайте только буквы; цифры и пробелы пропускайте».',null,now);}
  if(s.kind==='testimony'&&a.testPending&&now>=a.testLock){const ok=a.testPending.correct;a.testPending=null;if(ok){r.flags.testimonySolved=true;money(r,a.testErrors===0?2:1,'act3:testimony');next(r,now);continue;}a.testErrors++;event(r,'Портреты не согласны. Проверьте все три вывода.',null,now);}
  if(s.kind==='patrol'){const h=a.patrol;if(now>=h.until){const at=h.until;if(h.mode==='flash'){h.mode='vote';h.until=at+15000;a.serial++;event(r,'','patrol-vote',at);continue;}if(h.mode==='vote'){decide(r,at);continue;}if(h.mode==='tie'){moveCart(r,'stay',at);continue;}if(h.mode==='success'){next(r,at);continue;}if(['caught','retry'].includes(h.mode)){patrolReset(r,at);continue;}roundStart(r,at);continue;}}
@@ -65,7 +74,8 @@ function abilityUseful(r,p){const id=p?.ability?.id,a=r.act3,s=step(r),h=a.patro
  return id==='brave_stand'?h.noise>0&&['flash','vote'].includes(h.mode):id==='spy_routes'?['flash','vote'].includes(h.mode):id==='care'?h.mode==='vote':id==='leader_word'&&h.mode==='tie'&&h.leader===p.id;
 }
 export function act3Action(r,p,type,input,now=Date.now()){if(r.phase!=='act3'||!p||!r.lineup.includes(p.id))fail('Нет доступа');if(r.pausedAt!=null)fail('Игра на паузе');tickAct3(r,now);const a=r.act3,s=step(r),id=p.id;if(input.nonce&&a.receipts.includes(input.nonce))return;if(input.key!==key(r))fail('Этот момент уже изменился');
- if(type==='ready'){if(!['ready','shop','page'].includes(s.kind)||a.vote)fail('Сейчас нужно другое действие');if(!a.ready.includes(id))a.ready.push(id);if(a.ready.length===r.lineup.length)next(r,now);}
+ if(type==='signature'&&s.kind==='signature'){if(!['ЭГРЕЙ','ЭДВАРДГРЕЙ','ГРЕЙ'].includes(normalize(String(input.name||'').slice(0,80))))fail('Сравните штамп с инициалами в журнале.');r.flags.identifiedGrey=true;next(r,now);}
+ else if(type==='ready'){if(!['ready','shop','page'].includes(s.kind)||a.vote)fail('Сейчас нужно другое действие');if(!a.ready.includes(id))a.ready.push(id);if(a.ready.length===r.lineup.length)next(r,now);}
  else if(type==='answer'){if(s.kind!=='register'||typeof input.answer!=='string'||input.answer.length>150)fail('Введите расшифровку');if(normalize(input.answer)===normalize(ANSWER)){r.flags.registerSolved=true;clue(r,'initials');money(r,!a.formHints&&!a.formLetters&&!a.keyBought?1:0,'act3:register');next(r,now);}else{a.formErrors++;event(r,'Расшифровка пока не совпадает. Проверьте буквы и время.',null,now);}}
  else if(type==='move'){const h=a.patrol;if(s.kind!=='patrol'||h.mode!=='vote'||id in h.votes||!Object.hasOwn(DIRS,input.direction)||!move(h.cell,input.direction))fail('Ход недоступен');h.votes[id]=input.direction;if(r.lineup.every(id=>id in h.votes))decide(r,now);}
  else if(type==='testimony'){if(s.kind!=='testimony'||now<a.testLock||a.testPending)fail('Портреты ещё обсуждают ответ');if(!['23:41','23:44','23:52'].includes(input.time)||!['green','red','none'].includes(input.scarf)||!['broom','neighbor','fire'].includes(input.place))fail('Выберите все три ответа');a.testPending={correct:Object.entries(TESTIMONY).every(([k,v])=>input[k]===v)};a.testLock=now+5000;}
@@ -98,6 +108,7 @@ export function act3View(r,cast,id,host,now=Date.now()){const a=r.act3,s=step(r)
  if(s.kind==='shop')v.items=ITEMS.map(i=>({...i,bought:!!a.inventory[i.id]}));
  if(s.kind==='register'){v.hints=[...(a.formHints?['Цифры не трогаем. Только буквы.']:[]),...(a.formHints>1?['Первая буква: В.']:[])];v.letters=ANSWER.replace(/\s/g,'').slice(0,a.formLetters);v.keyAvailable=!!r.flags.herbSolved||a.keyBought;v.keyBought=a.keyBought;if(v.keyAvailable)v.foundKey='715294';v.freeHelp=a.noRewards;v.nudge=t-a.at>=360000?'Мадам Пинс: «Я всё ещё жду расшифровку».':null;}
  if(s.kind==='patrol'){v.patrol={round:h.round,turn:Math.min(8,h.round+1),attempt:h.attempt,cell:h.cell,mode:h.mode,noise:h.noise,remaining:Math.max(0,h.until-t),voted:id in h.votes,votes:Object.keys(h.votes).length,invisible:h.invisible?cast[h.invisible]:null,direction:['resolve','success','caught','retry'].includes(h.mode)?h.direction:null,legal:Object.keys(DIRS).filter(d=>move(h.cell,d)),hint:h.failures>=2?'B2, C2, D2, E2. Раньше там стоял шкаф.':null,guide:h.failures>=3?['down','stay','right','right','right','right','down','down'][h.round]:null};
+ if(host&&s.kind==='patrol')v.patrol.history=h.history;
  if(host&&h.mode==='flash')v.patrol.guards=positions(h.round);
  if(!host&&p){const assigned=GUARDS.filter((_,i)=>i%Math.min(3,r.lineup.length)===r.lineup.indexOf(id)%3);v.patrol.assigned=assigned.map(g=>({id:g.id,name:g.name,current:g.cycle[h.round%6],next:g.cycle[(h.round+1)%6]}));if(h.spy[id]===h.round)v.patrol.forecast=[1,2].map(delta=>({round:h.round+delta,guards:positions(h.round+delta)}));if(h.mode==='tie'&&h.leader===id)v.patrol.tied=h.tied;}
  }
