@@ -30,7 +30,7 @@ test('capture resets attempt noise, retains penalty; standing eight times never 
  const g=setup();g.jump('patrol');const h=g.r.act3.patrol;g.advance(h.until);h.noise=2;h.penalty=2;
  for(const id of g.ids)g.call(id,'move',{direction:'right'});assert.equal(h.mode,'caught');assert.equal(h.penalty,3);g.advance(h.until);assert.equal(h.noise,0);assert.equal(h.penalty,3);assert.equal(h.cell,'A1');assert.equal(h.round,0);
  for(let i=0;i<8;i++){g.advance(h.until);for(const id of g.ids)g.call(id,'move',{direction:'stay'});if(i<7)g.advance(h.until);}
- assert.equal(h.mode,'retry');assert.equal(g.r.flags.patrolDone,undefined);assert.equal(g.r.bank.balance,31);
+ assert.equal(h.mode,'resolve');assert.equal(g.r.flags.patrolDone,undefined);assert.equal(g.r.bank.balance,31);
 });
 test('purchase threshold, invisible cart protection, single use and server validation',()=>{
  const g=setup(4);g.jump('shop');g.call('oleg','propose',{target:'invisible'});const vote=g.v().vote.id;g.call('sima','vote',{voteId:vote,yes:true});assert.equal(g.r.bank.balance,30);g.call('masha','vote',{voteId:vote,yes:true});assert.equal(g.r.bank.balance,28);assert.equal(g.r.act3.inventory.invisible,true);g.jump('patrol');const h=g.r.act3.patrol;g.advance(h.until);

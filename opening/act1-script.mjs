@@ -32,7 +32,7 @@ export const ACT1_SCRIPT=[
  line('dumbledore-key','dumbledore','Вот и ключ. Не тот, что отпирает двери. Тот, что заводит часы.',{expression:'smile'}),
  shot('mechanism-approach','travel',{background:'tower',durationMs:5500}),
  line('chime-explanation','dumbledore','Башня помнит свой звон. Смотрите, в каком порядке загораются знаки, а затем повторите его вместе. У каждого из вас — свои знаки. Договоритесь, кто вступает следующим.'),
- shot('chime-rules','ready',{title:'Эхо башни',instruction:'Запомните последовательность на общем экране. Затем повторите её вместе: каждый нажимает свои знаки на телефоне. Шесть ступеней — и колокол оживёт.'}),
+ shot('chime-rules','ready',{title:'Эхо башни',instruction:'Запомните последовательность на общем экране. Затем повторите её вместе: каждый нажимает свои знаки на телефоне. Четыре ступени — и колокол оживёт.'}),
  shot('chimes','chimes',{title:'Эхо башни',instruction:'Смотрите. Запоминайте. Повторяйте вместе.'}),
  line('chime-won','dumbledore','Вот теперь я слышу вас. Разные голоса — и один общий звон.',{expression:'smile',cue:'success',cueDuration:3}),
  shot('first-bell','bell',{title:'Удары полуночи: 3 из 12',durationMs:19500,music:null,cue:'midnight-three'}),

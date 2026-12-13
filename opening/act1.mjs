@@ -1,5 +1,5 @@
 import {ACT1_SCRIPT as SCRIPT,ITEMS,PAINTINGS,NOTE,LEGACY_ACT1_IDS,PAINTING_CLUES} from './act1-script.mjs';
-import {HUNT,huntDuration,CHIMES,chimeShowMs,currentPainting,createHunt,createChimes,showChimes} from './party-games.mjs';
+import {huntWindow,HUNT,huntDuration,CHIMES,chimeShowMs,currentPainting,createHunt,createChimes,showChimes} from './party-games.mjs';
 const random=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const fail=(message,status=409)=>{throw Object.assign(new Error(message),{status});};
 const nowOf=(room,now)=>room.pausedAt??now;
@@ -45,7 +45,7 @@ export function tickAct1(room,now=Date.now()){
    const g=a.chimes;
    if(g.mode==='show'&&time>=g.modeAt+chimeShowMs(g)){g.mode='input';g.modeAt+=chimeShowMs(g);dirty=true;}
    if(g.mode==='success'&&time>=g.modeAt+2200){
-    if(g.round===6){money(room,g.mistakes<=2?3:g.mistakes<=5?1:0,'act1:chimes');go(room,g.modeAt+2200);dirty=true;continue;}
+    if(g.round>=4){money(room,g.mistakes<=2?3:g.mistakes<=5?1:0,'act1:chimes');go(room,g.modeAt+2200);dirty=true;continue;}
     g.round++;g.sequence.push(g.round<=4?g.pool[g.round+1]:random(6));showChimes(g,g.modeAt+2200);dirty=true;continue;
    }
    if(g.mode==='retry'&&time>=g.modeAt+1800){showChimes(g,g.modeAt+1800);dirty=true;continue;}
@@ -94,7 +94,7 @@ export function act1Action(room,player,action,input,now=Date.now()){
   if(!Number.isInteger(spawn)||spawn<0||spawn>=HUNT.turns)return;
   h.attempted ||= [];const token=id+':'+spawn;if(h.attempted.includes(token)||h.hits.includes(token)||time-(h.lastTap[id]??-Infinity)<140)return;h.lastTap[id]=time;
   const age=elapsed-spawn*HUNT.interval;
-  if(age>=0&&age<=HUNT.visible+HUNT.grace&&h.schedule[spawn].includes(input.cell)){h.hits.push(token);event(room,'pickup');}
+  if(age>=0&&age<=huntWindow(spawn)+HUNT.grace&&h.schedule[spawn].includes(input.cell)){h.hits.push(token);event(room,'pickup');}
   else if(age>=0&&age<HUNT.interval){h.misses++;h.attempted.push(token);}
  }else if(action==='answer'){
   if(step.kind!=='portraits'||!Number.isInteger(input.painting)||input.painting<0||input.painting>5||typeof input.answer!=='string'||input.answer.length>100)fail('Выбери картину и введи ответ.',400);
@@ -139,7 +139,7 @@ export function act1View(room,cast,playerId,host,now=Date.now()){
  if(['shop','note'].includes(step.kind))v.items=ITEMS.filter(x=>step.kind==='shop'||x.id==='note');
  if(['note','portraits'].includes(step.kind)){v.note=a.used.note?NOTE:null;if(a.noteReadAt!=null)v.noteReadingMs=Math.max(0,14000-(time-a.noteReadAt));}
  if(step.kind==='hunt'){
-  const h=a.hunt,cols=room.lineup.length;v.hunt={config:HUNT,remainingMs:Math.max(0,huntDuration-elapsed),hits:h.hits.length,misses:h.misses,goal:8,bonus:10,hitTokens:h.hits,schedule:host?h.schedule:null,slots:room.lineup.flatMap((id,i)=>Array.from({length:3},(_,j)=>({index:i*3+j,owner:id}))).filter(x=>host||x.owner===playerId)};
+  const h=a.hunt,cols=room.lineup.length;v.hunt={config:{...HUNT,windows:h.schedule.map((_,i)=>huntWindow(i))},remainingMs:Math.max(0,huntDuration-elapsed),hits:h.hits.length,misses:h.misses,goal:8,bonus:10,hitTokens:h.hits,schedule:host?h.schedule:null,slots:room.lineup.flatMap((id,i)=>Array.from({length:3},(_,j)=>({index:i*3+j,owner:id}))).filter(x=>host||x.owner===playerId)};
  }
  if(step.kind==='portraits'){
   const own=currentPainting(room,playerId);v.assignment=own;v.letters=PAINTINGS.map((p,i)=>a.solved.includes(i)?p[2]:'');v.solvedCount=a.solved.length;
@@ -147,7 +147,7 @@ export function act1View(room,cast,playerId,host,now=Date.now()){
   v.feedback=a.feedback&&time-a.feedback.at<3500?{...a.feedback,remainingMs:3500-(time-a.feedback.at)}:null;v.talked=Boolean(a.talked);
  }
  if(step.kind==='chimes'){
-  const g=a.chimes;v.chimes={round:g.round,total:6,length:g.sequence.length,mode:g.mode,modeElapsed:time-g.modeAt,position:g.position,version:g.version,mistakes:g.mistakes,replays:g.replays,remainingMs:Math.max(0,g.deadline-time),sequence:host&&g.mode==='show'?g.sequence:null,hint:host&&g.hint===g.position?g.sequence[g.position]:null,last:host&&g.last?{...g.last,ageMs:time-g.last.at}:null,pads:CHIMES.map((c,i)=>({...c,index:i,owner:room.lineup[i%room.lineup.length]})).filter(c=>host||c.owner===playerId)};
+  const g=a.chimes;v.chimes={round:g.round,total:4,length:g.sequence.length,mode:g.mode,modeElapsed:time-g.modeAt,position:g.position,version:g.version,mistakes:g.mistakes,replays:g.replays,remainingMs:Math.max(0,g.deadline-time),sequence:host&&g.mode==='show'?g.sequence:null,hint:host&&g.hint===g.position?g.sequence[g.position]:null,last:host&&g.last?{...g.last,ageMs:time-g.last.at}:null,pads:CHIMES.map((c,i)=>({...c,index:i,owner:room.lineup[i%room.lineup.length]})).filter(c=>host||c.owner===playerId)};
  }
 
  let text=step.text;if(step.id==='peeves-result')text=a.hunt.hits.length>=8?'Ладно. Вот записка. Больше не просите.':'Вы безнадёжны! Записку только за монету, и не просите бесплатно!';

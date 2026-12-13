@@ -1,6 +1,7 @@
 // Original implementation of classic Whac-A-Mole and Simon rules for a shared screen.
 // Rule sources are recorded in docs/act1.md. No third-party code or artwork is bundled.
 export const HUNT={lead:3000,interval:2000,visible:600,grace:300,turns:20};
+export const huntWindow=i=>i<6?1050:i<14?820:600;
 export const huntDuration=HUNT.lead+HUNT.interval*HUNT.turns;
 export const CHIMES=[
  {name:'Луна',symbol:'☾',color:'#82b9ec'}, {name:'Звезда',symbol:'✦',color:'#edc56b'},

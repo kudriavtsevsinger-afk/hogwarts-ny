@@ -8,7 +8,7 @@ export function castleScenes(ids,cast,wishes={}){
  line(15,'hagrid','А вот и вы! Ну, наконец-то! Я уж думал, придётся идти искать вас по всем вагонам!','smile',{outdoor:true}),
  line(16,'hagrid','Первый раз в Хогвартсе? Тогда вам повезло. Зимой он особенно хорош. Только под ноги смотрите. Лестницы здесь иногда ведут себя так, будто у них собственные планы на вечер.','neutral',{outdoor:true}),
  line(17,'hagrid','Идёмте! Сегодня в Большом зале праздник. Профессор Дамблдор не любит, когда гости пропускают ужин!','smile',{outdoor:true}),
- shot('castle-walk',3,'lake','castle-walk',5500,{outdoor:true,castGroup:true}),
+ shot('castle-walk',3,'lake','castle-walk',8000,{cue:'train-whistle',cueDuration:1.4,outdoor:true,castGroup:true}),
  shot('vestibule-reveal',4,'vestibule','vestibule-reveal',4500,{enchantedSnow:true}),
  line(18,'mcgonagall','Рубеус. Надеюсь, на этот раз все наши гости прибыли в полном составе?','neutral',{framing:'wide'}),
  line(19,'hagrid','До единого, профессор! Даже раньше, чем я ожидал!','smile'),

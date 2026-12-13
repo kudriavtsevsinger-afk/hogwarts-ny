@@ -1,0 +1,81 @@
+/* One compact hand-held controller; the stage stays clear of the tool belt. */
+body:not(.host) #screen .act-phone:not(.brief-frame){
+ box-sizing:border-box;width:100%;min-height:100svh;height:auto;justify-content:center;
+ padding:calc(68px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));gap:12px}
+body.has-inventory:not(.host) #screen .act-phone{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body:not(.host) #screen .act-phone :is(.act-main,.act-copy){padding:0;margin:0 auto;width:100%;min-height:0;gap:10px}
+body:not(.host) #screen .act-phone .act-heading{font-size:clamp(23px,6.6vw,32px);line-height:1.16;margin:0 auto 6px}
+body:not(.host) #screen .act-phone :is(.act-instruction,.act-help,.chime-help,.act-item p){font:15px/1.35 system-ui;text-wrap:pretty;margin:4px 0}
+body:not(.host) #screen .act-phone :is(.patrol-intel,.act-stats,.chime-stage,.chime-pads,.chime-actions,.act-items){margin:0 auto;gap:8px;padding-block:4px}
+body:not(.host) #screen .act-phone .patrol-intel :is(h2,p){margin:3px auto;font-size:16px}
+body:not(.host) #screen .patrol-controls{gap:5px;margin:0 auto}
+body:not(.host) #screen .patrol-controls button{min-height:44px;padding:9px 5px}
+body:not(.host) #screen .act-phone .act-item{display:grid;grid-template-columns:58px 1fr;gap:3px 8px;padding:9px;width:100%;text-align:left;align-items:center}
+body:not(.host) #screen .act-item .item-art{width:53px;height:53px;grid-row:1/3;grid-column:1;object-fit:contain}
+body:not(.host) #screen .act-item :is(h2,p){grid-column:2;font:600 15px/1.2 system-ui;margin:0}
+body:not(.host) #screen .act-item p{font-size:13px!important}
+body:not(.host) #screen .act-item .item-price{font-size:13px;grid-column:1}
+body:not(.host) #screen .act-item button{grid-column:2;font:600 14px/1.2 system-ui;min-height:44px;padding:6px;margin:0}
+body:not(.host) #screen .act-phone .chime-pad{min-height:80px;height:100px}
+body:not(.host) #screen .act-phone .chime-status{font-size:24px;margin:3px}
+body:not(.host) #screen .act-phone[data-kind=portraits] .act-instruction{display:none}
+body:not(.host) #screen .act-phone[data-kind=portraits] :is(h2,p,.portrait-quest,.quest-card,.portrait-personal){margin-block:4px;padding-block:4px}
+body:not(.host) #screen .act-phone[data-kind=portraits] :is(input,button){min-height:44px;padding:10px;font-size:16px}
+body:not(.host) #team-inventory.phone-inventory{padding:5px 8px;bottom:env(safe-area-inset-bottom);background:#0b1526fa;max-width:100vw}
+body:not(.host) #team-inventory .inventory-label,body:not(.host) #team-inventory .inventory-status{display:none}
+body:not(.host) #team-inventory .inventory-row{margin:0;padding:0;display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto}
+body:not(.host) #team-inventory .inventory-slot{min-width:50px;min-height:46px;max-width:128px;padding:3px;display:flex;gap:3px;align-items:center}
+body:not(.host) #team-inventory .inventory-image{width:32px;height:32px;margin:0}
+body:not(.host) #team-inventory .inventory-name{font:12px/1.15 system-ui}
+body:not(.host) #team-inventory .inventory-detail{max-height:58svh;overflow:auto}
+body:not(.host) .act-phone .station-tabs{flex-wrap:wrap}
+body:not(.host) .act-phone .station-tabs button{min-height:44px;flex:1}
+.host #screen .act-tv[data-kind=patrol] .act-main{padding:7vh 0 17vh;gap:.45vh}
+.host #screen .act-tv .patrol-board{width:min(90vw,132vh);height:57vh;padding:5.7vh 7vh;box-sizing:border-box;grid-template-rows:repeat(4,1fr);margin:0 auto}
+.host #screen .patrol-board .patrol-cell{height:auto;min-height:0;background:#ffe8b52b;border:1px solid #61431983}
+.host #screen .patrol-cell.traversed{background:#2b746447;box-shadow:inset 0 0 18px #3c825861}
+.host #screen .patrol-cell.exit{background:#fff3b298;box-shadow:inset 0 0 18px #d19838}
+.host #screen .patrol-coordinate{font:700 2.45vh Georgia;color:#372311;text-shadow:0 1px #fffa}
+.host #screen .patrol-cell .map-cart{object-fit:contain}
+.host #screen .act-tv[data-kind=patrol] .act-copy{padding:1vh 4vw 1.8vh}
+.host #screen .act-tv[data-kind=patrol] .act-heading{font-size:3.3vh}
+.host .witness-gallery .pair{display:block;color:#ffdd9b;font:600 2.1vh/1.4 system-ui;text-shadow:0 2px 6px black}
+.ensemble-cue{font:500 16px/1.4 system-ui;color:#ffebc1;margin:.25em auto;text-align:center;text-wrap:balance}
+.host .ensemble-cue{font:500 2.7vh/1.25 Georgia,serif;text-shadow:0 2px 6px black}
+.sigil-grid{display:grid;width:100%;gap:8px;grid-template-columns:1fr 1fr}
+.sigil-grid .act-button{min-height:62px;border:1px solid #caac72;background:linear-gradient(145deg,#283b4d,#101b2b);color:#fff3cc}
+.heat-orb,.thaw-bud{margin:12px auto;width:min(52vw,24vh);aspect-ratio:1;border:3px double #c49a58;border-radius:50%;touch-action:none;user-select:none;-webkit-touch-callout:none;position:relative;overflow:hidden;font:22px Georgia;color:white;background:radial-gradient(#e38528,#672410 50%,#1b1116);box-shadow:0 0 26px #e796433d}
+.heat-orb.lit{background:radial-gradient(#ffca62,#ce5913);box-shadow:0 0 40px #ff9824}
+.thaw-bud{background:radial-gradient(#306469,#081c2e)}.thaw-bud img{width:90%;height:90%;object-fit:contain;pointer-events:none}
+.thaw-bud:after{content:'';position:absolute;inset:0;background:linear-gradient(130deg,#b7f6ffba,#dff5ff11,#c2faffc4);opacity:var(--ice,1)}
+.host .station-stage.warm .midnight-ring{box-shadow:0 0 65px #ffe0ac}
+.host .station-stage[data-beat=rift] .act-main{padding:5vh 0 17vh;gap:1vh}
+.host .station-stage[data-beat=rift] .act-subtitle{font-size:5.5vh;margin:0 0 2vh}
+.host .station-stage[data-beat=rift] .act-heading{font-size:3.6vh}
+.host .station-stage[data-beat=rift] .act-copy{padding-bottom:2vh}
+.wool{position:absolute;inset:0;z-index:8;background:#0b1626 url(/art/station/mitten.webp) center/cover}
+.flake,.dew{position:absolute;top:48.6%;left:51%;transform:translate(-50%,-50%);color:#fff;font:5vh/1 Georgia;text-shadow:0 0 8px white,0 0 22px #91e5ff}
+[data-beat=loop] .flake{animation:drift 4s ease-in-out 2 both}
+[data-beat=melt] .flake{animation:drift 4s ease-in-out forwards}
+[data-beat=melt] .dew{background:radial-gradient(circle at 30% 25%,white,#badbea90 24%,#132c5199 65%,white);border-radius:50%;width:1.4vh;height:1.2vh;animation:thaw 5s both}
+[data-beat=melt] .wool{animation:warmShot 5.3s both}
+@keyframes drift{0%{translate:-8vw -55vh;rotate:-120deg}34%{translate:4vw -30vh;rotate:60deg}72%,94%{translate:0 0;rotate:0deg;opacity:1}100%{opacity:0}}
+@keyframes thaw{0%,74%{opacity:0}82%{opacity:1}100%{transform:translate(-35%,80%)}}
+@keyframes warmShot{to{filter:sepia(.44) brightness(1.32)}}
+.spirit-trail{position:absolute;inset:20% 5% 22%;display:flex;align-items:end;justify-content:center;gap:1vw;z-index:6}
+.spirit{width:min(13vw,20vh);text-align:center;animation:riseLight 3s var(--delay) both;color:#edffff;text-shadow:0 2px 6px #000;display:grid;justify-items:center}
+.spirit img{width:100%;height:20vh;object-fit:contain;object-position:bottom;filter:grayscale(.95) drop-shadow(0 0 12px #9ee7ff);mask-image:linear-gradient(#000 75%,transparent)}
+.spirit strong{font:3.7vh Georgia}.spirit small{font:2.4vh system-ui;color:#b1ecff}
+@keyframes riseLight{from{opacity:0;translate:0 8vh;filter:blur(15px)}to{opacity:1;translate:0;filter:none}}
+.signal-lamp{position:absolute;right:13%;top:33%;height:5vh;width:3vh;border-radius:45%;background:#ff9358;box-shadow:0 0 50px #fb8323;z-index:5}
+.signal-lamp.passing{animation:lamp 8.5s linear both}
+@keyframes lamp{0%,8%{background:#ffae4e}10%,100%{background:#b3ffbe;box-shadow:0 0 50px #6fff92;translate:-17vw 0}}
+.wand-call{position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:11vh;font:4vh Georgia;color:#fff4ce;text-shadow:0 1px 9px #000;z-index:7;animation:wandLight 8s both}
+@keyframes wandLight{0%,65%{background:#06122566}80%{background:radial-gradient(ellipse,#ffe2a286,transparent 58%);opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.spirit,.wand-call,.signal-lamp,.flake,.dew{animation-duration:.01ms!important}}
+/* The controller already reserves the safe area for the bank. */
+body:not(.host).has-bank #screen:has(>.act-phone:not(.brief-frame)){padding-top:0}
+body:not(.host) #screen .act-phone .act-items .act-item{padding:7px;min-height:0;gap:3px 8px}
+body:not(.host) #screen .act-phone .act-items .act-item p{margin:0;min-height:0;line-height:1.22}
+body:not(.host) #screen .act-phone .act-items .act-item h2{margin:0;font-size:15px}
+body:not(.host) #screen .act-phone .act-items .item-price{margin:0;line-height:1.25}

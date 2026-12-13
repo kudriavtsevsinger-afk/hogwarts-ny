@@ -49,7 +49,7 @@ window.ActOne=(()=>{
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('class','chime-symbol');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[index]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);return svg;
  }
  function makeChimes(parent){
-  const stats=el('div','act-stats');stat(stats,'Ступень','1 / 6','chime-round');stat(stats,'Осталось','1:30','chime-time');parent.append(stats);
+  const stats=el('div','act-stats');stat(stats,'Ступень','1 / 4','chime-round');stat(stats,'Осталось','1:30','chime-time');parent.append(stats);
   const stage=el('div','chime-stage');stage.append(el('span','quest-eyebrow','ПРОБУДИТЕ КОЛОКОЛ'),el('h2','chime-status'),el('p','chime-help'));
   const pads=el('div','chime-pads');for(const p of current.act.chimes.pads){const b=el(hostMode?'div':'button','chime-pad');b.dataset.pad=p.index;b.style.setProperty('--chime',p.color);b.append(chimeIcon(p.index),el('span','chime-name',p.name));if(hostMode)b.append(el('small','chime-owner',name(p.owner)));else{b.type='button';b.setAttribute('aria-label',p.name);b.onclick=()=>action('chime',{pad:p.index,version:current.act.chimes.version});}pads.append(b);}stage.append(pads,el('div','chime-beats'));parent.append(stage);
   if(!hostMode){const actions=el('div','chime-actions');button(actions,'Посмотреть ещё раз','replay',()=>({version:current.act.chimes.version}),'act-button quiet chime-replay');button(actions,'Следующий знак · 1 мон.','propose',{kind:'chime-hint'},'act-button quiet chime-hint');parent.append(actions);}
@@ -82,7 +82,7 @@ window.ActOne=(()=>{
  if(a.hunt){
   const h=a.hunt,c=h.config,t=a.elapsedMs+(current.paused?0:performance.now()-receivedAt)-c.lead,spawn=Math.floor(t/c.interval);
   root.querySelector('.hunt-time strong').textContent=t<0?'Старт через '+Math.ceil(-t/1000):clock(localRemaining(h.remainingMs));root.querySelector('.hunt-hits strong').textContent=h.hits+' / '+h.goal;root.querySelector('.hunt-misses strong').textContent=h.misses;
-  for(const cell of root.querySelectorAll('.hunt-niche')){const slot=h.slots.find(s=>s.index===Number(cell.dataset.cell)),token=slot.owner+':'+spawn,on=hostMode&&t>=0&&spawn<c.turns&&t%c.interval<c.visible&&h.schedule?.[spawn]?.includes(slot.index)&&!h.hitTokens.includes(token)&&!localHits.has(token);cell.classList.toggle('visible',Boolean(on));cell.classList.toggle('caught',hostMode&&t>=0&&t%c.interval<c.visible&&(h.hitTokens.includes(token)||localHits.has(token)));cell.setAttribute('aria-label','Арка '+(slot.index+1)+(on?' — Пивз здесь':''));}
+  for(const cell of root.querySelectorAll('.hunt-niche')){const slot=h.slots.find(s=>s.index===Number(cell.dataset.cell)),token=slot.owner+':'+spawn,on=hostMode&&t>=0&&spawn<c.turns&&t%c.interval<(c.windows?.[spawn]??c.visible)&&h.schedule?.[spawn]?.includes(slot.index)&&!h.hitTokens.includes(token)&&!localHits.has(token);cell.classList.toggle('visible',Boolean(on));cell.classList.toggle('caught',hostMode&&t>=0&&t%c.interval<(c.windows?.[spawn]??c.visible)&&(h.hitTokens.includes(token)||localHits.has(token)));cell.setAttribute('aria-label','Арка '+(slot.index+1)+(on?' — Пивз здесь':''));}
  }
  if(a.paintings){
   for(const tile of root.querySelectorAll('.puzzle-portrait')){const p=a.paintings.find(p=>p.index===Number(tile.dataset.painting));tile.classList.toggle('solved',p.solved);tile.querySelector('.painting-letter').textContent=p.letter;}
@@ -94,7 +94,7 @@ window.ActOne=(()=>{
  if(a.chimes){
   const g=a.chimes,t=g.modeElapsed+(current.paused?0:performance.now()-receivedAt),beat=Math.floor((t-1200)/1000),flash=g.mode==='show'&&t>=1200&&(t-1200)%1000<720?g.sequence?.[beat]:null;
   if(hostMode&&!current.paused&&flash!=null)window.GameSound?.chime?.(flash,a.key+':'+g.version+':'+beat);
-  root.querySelector('.chime-round strong').textContent=g.round+' / 6';root.querySelector('.chime-time strong').textContent=g.mode==='show'?'Слушаем':clock(localRemaining(g.remainingMs));
+  root.querySelector('.chime-round strong').textContent=g.round+' / '+g.total;root.querySelector('.chime-time strong').textContent=g.mode==='show'?'Слушаем':clock(localRemaining(g.remainingMs));
   const labels={show:'Смотрите и запоминайте',input:'Теперь ваша очередь',success:g.round===6?'Колокол пробуждён':'Верно. Звон становится длиннее',retry:'Попробуем ещё раз'};
   root.querySelector('.chime-status').textContent=labels[g.mode];root.querySelector('.chime-help').textContent=g.mode==='input'?'Повторите последовательность по порядку. На телефоне каждый нажимает свои.':g.mode==='retry'?'Та же последовательность прозвучит снова. Монеты остаются у команды.':g.mode==='show'?'Запомните порядок. Нажимать пока не нужно.':'Вы звучите вместе.';
   for(const b of root.querySelectorAll('.chime-pad')){const i=Number(b.dataset.pad);b.classList.toggle('lit',Boolean(hostMode&&(flash===i||g.mode==='input'&&g.last?.correct&&g.last.pad===i&&g.last.ageMs+performance.now()-receivedAt<650)));b.classList.toggle('hinted',hostMode&&g.mode==='input'&&g.hint===i);if(!hostMode)b.disabled ||=g.mode!=='input';}
@@ -161,9 +161,12 @@ window.ActTwo=(()=>{
  if(a.kind==='shop'){const shelf=el('div','act-items');for(const item of a.items){const card=window.GameUI.shopItem({...item,image:itemArt(item.id),description:itemHelp[item.id]});if(!host)btn(card,'Предложить покупку','propose',{target:item.id});shelf.append(card);}stage.append(shelf);}
  if(a.kind==='consent'){copy.append(el('p','',host?'Реши на телефоне, готов ли ты показать своё желание.':'Показать твоё желание из пролога анонимно? Без ответа оно останется в тайне.'));if(!host&&!a.answered){btn(copy,'Показать','consent',{yes:true});btn(copy,'Оставить в тайне','consent',{yes:false});}}
  if(a.kind==='mirror'){
- if(a.result)copy.append(el('p','a2-reveal',(a.result.correct?'Верно! ':'')+a.result.name));
+ if(a.result)copy.append(el('p','a2-reveal',(a.result.correct?'Верно! ':'')+a.result.name+(a.forecast?(a.matched?' · Прогноз сбылся':' · Друзья выбрали иначе'):'')));
  else if(host)copy.append(el('p','',a.mode==='tie'?'Голоса разделились. Последнее слово за старостой.':`Голоса: ${a.votesCast}/${a.voters}`));
- else if(a.own)copy.append(el('p','','Это твоё. Молчи и наблюдай.'));
+ else if(a.own&&a.mode==='guess'){
+ if(a.forecast)copy.append(el('p','','Прогноз принят. Смотри в зеркало.'));
+ else {copy.append(el('p','','Твоё желание. Кого выберут друзья?'));const row=el('div','a2-choices');for(const o of a.options)btn(row,o.name,'forecast',{answer:o.id});copy.append(row);}
+ }
  else if(a.mode==='guess'&&!a.voted){const choices=el('div','a2-choices');for(const o of a.options)btn(choices,o.name,'guess',{answer:o.id});copy.append(choices);}
  else copy.append(el('p','','Голос принят. Смотри на общий экран.'));
  }

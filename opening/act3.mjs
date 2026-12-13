@@ -40,11 +40,24 @@ export function beginAct3(r,t=Date.now()){r.phase='act3';r.flags={...(r.flags||{
 }
 function patrolReset(r,t){const h=r.act3.patrol;h.failures++;h.attempt++;h.round=0;h.cell='A1';h.history=['A1'];h.noise=0;h.invisible=null;h.votes={};h.spy={};h.mode='flash';h.until=t+4000;r.act3.serial++;r.act3.vote=null;}
 function roundStart(r,t){const a=r.act3,h=a.patrol;h.mode='flash';h.until=t+4000;h.votes={};h.invisible=null;h.tied=[];a.serial++;a.vote=null;if(h.round===3)event(r,'Филч: «Норрис, если это опять тени, я тебя на диету посажу».',null,t);}
-function moveCart(r,dir,t){const a=r.act3,h=a.patrol;h.direction=dir;h.round++;const target=move(h.cell,dir)||h.cell;h.history.push(target);h.cell=target;
+// Search the repeating guard schedule, including a deliberate wait.
+function safeStep(cell,round){
+ const queue=[[cell,round,null]],seen=new Set();
+ for(const [here,t,first] of queue){
+  if(here==='E4')return first;
+  const key=here+':'+t%6;if(seen.has(key))continue;seen.add(key);
+  for(const d of ['right','down','stay','up','left']){
+   const next=move(here,d);
+   if(next&&!positions(t+1).some(g=>g.cell===next))queue.push([next,t+1,first||d]);
+  }
+ }
+ return null;
+}
+function moveCart(r,dir,t){const a=r.act3,h=a.patrol;h.direction=dir;h.round++;const target=move(h.cell,dir)||h.cell;h.previous=h.cell;h.history.push(target);if(h.history.length>40)h.history.shift();h.cell=target;
  const caught=positions(h.round).some(g=>g.cell===target)&&!h.invisible;
- if(caught){h.noise++;h.penalty++;h.history.splice(Math.max(1,h.history.length-2));h.cell=h.history.at(-1);event(r,'Филч: «Ага! Я знал! Я всегда знал!»','cat-meow',t);}
+ if(caught){h.noise++;h.penalty++;h.history.pop();h.cell=h.history.at(-1);event(r,'Филч: «Ага! Я знал! Я всегда знал!»','cat-meow',t);}
  else event(r,'',h.cell==='E4'?'unlock':'patrol-wheel',t);
- h.mode=h.cell==='E4'?'success':h.noise>=3?'caught':h.round>=8?'retry':'resolve';h.until=t+(h.mode==='success'?3500:h.mode==='resolve'?1800:5500);h.votes={};a.serial++;a.vote=null;
+ h.mode=h.cell==='E4'?'success':h.noise>=3?'caught':'resolve';h.until=t+(h.mode==='success'?3500:h.mode==='resolve'?1800:5500);h.votes={};a.serial++;a.vote=null;
  if(h.mode==='success'){r.flags.patrolDone=true;money(r,h.failures?0:Math.max(0,3-h.penalty),'act3:patrol');}
 }
 function decide(r,t){const h=r.act3.patrol,counts={};for(const v of Object.values(h.votes))counts[v]=(counts[v]||0)+1;const max=Math.max(0,...Object.values(counts)),tied=Object.keys(counts).filter(d=>counts[d]===max);
@@ -107,8 +120,8 @@ export function act3View(r,cast,id,host,now=Date.now()){const a=r.act3,s=step(r)
  if(a.vote)v.vote={id:a.vote.id,target:a.vote.target,cost:a.vote.cost,yes:a.vote.yes.length,no:a.vote.no.length,needed:Math.ceil(r.lineup.length*.6),remaining:Math.max(0,a.vote.until-t),voted:[...a.vote.yes,...a.vote.no].includes(id)};
  if(s.kind==='shop')v.items=ITEMS.map(i=>({...i,bought:!!a.inventory[i.id]}));
  if(s.kind==='register'){v.hints=[...(a.formHints?['Цифры не трогаем. Только буквы.']:[]),...(a.formHints>1?['Первая буква: В.']:[])];v.letters=ANSWER.replace(/\s/g,'').slice(0,a.formLetters);v.keyAvailable=!!r.flags.herbSolved||a.keyBought;v.keyBought=a.keyBought;if(v.keyAvailable)v.foundKey='715294';v.freeHelp=a.noRewards;v.nudge=t-a.at>=360000?'Мадам Пинс: «Я всё ещё жду расшифровку».':null;}
- if(s.kind==='patrol'){v.patrol={round:h.round,turn:Math.min(8,h.round+1),attempt:h.attempt,cell:h.cell,mode:h.mode,noise:h.noise,remaining:Math.max(0,h.until-t),voted:id in h.votes,votes:Object.keys(h.votes).length,invisible:h.invisible?cast[h.invisible]:null,direction:['resolve','success','caught','retry'].includes(h.mode)?h.direction:null,legal:Object.keys(DIRS).filter(d=>move(h.cell,d)),hint:h.failures>=2?'B2, C2, D2, E2. Раньше там стоял шкаф.':null,guide:h.failures>=3?['down','stay','right','right','right','right','down','down'][h.round]:null};
- if(host&&s.kind==='patrol')v.patrol.history=h.history;
+ if(s.kind==='patrol'){v.patrol={round:h.round,turn:h.round+1,attempt:h.attempt,cell:h.cell,mode:h.mode,noise:h.noise,remaining:Math.max(0,h.until-t),voted:id in h.votes,votes:Object.keys(h.votes).length,invisible:h.invisible?cast[h.invisible]:null,direction:['resolve','success','caught','retry'].includes(h.mode)?h.direction:null,legal:Object.keys(DIRS).filter(d=>move(h.cell,d)),hint:h.failures>=2?'B2, C2, D2, E2. Раньше там стоял шкаф.':null,guide:h.failures>=2||h.round>=12?safeStep(h.cell,h.round):null};
+ if(host&&s.kind==='patrol')Object.assign(v.patrol,{history:h.history,previous:h.previous});
  if(host&&h.mode==='flash')v.patrol.guards=positions(h.round);
  if(!host&&p){const assigned=GUARDS.filter((_,i)=>i%Math.min(3,r.lineup.length)===r.lineup.indexOf(id)%3);v.patrol.assigned=assigned.map(g=>({id:g.id,name:g.name,current:g.cycle[h.round%6],next:g.cycle[(h.round+1)%6]}));if(h.spy[id]===h.round)v.patrol.forecast=[1,2].map(delta=>({round:h.round+delta,guards:positions(h.round+delta)}));if(h.mode==='tie'&&h.leader===id)v.patrol.tied=h.tied;}
  }

@@ -59,7 +59,7 @@ function stationSound(v,room,now){
  if(v.place==='ball')scene.music='christmas';
  if(v.place==='restricted'||v.place==='library')scene.music='ambient-3';
  if(v.place==='experiment'||v.id==='reveal')scene.music='tension';
- if(v.id==='wall'||v.id==='ninth'||v.id==='choice-boy')scene.music=null;
+ if(v.id==='loop'||v.id==='melt'||v.id==='wall'||v.id==='ninth'||v.id==='choice-boy')scene.music=null;
  if(v.id==='interview'&&v.reply){
   scene.key+=':witness:'+s.token;
   scene.cue='bag-rustle';
@@ -169,8 +169,8 @@ function view(room, auth) {
   }
   if(host&&state.station?.rift&&state.station.open){
     const f=state.station.rift;
-    const cue=f.lights.length?'magic':f.tuned&&f.aligned?'unlock':f.tuned||f.aligned?'pickup':f.node?'success':null;
-    if(cue)state.soundEvent={cue,id:[state.station.key,f.node,f.attempt,cue,f.lights.length].join('/')};
+    const cue=f.lights.length?'magic':f.ready?'unlock':f.done.length?'pickup':f.node?'success':null;
+    if(cue)state.soundEvent={cue,id:[state.station.key,f.node,f.attempt,cue,f.lights.length,f.done.length].join('/')};
   }
   if(room.brief&&(host||player)){
     const b=room.brief,[number,title,text]=briefings[b.id];

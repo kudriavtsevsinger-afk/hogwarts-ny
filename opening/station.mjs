@@ -1,3 +1,5 @@
+import {nodeMove,nodeView,newNode} from './ensemble.mjs';
+import {score} from './quiz.mjs';
 import {chapters,places,witnesses,evidence,boy,instruments,moves} from './station-story.mjs';
 import {LOCATIONS} from './endgame-rules.mjs';
 
@@ -6,15 +8,10 @@ const scene=r=>chapters[r.phase][r.station.index];
 const key=r=>r.run+':station:'+r.phase+':'+r.station.index;
 const lead=r=>r.lineup.includes('oleg')?'oleg':r.lineup[0];
 const clean=s=>String(s??'').toUpperCase().replace(/[^А-ЯЁ]/g,'');
-const normAngle=()=>crypto.getRandomValues(new Uint8Array(1))[0]%3;
-const nodes=['Часовая башня','Теплица','Библиотека'];
-const signs=['Полумесяц','Ключ','Звезда'];
 const pressure=(e,t)=>e.latch||e.until>t;
 const participant=(r,i)=>r.lineup[i%r.lineup.length];
-function riftRole(r,id,node,offset){
- const seats=Math.min(3,r.lineup.length);
- return r.lineup.indexOf(id)%seats===(node+offset)%seats;
-}
+const partners=(r,w)=>[participant(r,w),participant(r,w+(r.lineup.length>3?3:1))];
+const spirit={'Смельчак':'Олень','Мудрец':'Сова','Стратег':'Лиса','Хранитель':'Медведь','Лидер':'Волк','Творец':'Выдра'};
 function enter(r,i,t){
  const a=r.station;a.index=i;a.at=t;a.open=false;a.reply=null;a.acks=[];a.receipts=[];a.token=0;
  const s=scene(r);
@@ -25,7 +22,7 @@ function enter(r,i,t){
  if(s.id==='reconstruction'){a.events=0;r.flags.strikes=10;}
  if(s.id==='engine')a.engine={stage:0,turn:0,until:0,latch:false,whistles:0};
  if(s.id==='boy'){a.asked=[];a.questions=[];r.flags.strikes=11;}
- if(s.id==='rift')a.rift={node:0,rhythm:normAngle(),sign:normAngle(),tuned:false,aligned:false};
+ if(s.id==='rift')a.rift=newNode(0);
  if(s.id==='ball')r.flags.strikes=12;
 }
 export function startStation(r,phase,t=Date.now()){
@@ -40,6 +37,7 @@ function advance(r,t){
 export function tickStation(r,t=Date.now()){
  if(!r.station||r.pausedAt!=null)return false;
  const a=r.station,s=scene(r);
+ if(s.id==='rift'&&!a.rift.order){a.rift=newNode(a.rift.node);return true;}
  if(s.id==='rift'&&a.rift.until&&t>=a.rift.until){
   a.rift.lights=[];
   a.rift.until=0;
@@ -52,7 +50,9 @@ export function tickStation(r,t=Date.now()){
  if(s.ms&&t>=a.at+s.ms){advance(r,t);return true;}
  return false;
 }
-export function shiftStation(r,d){const a=r.station;if(!a)return;a.at+=d;if(a.reply)a.reply.until+=d;if(a.driveAt)a.driveAt+=d;if(a.engine?.until)a.engine.until+=d;if(a.rift?.until)a.rift.until+=d;}
+export function shiftStation(r,d){const a=r.station;if(!a)return;a.at+=d;if(a.reply)a.reply.until+=d;if(a.driveAt)a.driveAt+=d;if(a.engine?.until)a.engine.until+=d;if(a.rift?.until)a.rift.until+=d;
+ if(a.rift?.heat)for(const id in a.rift.heat)if(a.rift.heat[id])a.rift.heat[id]+=d;
+ if(a.engine?.brakeUntil)a.engine.brakeUntil+=d;}
 function say(a,speaker,text,t,advance=false,art=null){
  a.reply={speaker,text,art,until:t+Math.max(4800,text.length*78),advance};
 }
@@ -67,6 +67,8 @@ export function stationAction(r,p,type,input,t=Date.now()){
  else if(!a.open||!s.rules)deny('Дождитесь начала сцены.');
  else if(s.id==='interview'&&type==='witness'){
   const w=witnesses[input.w],state=a.witness[input.w];if(!Number.isInteger(input.w)||!w||state.done)deny('Свидетель уже дал показания.');
+  const [asker,partner]=partners(r,input.w);
+  if(id!==(input.op==='show'?partner:asker))deny('Дай напарнику слово.');
   if(input.op==='ask'){
    const q=input.q;if(!Number.isInteger(q)||!w.questions[q]||state.asked.includes(q))deny('Этот вопрос уже прозвучал.');
    if(state.asked.length){if(input.pay==='magnifier'&&r.act3.inventory.magnifier&&!r.act3.used.magnifier)r.act3.used.magnifier=true;
@@ -93,35 +95,34 @@ export function stationAction(r,p,type,input,t=Date.now()){
   advance(r,t);
  }else if(s.id==='reconstruction'&&type==='evidence'){
   if(input.slot!==a.events)deny('Табло уже обновилось.');
+  if(participant(r,input.item)!==id)deny('Попроси владельца улики показать её.');
   if(input.item!==a.events)deny('Эта улика относится к другому моменту. Сверьте её с расписанием.');
   const i=a.events++;say(a,'31 декабря 1986',evidence[i][2],t,a.events===6,evidence[i][3]);a.reply.until=Math.max(a.reply.until,t+7600);
  }else if(s.id==='engine'&&type==='drive'){
   const e=a.engine,n=input.instrument;if(!Number.isInteger(n)||participant(r,n)!==id||input.stage!==e.stage)deny('Дождитесь своей команды.');
   if(n===0&&e.stage===0){if(!['hold','release'].includes(input.move))deny('Возьмите клапан.');if(r.lineup.length===1)e.latch=input.move==='hold';else e.until=input.move==='hold'?t+2400:0;}
   else if(n===1&&e.stage===0&&input.move==='quarter'&&pressure(e,t)){if(input.quarter!==e.turn)deny('Маховик уже продвинулся.');if(++e.turn===4){e.stage++;a.driveAt=t;}}
-  else if(e.stage>=1&&e.stage<=4&&n===e.stage+1&&input.move==='finish'){if(n===5&&input.count!==e.whistles)deny('Сигнал уже принят.');a.driveAt=t;if(n!==5||++e.whistles===2)e.stage++;if(e.stage===5)advance(r,t);}
+  else if(e.stage===3&&n===3&&input.move==='idle'){e.brakeUntil=t+8500;}
+  else if(e.stage===3&&n===4&&!(e.brakeUntil>t))deny('Машинист, сбрось тягу перед торможением!');
+  else if(e.stage>=1&&e.stage<=4&&n===e.stage+1&&input.move==='finish'){if(n===4&&t<e.brakeUntil-7700)deny('Подожди, пока фонарь войдёт в светлую зону.');if(n===5&&input.count!==e.whistles)deny('Сигнал уже принят.');a.driveAt=t;if(n!==5||++e.whistles===2)e.stage++;if(e.stage===5)advance(r,t);}
   else deny('Нужен пар или другой прибор.');
- }else if(s.id==='boy'&&type==='askBoy'&&!a.asked.includes(id)&&Number.isInteger(input.q)&&boy[input.q]){
+ }else if(s.id==='boy'&&type==='askBoy'&&!a.asked.includes(id)&&Number.isInteger(input.q)&&(boy[input.q]||input.q===6&&a.asked.length===r.lineup.length-1)){
   a.questions??=[];
   if(a.questions.includes(input.q))deny('Тобиас уже отвечал на этот вопрос. Выбери другой.');
-  a.questions.push(input.q);a.asked.push(id);say(a,'Тобиас',boy[input.q][1],t,a.asked.length===r.lineup.length);
+  a.questions.push(input.q);a.asked.push(id);say(a,'Тобиас',input.q===6?'Правда? Тогда давайте подождём его вместе. Только встаньте поближе. Здесь дует.':boy[input.q][1],t,a.asked.length===r.lineup.length);
  }else if(s.id==='wishes'&&type==='return'&&!a.acks.includes(id)){a.acks.push(id);if(a.acks.length===r.lineup.length)advance(r,t);}
- else if(s.id==='proposal'&&type==='offerTerms'&&!a.acks.includes(id)){a.acks.push(id);if(a.acks.length===r.lineup.length){r.flags.vaneSupervised=true;advance(r,t);}}
- else if(s.id==='rift'&&type==='rift'){
-  const f=a.rift,i=f.node;if(input.node!==i)deny('Узел уже восстановлен.');
-  if(input.op==='tune'&&riftRole(r,id,i,1)&&input.value===f.rhythm)f.tuned=true;
-  else if(input.op==='align'&&riftRole(r,id,i,2)&&input.value===f.sign)f.aligned=true;
-  else if(input.op==='close'&&f.tuned&&f.aligned){
-   if(input.attempt!==(f.attempt||0))deny('Свет погас. Подайте новый сигнал вместе.');
-   f.lights??=[];
-   if(!f.lights.includes(id))f.lights.push(id);
-   if(!f.until)f.until=t+12000;
-   if(f.lights.length===r.lineup.length){
-    if(i===2)advance(r,t);
-    else a.rift={node:i+1,rhythm:normAngle(),sign:normAngle(),tuned:false,aligned:false};
-   }
+ else if(s.id==='proposal'&&type==='offerTerms'&&!a.acks.includes(id)){
+  if(!['letter','pencil'].includes(input.proof))deny('Выбери документ.');
+  a.acks.push(id);(a.proofs??={})[id]=input.proof;
+  if(a.acks.length===r.lineup.length){
+   const count=Object.values(a.proofs).filter(x=>x==='letter').length;
+   r.flags.vaneSupervised=true;
+   const letter=2*count===r.lineup.length?a.proofs[lead(r)]==='letter':2*count>r.lineup.length;
+   say(a,'Корнелиус Вейн',letter?'Да, это мой почерк. Я до смерти боюсь, что однажды у меня не останется времени даже дописать строку.':'Эдвард… Вы сохранили моё обещание? Я сорок лет называл его пассажиром. А вы всё это время ждали мальчика.',t,true);
   }
-  else deny('Сверьтесь с напарником: механизм ещё не совпал.');
+ }
+ else if(s.id==='rift'&&type==='rift'){
+  if(nodeMove(r,id,input,t))advance(r,t);
  }else deny('Это действие сейчас недоступно.');
  if(a===r.station){a.receipts.push(input.nonce);a.receipts=a.receipts.slice(-80);}
 }
@@ -132,20 +133,22 @@ export function stationView(r,id,host,cast,t=Date.now()){
  v.doorOpen=!r.flags.pageProfessor||s.id==='enter-door';
  if(s.id==='proposal')v.answered=a.acks.includes(id);
  if(s.id==='encounter'){v.text=r.flags.pageProfessor?'Минерва… Вы принесли протокол? Если школа его заберёт, мальчик исчезнет. Я не открою дверь.':'Вы вернули мне страницу. Да, я помог Вейну. Я думал, что возвращаю ребёнка домой. Пойдёмте, я сам открою проход.';}
- if(s.id==='interview')v.witnesses=witnesses.map((w,i)=>({name:w.name,art:w.art,truth:a.witness[i].done?w.truth:null,...(!host?{...a.witness[i],questions:w.questions,evidence:w.evidence,retort:w.retort}:{})}));
+ if(s.id==='interview')v.witnesses=witnesses.map((w,i)=>({name:w.name,art:w.art,pair:partners(r,i).map(p=>cast[p]),asker:partners(r,i)[0]===id,checker:partners(r,i)[1]===id,truth:a.witness[i].done?w.truth:null,...(!host?{...a.witness[i],questions:w.questions,evidence:w.evidence,retort:w.retort}:{})}));
  if(s.id==='interview'&&!host)v.lens=!!r.act3?.inventory.magnifier&&!r.act3.used.magnifier;
  if(s.id==='custody')v.voted=!!a.votes[id];
  if(s.id==='hunt'){v.count=a.found.length;v.collected=a.collected?.length??0;
   if(!host)v.objects=evidence.flatMap(([name],i)=>i&&participant(r,i)===id?[{name,i,found:!!a.collected?.includes(i)}]:[]);
   if(!host)v.spots=LOCATIONS.flatMap((name,i)=>participant(r,i)===id?[{name,i,found:a.found.includes(i)}]:[]);}
- if(s.id==='reconstruction'){v.events=a.events;v.timeline=evidence.map((e,i)=>i<a.events?e[1]:'');v.options=[3,0,5,2,1,4].filter(i=>i>=a.events).map(i=>({i,name:evidence[i][0]}));}
- if(s.id==='engine'){v.engine={stage:engine.stage,turn:engine.turn,whistles:engine.whistles,steam:pressure(engine,r.pausedAt??t),command:moves[engine.stage],tools:instruments.flatMap((name,i)=>participant(r,i)===id?[{name,i}]:[]),solo:r.lineup.length===1};}
- if(s.id==='boy'){v.asked=a.asked.includes(id);v.count=a.asked.length;if(!host)v.questions=boy.map((q,i)=>a.questions?.includes(i)?null:q[0]);}
+ if(s.id==='reconstruction'){v.owner=cast[participant(r,a.events)];v.events=a.events;v.timeline=evidence.map((e,i)=>i<a.events?e[1]:'');v.options=[3,0,5,2,1,4].filter(i=>i>=a.events&&participant(r,i)===id).map(i=>({i,name:evidence[i][0]}));}
+ if(s.id==='engine'){v.engine={stage:engine.stage,turn:engine.turn,whistles:engine.whistles,steam:pressure(engine,r.pausedAt??t),command:moves[engine.stage],freeMs:Math.max(0,(engine.brakeUntil||0)-(r.pausedAt??t)),tools:instruments.flatMap((name,i)=>participant(r,i)===id?[{name,i}]:[]),solo:r.lineup.length===1};}
+ if(s.id==='boy'){v.last=a.asked.length===r.lineup.length-1;v.asked=a.asked.includes(id);v.count=a.asked.length;if(!host)v.questions=boy.map((q,i)=>a.questions?.includes(i)?null:q[0]);}
  if(s.id==='wishes'&&!host){v.wish=r.players.get(id)?.flags?.wish_text||r.wishes?.[id]||'';v.answered=a.acks.includes(id);}
  if(s.id==='rift'){
-  const f=a.rift,i=f.node;
-  v.seconds=f.until?Math.ceil(Math.max(0,f.until-(r.pausedAt??t))/1000):0;
-  const role=k=>riftRole(r,id,i,k);v.rift={node:i,lights:f.lights||[],lit:!!f.lights?.includes(id),attempt:f.attempt||0,name:nodes[i],tuned:f.tuned,aligned:f.aligned,signs,...(!host?{beat:role(0)?f.rhythm+1:null,sign:role(1)?signs[f.sign]:null,tune:role(1),align:role(2)}:{})};}
+  v.rift=nodeView(r,id,host,cast,r.pausedAt??t);
+  const f=a.rift;
+  v.seconds=f.until?Math.ceil(Math.max(0,(f.until-(r.pausedAt??t))/1000)):0;
+ }
+ if(s.id==='crossing')for(const p of v.cast)p.spirit=spirit[score(r.players.get(p.id).answers||Array(8).fill(0)).role]||'Олень';
  if(['approach','boy','choice-boy','crossing'].includes(s.id))v.background='/art/station/gate.webp';
  if(s.id==='toast')v.background='/art/station/thaw.webp';
  if(reply){v.reply={speaker:reply.speaker,text:reply.text,art:reply.art};if(s.id==='reconstruction')v.background='/art/station/'+evidence[a.events-1][3]+'.webp';}

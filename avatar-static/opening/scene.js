@@ -23,9 +23,9 @@ window.GameUI=(()=>{
    ready=['ready','shop','note','page'].includes(a.kind);
    count=Array.isArray(a.ready)?a.ready.length:a.ready||0;total=a.total||0;
    active=ready||!!a.vote;
-   if(state.phase==='act1')active ||=a.kind==='hunt'||a.kind==='portraits'||a.kind==='chimes'&&a.chimes?.mode==='input';
+   if(state.phase==='act1')active ||=a.kind==='portraits'||a.kind==='chimes'&&a.chimes?.mode==='input';
    if(state.phase==='act2')active ||=['consent','choice','herb'].includes(a.kind)||a.kind==='mirror'&&a.mode!=='reveal'||a.kind==='pot'&&a.mode==='input';
-   if(state.phase==='act3')active ||=['register','testimony','choice'].includes(a.kind)||a.kind==='patrol'&&['vote','tie'].includes(a.patrol?.mode);
+   if(state.phase==='act3')active ||=['register','testimony','choice','signature'].includes(a.kind);
    if(['act4','finale'].includes(state.phase)){
     active ||=!!a.coop||a.bog?.mode==='play';if(a.bog?.mode==='brief'){active=true;ready=true;}
     if(a.coop&&['brief','retry'].includes(a.coop.mode)){ready=true;count=a.coop.ready;}
@@ -265,6 +265,7 @@ window.PrologueScene = (() => {
       stage.setAttribute('aria-label',scene.chapter===11?'Финал · Полночь':scene.chapter===10?'Акт IV · Межгодье':scene.chapter===9?'Акт III · Запретный раздел':scene.chapter===8?'Акт II · Зимняя теплица':scene.chapter===7?'Акт I · Часовая башня':'Пролог · Сцена '+(scene.chapter||1));
       const bg=background(scene).name;
       if(!['blackout','final-title'].includes(scene.visual))stage.append(img(background(scene).url,'','story-background'));
+      if(scene.id==='castle-walk')stage.append(el('div','wand-call','Поднимите палочки вместе'));
       if(scene.visual==='trolley') stage.append(img(art+'trolley.webp','Тележка с чемоданами','moving-trolley'));
       if(scene.visual==='threshold')stage.append(el('div','wall-shadow'));
       if(['platform','dialogue','choice','arrival','group','door','boarding','window','steam','end'].includes(scene.visual))stage.append(el('div','platform-steam'));

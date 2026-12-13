@@ -9,7 +9,7 @@ function stage(r,id,time=1000){const a=r.act1;a.index=ACT1_SCRIPT.findIndex(s=>s
 function call(r,type,payload={},id='oleg',time=r.act1.clock){act1Action(r,r.players.get(id),type,{key:actKey(r),nonce:'request-'+(++nonce),...payload},time);}
 function view(r,id='oleg',host=false,time=r.act1.clock){return act1View(r,cast,id,host,time).act;}
 function buy(r,target){call(r,'propose',{kind:'item',target});const v=r.act1.vote;for(const id of r.lineup.slice(1,Math.ceil(r.lineup.length*.6)))call(r,'vote',{voteId:v.id,yes:true},id);}
-for(const n of [3,4,5,6])test(`${n} players complete all scenes, personal portraits and six Simon rounds`,()=>{
+for(const n of [3,4,5,6])test(`${n} players complete all scenes, personal portraits and four Simon rounds`,()=>{
  const r=roomFor(n);let now=1000,guard=0;const seen=new Set();
  while(++guard<150){tickAct1(r,now);const s=stepOf(r);seen.add(s.id);if(s.id==='act2-title')break;
   if(s.durationMs){now=r.act1.startedAt+s.durationMs;continue;}
@@ -46,7 +46,7 @@ test('one Peeves per appearance, fair random ownership, short exposure and dupli
   if(n>1)assert.throws(()=>call(r,'tap',{cell,spawn:0},r.lineup.find(id=>id!==owner),at+100));
   call(r,'tap',{cell,spawn:0},owner,at+HUNT.visible+200);assert.equal(h.hits.length,1);
   call(r,'tap',{cell,spawn:0},owner,at+HUNT.visible+250);assert.equal(h.hits.length,1);
-  const next=h.schedule[1][0];call(r,'tap',{cell:next,spawn:1},r.lineup[Math.floor(next/3)],at+HUNT.interval+HUNT.visible+HUNT.grace+1);assert.equal(h.hits.length,1);
+  const next=h.schedule[1][0];call(r,'tap',{cell:next,spawn:1},r.lineup[Math.floor(next/3)],at+HUNT.interval+1050+HUNT.grace+1);assert.equal(h.hits.length,1);
   const v=view(r);assert.equal(v.hunt.slots.length,3);assert.equal(v.hunt.schedule,null);assert.equal(view(r,'oleg',true).hunt.slots.length,n*3);
  }
 });
