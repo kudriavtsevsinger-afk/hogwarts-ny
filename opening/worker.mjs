@@ -53,6 +53,43 @@ function phase(room, now = Date.now()) {
   if (now >= lineupAt(room)) return 'lineup';
   return now >= room.revealAt ? 'credits' : 'crossing';
 }
+function stationSound(v,room,now){
+ const s=room.station;
+ const scene={id:v.id,key:v.key,elapsedMs:(room.pausedAt??now)-s.at,music:'calm',musicBoost:.55};
+ if(v.place==='ball')scene.music='christmas';
+ if(v.place==='restricted'||v.place==='library')scene.music='ambient-3';
+ if(v.place==='experiment'||v.id==='reveal')scene.music='tension';
+ if(v.id==='wall'||v.id==='ninth'||v.id==='choice-boy')scene.music=null;
+ if(v.id==='interview'&&v.reply){
+  scene.key+=':witness:'+s.token;
+  scene.cue='bag-rustle';
+  scene.cueDuration=.8;
+  scene.elapsedMs=Math.max(0,(room.pausedAt??now)-s.reply.until+Math.max(4800,v.reply.text.length*78));
+ }
+ if(v.id==='ninth')Object.assign(scene,{cue:'bell-sequence',bellCount:9,bellInterval:1.15});
+ if(v.id==='threshold'||v.id==='enter-door')scene.cue='unlock';
+ if(v.id==='approach')Object.assign(scene,{cue:'train-whistle',cueDuration:4});
+ if(v.id==='crossing')Object.assign(scene,{music:'ceremony',cue:'magic',musicBoost:1});
+ if(v.id==='ball')Object.assign(scene,{cue:'bell-sequence',bellCount:1,musicRestart:true,musicBoost:1});
+ if(v.id==='reconstruction'&&v.reply){
+  scene.key+=':memory:'+v.events;
+  scene.music=v.events===3?null:'ambient-4';
+  scene.cue=['train-departure','pickup','bell','bag-rustle','unlock','magic'][v.events-1];
+  scene.elapsedMs=Math.max(0,(room.pausedAt??now)-s.reply.until+Math.max(7600,v.reply.text.length*78));
+  scene.cueDuration=3.5;
+ }
+ if(v.engine&&v.open){
+  scene.music='joy';
+  scene.key+=':drive:'+v.engine.stage+':'+v.engine.whistles;
+  scene.cue=['unlock','pickup',null,'train-departure','train-whistle'][v.engine.stage];
+
+  if(v.engine.stage===4&&!v.engine.whistles)delete scene.cue;
+  scene.cueDuration=v.engine.stage===4?.65:3;
+  scene.elapsedMs=(room.pausedAt??now)-(s.driveAt||s.at);
+ }
+ return scene;
+}
+
 function view(room, auth) {
   const now = Date.now();
   const current = phase(room, room.pausedAt ?? now);
@@ -118,9 +155,23 @@ function view(room, auth) {
   if(room.station&&(host||player)){
     const station=stationView(room,player?.id,host,cast,now);
     state.station=station;
-    if(host)state.scene={key:station.key,id:station.id,elapsedMs:(room.pausedAt??now)-room.station.at,music:station.place==='ball'?'christmas':station.id==='wall'||station.id==='ninth'?null:'calm',...(station.id==='ninth'?{cue:'bell-sequence',bellCount:9,bellInterval:1.15}:station.id==='approach'?{cue:'train-whistle',cueDuration:4}:{})};
+    if(host)state.scene=stationSound(station,room,now);
   }
   if(player&&['act1','act2'].includes(current))state.journal=findings(room);
+  if(host&&state.act2){
+    const a=state.act2;
+    if(a.kind==='mirror'&&a.result)state.soundEvent={cue:a.result.correct?'success':'bag-rustle',id:a.key+':mirror:'+a.round};
+    if(a.kind==='pot'){
+      const {added,cracks,round}=a.pot;
+      if(added.length||cracks)state.soundEvent={cue:cracks&&added.length===0?'bag-rustle':'pickup',id:[a.key,round,a.version,added.length,cracks].join('/')};
+    }
+    if(['vision','herb-open'].includes(a.id))state.scene.cue=a.id==='vision'?'magic':'unlock';
+  }
+  if(host&&state.station?.rift&&state.station.open){
+    const f=state.station.rift;
+    const cue=f.lights.length?'magic':f.tuned&&f.aligned?'unlock':f.tuned||f.aligned?'pickup':f.node?'success':null;
+    if(cue)state.soundEvent={cue,id:[state.station.key,f.node,f.attempt,cue,f.lights.length].join('/')};
+  }
   if(room.brief&&(host||player)){
     const b=room.brief,[number,title,text]=briefings[b.id];
     const background=state.scene?.backgroundUrl||state.act2?.background||state.endgame?.background;

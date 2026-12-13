@@ -36,7 +36,13 @@ for(let count=1;count<=6;count++)for(const professor of [true,false]){
     case 'proposal':for(const id of ids)act('offerTerms',{},id);break;
     case 'wishes':assert.equal(view(null,true).wish,undefined);for(const id of ids){assert.equal(view(id).wish,'Private '+id);act('return',{},id);}break;
     case 'rift':{const f=v.rift;const who=field=>ids.find(id=>view(id).rift[field]);const beat=view(who('beat')).rift.beat,sign=view(who('sign')).rift.sign;
-      assert(!view(null,true).rift.sign);act('rift',{op:'tune',node:f.node,value:beat-1},who('tune'));act('rift',{op:'align',node:f.node,value:f.signs.indexOf(sign)},who('align'));act('rift',{op:'close',node:f.node},who('close'));break;}
+      assert(!view(null,true).rift.sign);act('rift',{op:'tune',node:f.node,value:beat-1},who('tune'));act('rift',{op:'align',node:f.node,value:f.signs.indexOf(sign)},who('align'));const light=(id,attempt)=>act('rift',{op:'close',node:f.node,attempt},id);
+      if(count>1){
+       light(ids[0],0);light(ids[0],0);assert.equal(view().rift.lights.length,1);
+       shiftStation(r,2000);t+=12000;assert(!tickStation(r,t));t+=2000;assert(tickStation(r,t));
+       assert.throws(()=>light(ids[0],0));assert(view().rift.tuned&&view().rift.aligned);
+      }
+      for(const id of ids)light(id,count>1?1:0);break;}
     default:assert.fail(v.id);
    }
   }

@@ -52,3 +52,44 @@
 .engine-yard .rail-track{width:100%}.engine-yard .engine-vapour{top:0;left:64%}
 .station-stage[data-engine="2"] .rail-track{box-shadow:0 2px 6px #f4c57877}
 .act-tv.memory-flash::before{background:linear-gradient(0deg,#07102099,transparent 30%)}
+
+/* The room and fireflies sit behind the actors and captions. */
+.act-tv.station-stage{overflow:clip}
+.act-tv.station-stage .act-copy{padding-bottom:clamp(20px,4vh,58px)}
+.scene-motes{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.scene-motes i{position:absolute;top:-3%;width:4px;height:4px;background:#d6ecff;box-shadow:0 0 7px #bdefff;border-radius:50%;animation:drifting-snow 10s linear infinite}
+.scene-motes i:nth-child(even){width:2px;height:2px;opacity:.5}
+[data-location="ball"] .scene-motes i,[data-location="experiment"] .scene-motes i{background:#ffdf92;box-shadow:0 0 12px 3px #f4ae4970;animation-direction:reverse}
+@keyframes drifting-snow{0%{translate:0 0;opacity:0}20%,75%{opacity:.74}55%{translate:3vw 58vh}100%{translate:-2vw 106vh;opacity:0}}
+.midnight-ring{height:min(32svh,32vw);aspect-ratio:1;border-radius:50%;position:relative;padding:1.6vh;box-shadow:0 0 30px #96c8fc61,inset 0 0 22px #090a0d;background:#101b28}
+.node-window{width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #d5ad63}
+.midnight-ring:before,.midnight-ring:after{content:'';position:absolute;inset:-1%;border-radius:50%;border:1px solid #e6ca8b;background:repeating-conic-gradient(#dbbd80 0 1deg,transparent 1deg 6deg);mask:radial-gradient(closest-side,transparent 91%,#000 92%);animation:orbit-midnight 48s linear infinite}
+.midnight-ring:after{inset:-5%;background:repeating-conic-gradient(#fff0cc 0 1deg,transparent 1deg 30deg);animation-direction:reverse}
+.midnight-ring.charged{box-shadow:0 0 40px #72edff,inset 0 0 18px #98ecff}
+@keyframes orbit-midnight{to{transform:rotate(360deg)}}
+.fire-team{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin-top:1rem}
+.fire-team span{padding:.44em .85em;border:1px solid #bc9c6d88;border-radius:2em;background:#071827e3;color:#f8e9cc}
+.fire-team .burning{color:#052d3c;background:#d0f9ff;box-shadow:0 0 18px #86dafe}
+.flash-time{font:600 clamp(17px,1.8vw,30px)/1.3 Georgia,serif;margin:.3rem 0;text-shadow:0 2px 6px #000}
+.act-tv.station-stage[data-beat="rift"] .act-main{gap:1vh;padding:9vh 0 20vh}
+.act-tv.station-stage[data-beat="rift"] .act-subtitle{margin:0 0 2vh}
+.station-stage[data-beat="end"] .ball-cast{bottom:23%}
+.station-stage[data-beat="toast"] .memory-picture{animation-duration:12s}
+.act-phone.station-stage .act-button{width:100%;padding:14px 16px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.act-phone.station-stage .station-tabs button{min-width:5rem;font-size:15px;padding:10px 6px}
+.act-phone.station-stage .act-instruction{line-height:1.48;text-wrap:pretty}
+.act-phone.station-stage .act-hint{margin:6px auto;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.scene-motes,.midnight-ring:before,.midnight-ring:after{animation:none!important}.scene-motes i{display:none}}
+.act-tv .memory-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2vh;padding:0;width:min(78vw,92vh);background:none;list-style:none;border:none;margin:1vh auto}
+.act-tv .memory-board li{position:relative;display:grid;place-items:center;min-height:12vh;border:1px solid #d5bc8277;background:#0d1926c7;border-radius:4px;overflow:hidden;padding:0}
+.memory-board .memory-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.memory-board span{z-index:1;font:clamp(20px,3vh,36px) Georgia,serif;color:#d4be91}
+.memory-board .restored span{align-self:end;width:100%;padding:1.4em .2em .5em;background:linear-gradient(transparent,#07101bef);font:500 clamp(13px,1.8vh,22px) system-ui;color:#fff4d9;letter-spacing:0}
+.last-guardian{position:absolute;pointer-events:none;object-fit:contain;inset:10% 12%;width:76%;height:78%;filter:drop-shadow(0 0 15px #7bb8ff);animation:guide-home 8.7s ease both}
+@keyframes guide-home{0%{opacity:0;translate:-8% 0}35%,72%{opacity:1}90%{opacity:0;translate:9% 0}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.last-guardian{animation:none}}
+.act-tv[data-kind="shop"] .item-art{animation:artefact-breath 5.5s ease-in-out alternate infinite}
+@keyframes artefact-breath{from{filter:drop-shadow(0 5px 10px #0005)}to{filter:drop-shadow(0 3px 14px #f4c67975)}}
+@media(prefers-reduced-motion:reduce){.act-tv[data-kind="shop"] .item-art{animation:none}}
+.signal-token{position:absolute;top:50%;width:41%;aspect-ratio:1;border:4px double #956027;background:#fff2d6 url('/art/seals.svg') 0 center/600% 100% no-repeat;border-radius:50%;transform:translateY(-50%);box-shadow:0 0 32px #ffc64b66}
+.signal-token:first-of-type{right:124%}.signal-token:last-of-type{left:124%}
