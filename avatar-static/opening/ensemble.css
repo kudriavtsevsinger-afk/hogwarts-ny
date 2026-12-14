@@ -54,12 +54,12 @@ body:not(.host) .act-phone .station-tabs button{min-height:44px;flex:1}
 .host .station-stage[data-beat=rift] .act-heading{font-size:3.6vh}
 .host .station-stage[data-beat=rift] .act-copy{padding-bottom:2vh}
 .wool{position:absolute;inset:0;z-index:8;background:#0b1626 url(/art/station/mitten.webp) center/cover}
-.flake,.dew{position:absolute;top:48.6%;left:51%;transform:translate(-50%,-50%);color:#fff;font:5vh/1 Georgia;text-shadow:0 0 8px white,0 0 22px #91e5ff}
-[data-beat=loop] .flake{animation:drift 4s ease-in-out 2 both}
-[data-beat=melt] .flake{animation:drift 4s ease-in-out forwards}
+.flake,.dew{position:absolute;top:47.7%;left:51%;transform:translate(-50%,-50%);color:#fff;font:5vh/1 Georgia;text-shadow:0 0 8px white,0 0 22px #91e5ff}
+[data-beat=loop] .flake{animation:settle 4s ease-in-out both}
+[data-beat=melt] .flake{animation:dissolveIce 5s ease-in-out both}
 [data-beat=melt] .dew{background:radial-gradient(circle at 30% 25%,white,#badbea90 24%,#132c5199 65%,white);border-radius:50%;width:1.4vh;height:1.2vh;animation:thaw 5s both}
-[data-beat=melt] .wool{animation:warmShot 5.3s both}
-@keyframes drift{0%{translate:-8vw -55vh;rotate:-120deg}34%{translate:4vw -30vh;rotate:60deg}72%,94%{translate:0 0;rotate:0deg;opacity:1}100%{opacity:0}}
+[data-beat=melt] .wool{background-image:url(/art/station/hall-drop.webp)}
+@keyframes settle{0%{translate:-8vw -55vh;rotate:-120deg}34%{translate:4vw -30vh;rotate:60deg}80%,100%{translate:0 0;rotate:0deg;opacity:1}}
 @keyframes thaw{0%,74%{opacity:0}82%{opacity:1}100%{transform:translate(-35%,80%)}}
 @keyframes warmShot{to{filter:sepia(.44) brightness(1.32)}}
 .spirit-trail{position:absolute;inset:20% 5% 22%;display:flex;align-items:end;justify-content:center;gap:1vw;z-index:6}
@@ -160,3 +160,30 @@ body:not(.host) #screen .sigil-grid .route-sign{margin:0 auto}
 .host #screen .station-stage .road{margin:0 auto 3vh}
 .station-stage.act-phone .cab-control.tool-5{background-color:#0f2722!important}
 .station-stage .cab-control.tool-5:before{clip-path:inset(0 29% 14% 29% round 20%);transform:translateY(calc(-15% + var(--travel)*28%))}
+@keyframes dissolveIce{0%,42%{opacity:1}83%,100%{opacity:0;transform:translate(-50%,-50%) scale(.12)}}
+[data-beat=melt] .wool>*{top:43.6%}
+.story-stage .story-actor.tobias-shot{position:absolute;left:50%;bottom:-10vh;top:auto;width:55vh;height:110vh;max-height:none;max-width:none;transform:translateX(-50%);background:url(/art/station/tobias.webp) 50% 0/300% 100% no-repeat;mask-image:linear-gradient(black 74%,transparent 89%)}
+.guardian{aspect-ratio:1;width:min(62vw,33svh);margin:auto;background:url(/art/station/animals.webp) no-repeat;background-size:300% 200%;filter:drop-shadow(0 0 1.4vh #78ddff88);animation:glowAnimal 3s ease-in-out infinite alternate}
+.guardian-row,.summon-focus{position:absolute;inset:8% 2% 28%;display:flex;align-items:center;justify-content:center;text-align:center;z-index:5;pointer-events:none;color:#f1fcff;text-shadow:0 2px 6px #000}
+.guardian-item{width:min(calc(93vw / var(--num)),36vh);font:3.3vh Georgia}
+.guardian-item small{display:block;color:#c3eaff;font:2.1vh system-ui}
+.guardian-item .guardian{width:93%}
+.summon-focus{inset:0;flex-direction:column;z-index:7;background:radial-gradient(#0e4363,#021123ed);animation:summoning 3.4s both;font:5vh Georgia}
+.summon-focus .guardian{width:min(70vh,65vw);margin:0 auto}
+[data-beat=crossing] .guardian-row{bottom:8%}
+[data-beat=crossing] .guardian-item{animation:launchSpirit 12s calc(var(--i)*.75s) both}
+.starburst{position:absolute;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at 50% 50%,#e0ffff,transparent 69%);animation:flare 16s both}
+.starburst i{position:absolute;left:50%;top:50%;width:2px;height:7vh;background:linear-gradient(transparent,#c4ffff);filter:drop-shadow(0 0 5px white);animation:ray-out 3.5s var(--d) infinite both}
+@keyframes flare{0%{opacity:0}40%{opacity:.3}85%{opacity:1}100%{opacity:0}}
+@keyframes ray-out{from{transform:rotate(var(--a)) translateY(3vh);opacity:0}50%{opacity:1}to{transform:rotate(var(--a)) translateY(73vw);opacity:0}}
+@keyframes glowAnimal{to{filter:drop-shadow(0 0 2.6vh #67e9ff) brightness(1.2)}}
+@keyframes summoning{0%,100%{opacity:0}18%,78%{opacity:1}}
+@keyframes launchSpirit{0%{opacity:0;translate:0 18vh}18%,55%{opacity:1;translate:0 0}100%{translate:calc((var(--num) - 1 - 2 * var(--i))*6vw) -8vh;scale:.06;opacity:0}}
+.mid-shot{position:absolute;inset:0;z-index:15;width:100%;height:100%;object-fit:cover;animation:flashbackShot 5s both;pointer-events:none}
+@keyframes flashbackShot{0%{opacity:0}17%,78%{opacity:1}100%{opacity:0;scale:1.07}}
+.host .station-stage.curtain{position:absolute;inset:0;height:100svh;width:100vw;background:linear-gradient(#14080977,transparent 66%),url(/art/castle/great-hall.webp) center/cover!important}
+.curtain .lineup{z-index:3;animation:summoningIn 1.6s both}
+.curtain .ensemble-logo{animation-delay:1.2s}
+.last-cheer{position:absolute;top:17%;width:100%;text-align:center;font-size:9vh;text-shadow:0 3px 14px black}
+@keyframes summoningIn{from{opacity:0}to{opacity:1}}
+.is-paused .station-stage *,.is-paused .mid-shot{animation-play-state:paused!important}

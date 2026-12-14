@@ -59,7 +59,7 @@ function stationSound(v,room,now){
  if(v.place==='ball')scene.music='christmas';
  if(v.place==='restricted'||v.place==='library')scene.music='ambient-3';
  if(v.place==='experiment'||v.id==='reveal')scene.music='tension';
- if(v.id==='loop'||v.id==='melt'||v.id==='wall'||v.id==='ninth'||v.id==='choice-boy')scene.music=null;
+ if(v.id==='wall'||v.id==='ninth')scene.music=null;
  if(v.id==='interview'&&v.reply){
   scene.key+=':witness:'+s.token;
   scene.cue='bag-rustle';
@@ -70,16 +70,16 @@ function stationSound(v,room,now){
  if(v.id==='threshold'||v.id==='enter-door')scene.cue='unlock';
  if(v.id==='approach')Object.assign(scene,{cue:'train-whistle',cueDuration:4});
  if(v.id==='crossing')Object.assign(scene,{music:'ceremony',cue:'magic',musicBoost:1});
- if(v.id==='ball')Object.assign(scene,{cue:'bell-sequence',bellCount:1,musicRestart:true,musicBoost:1});
+
  if(v.id==='reconstruction'&&v.reply){
   scene.key+=':memory:'+v.events;
-  scene.music=v.events===3?null:'ambient-4';
+  
   scene.cue=['train-departure','pickup','bell','bag-rustle','unlock','magic'][v.events-1];
   scene.elapsedMs=Math.max(0,(room.pausedAt??now)-s.reply.until+Math.max(7600,v.reply.text.length*78));
   scene.cueDuration=3.5;
  }
  if(v.engine&&v.open){
-  scene.music='joy';
+
   scene.key+=':drive:'+v.engine.stage+':'+v.engine.whistles;
   scene.cue=['unlock','pickup',null,'train-departure','train-whistle'][v.engine.stage];
 
@@ -87,6 +87,12 @@ function stationSound(v,room,now){
   scene.cueDuration=v.engine.stage===4?.65:3;
   scene.elapsedMs=(room.pausedAt??now)-(s.driveAt||s.at);
  }
+ if(['act4','finale'].includes(room.phase)&&v.place!=='ball'&&v.id!=='crossing')scene.music='tension';
+ if(v.id==='spirits'&&v.sent?.length)Object.assign(scene,{key:v.key+':'+v.sent.length,cue:'magic',elapsedMs:v.age,cueDuration:2.9});
+ if(v.id==='midnight')Object.assign(scene,{music:null,cue:'bell-sequence',bellCount:12,bellInterval:5});
+ if(v.id==='melt')scene.music=null;
+ if(v.id==='cheers')scene.cue='magic';
+ if(['cheers','outro','end'].includes(v.id))scene.musicBoost=1;
  return scene;
 }
 

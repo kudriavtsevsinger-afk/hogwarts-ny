@@ -112,6 +112,7 @@ window.CharacterArt=(()=>{
  function expression(s){
   if(s.actor==='conductor'&&s.chapter>=10)return 'sad';
   if(s.actor==='vendor'&&s.chapter>=10)return s.id==='vendor-0'?'smile':'concerned';
+  if(s.actor==='caretaker'&&['release','caramel'].includes(s.id))return 'relieved';
   if(s.actor==='caretaker'&&s.chapter>=10)return s.id==='farewell-6'?'relieved':'sad';
   if(s.actor==='vendor'&&s.chapter===8)return 'concerned';
   if(s.actor==='pince'&&s.id==='station')return 'concerned';
@@ -151,6 +152,10 @@ window.PrologueScene = (() => {
   const el = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls;if(text)n.textContent=text;return n; };
   function img(src, alt, cls) { const n=el('img',cls);n.src=src;n.alt=alt||'';n.draggable=false;return n; }
   function portrait(id, name, expression='neutral') {
+    if(id==='tobias'){
+      const boy=el('div','story-actor tobias-shot');boy.dataset.npc=id;boy.setAttribute('role','img');boy.setAttribute('aria-label',name);
+      boy.style.backgroundPosition=({concerned:0,neutral:50,smile:100}[expression]??50)+'% 0';return boy;
+    }
     const illustrated=window.CharacterArt.create(id,name,expression,'story-actor full-body-npc');if(illustrated){if(id==='peeves')illustrated.classList.add('peeves-actor');if(id==='filch'){illustrated.classList.add('filch-actor');illustrated.alt='Филч с кошкой';illustrated.setAttribute('aria-label','Филч с кошкой');}if(['sprout','pince','cornelius'].includes(id))illustrated.classList.add('sprout-actor');return illustrated;}
     if(['mcgonagall','hagrid','dumbledore'].includes(id)){
       const frames={mcgonagall:{neutral:0,smile:1,concerned:2},hagrid:{smile:0,embarrassed:1,neutral:2},dumbledore:{smile:0,amused:1,concerned:2}};

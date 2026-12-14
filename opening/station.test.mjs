@@ -14,6 +14,7 @@ for(let count=1;count<=6;count++)for(const professor of [true,false]){
   for(let guard=0;guard<200;guard++){
    const v=view(),a=r.station;
    if(v.id==='end')break;
+   if(v.id==='hunt')assert(!('spots' in v));
    if(v.reply){t=a.reply.until;tickStation(r,t);continue;}
    if(!v.rules){t+=23000;tickStation(r,t);continue;}
    if(!v.open){act('begin');continue;}
@@ -23,6 +24,12 @@ for(let count=1;count<=6;count++)for(const professor of [true,false]){
      if(!q.asked.length)act('witness',{w,q:0,op:'ask'},ask);
      else if(w===0&&q.asked.length===1){act('witness',{w,q:1,op:'ask',pay:'coin'},ask);assert.equal(r.bank.balance,29);}
      else if(!q.shown)act('witness',{w,op:'show'},check);else act('witness',{w,op:'press'},ask);break;}
+    case 'spirits':{
+     assert.equal(view(null,true).sent.length,0);
+     assert.equal(new Set(ids.map(id=>view(id).mine)).size,count);
+     for(const id of ids){act('sendSpirit',{},id);act('sendSpirit',{},id);assert(view(id).dispatched);}
+     assert.equal(view(null,true).sent.length,1);t+=3600*(count-1);
+     assert.equal(view(null,true).sent.length,count);assert(!tickStation(r,t));t+=5600;tickStation(r,t);break;}
     case 'promise':sawPromise=true;
     case 'envelope':case 'spell':act('confirm');break;
     case 'custody':for(const id of ids)act('vote',{value:professor?'professor':'grey'},id);break;
@@ -64,4 +71,18 @@ test('real room jumps into station edition and can return from it',async()=>{
  await call('jump','p',{target:'act4',run:'j'});assert.equal((await call('state','tv')).station.id,'title-iv');assert.equal((await call('state','tv')).scene.cue,'act-theme');
  await call('jump','p',{target:'finale',run:saved.run});assert.equal((await call('state','p')).station.id,'offer');
  await call('jump','p',{target:'act3',run:saved.run});assert(!saved.station);assert.equal((await call('state','tv')).act3.id,'title');assert.equal((await call('state','tv')).scene.cue,'act-theme');
+});
+test('station edition midnight allows the twelfth bell to finish before thaw',async()=>{
+ const {chapters}=await import('./station-story.mjs');
+ const room={stationEdition:true,host:'tv',run:'c',players:new Map([['oleg',{id:'oleg',answers:Array(8).fill(0)}]]),lineup:['oleg'],bank:createBank(),flags:{}};
+ startStation(room,'finale');
+ const steps=chapters.finale;
+ room.station.index=steps.findIndex(s=>s.id==='midnight');
+ const storage={get:async()=>structuredClone(room),put:async()=>{},transaction:fn=>fn(storage)};
+ const response=await new OpeningRoom({storage}).fetch(new Request('https://room/state',{headers:{Authorization:'Bearer tv'}}));
+ const {scene}=await response.json();
+ assert.equal(scene.cue,'bell-sequence');assert.equal(scene.bellCount,12);
+ const ms=steps[room.station.index].ms;
+ assert(ms>=11000*scene.bellInterval+7100);
+ tickStation(room,room.station.at+ms);assert.equal(steps[room.station.index].id,'melt');
 });

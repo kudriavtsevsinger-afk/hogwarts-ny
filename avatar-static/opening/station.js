@@ -94,9 +94,14 @@ window.StationGame=(()=>{
    });main.append(grid);
   }else if(!f.route)caption(f.guide+' читает, '+f.turn+' зажигает. Следи за дорогой на ТВ.');
  }
+ function animal(name){
+  const n=['Олень','Сова','Лиса','Медведь','Волк','Выдра'].indexOf(name);
+  const a=el('div','guardian');a.setAttribute('role','img');a.setAttribute('aria-label',name);
+  a.style.backgroundPosition=(n%3*50)+'% '+(n>2?100:0)+'%';return a;
+ }
  function render(state,parent,host,post){
   const v=state.station;live={v,state,post};const e=v.engine;
-  const stable=JSON.stringify([v.key,v.open,v.reply,v.witnesses,v.voted,v.count,v.collected,v.objects,v.spots,v.events,v.asked,v.answered,v.rift,e?.stage,e?.solo&&e?.steam,e?.whistles,!!e?.freeMs,state.paused,host,witness]);
+  const stable=JSON.stringify([v.key,v.open,v.reply,v.witnesses,v.voted,v.count,v.collected,v.sent,v.dispatched,v.events,v.asked,v.answered,v.rift,e?.stage,e?.solo&&e?.steam,e?.whistles,!!e?.freeMs,state.paused,host,witness]);
   if(stable===screenKey&&parent.querySelector('.station-stage')){
    const countdown=parent.querySelector('.flash-time');
    if(countdown&&v.seconds)countdown.textContent=v.seconds+' с';
@@ -105,25 +110,53 @@ window.StationGame=(()=>{
   }
   gestureCleanup();gestureCleanup=()=>{};screenKey=stable;
   UI.hideInventory();
-  const actors={'Эдвард':'caretaker','Смотритель':'caretaker','Корнелиус Вейн':'cornelius','Макгонагалл':'mcgonagall','Дамблдор':'dumbledore'};
-  const clock=v.id==='ninth';
-  if(host&&!v.rules&&(clock||v.speaker&&v.id!=='board')){
+  const actors={'Тобиас':'tobias','Эдвард':'caretaker','Смотритель':'caretaker','Корнелиус Вейн':'cornelius','Макгонагалл':'mcgonagall','Дамблдор':'dumbledore'};
+  const twelve=v.id==='midnight',clock=twelve||v.id==='ninth';
+  if(host&&v.id==='boy'&&v.reply){Object.assign(v,{speaker:v.reply.speaker,text:v.reply.text});}
+  if(host&&(!v.rules||v.id==='boy'&&v.reply)&&(clock||v.speaker&&!['board','cheers'].includes(v.id))){
    const scene={...state.scene,chapter:v.phase==='act3'?9:v.phase==='act4'?10:11,
-    backgroundUrl:clock?'/art/station/wall.webp':v.background,visual:clock?'clock-stopped':'castle-dialogue',
-    clock,clockTime:'23:59',actor:actors[v.speaker],text:v.text,speaker:v.speaker,cast:v.cast,
-    expression:['ball','consent','enter-door'].includes(v.id)?'smile':'concerned'};
-   window.PrologueScene.render(scene,parent);window.PrologueScene.sync(scene,state.paused);return;
+    key:v.key+':'+(v.count||0),backgroundUrl:clock&&!twelve?'/art/station/wall.webp':v.background,visual:clock?'clock-stopped':'castle-dialogue',
+    clock,clockTime:twelve?'00:00':'23:59',actor:['half','caramel'].includes(v.id)?null:actors[v.speaker],text:v.text,speaker:v.speaker,cast:v.cast,
+    expression:v.expression||(['approach','speech','listen','wish-year'].includes(v.id)?'neutral':v.place==='ball'||['choice-boy','consent','enter-door'].includes(v.id)?'smile':'concerned')};
+   window.PrologueScene.render(scene,parent);window.PrologueScene.sync(scene,state.paused);
+   if(twelve){
+    const stage=parent.querySelector('.story-stage');
+    const t=scene.elapsedMs,j=Math.floor(t/5000);
+    if(stage&&stage.dataset.strike!==String(j)){
+     stage.dataset.strike=j;
+     stage.querySelector('.mid-shot')?.remove();
+     const src=[null,null,'station/arrival','station/meeting',null,'station/watch','station/gate',null,'castle/feast-candles','castle/feast-guests',null,null][j];
+     if(src){const shot=UI.image('/art/'+src+'.webp','','mid-shot');shot.style.animationDelay=-(t%5000)+'ms';stage.append(shot);}
+     const dial=stage.querySelector('.midnight-clock');
+     if(dial&&!state.paused)dial.animate?.([{filter:'brightness(1.6)'},{filter:'brightness(1)'}],1800);
+    }
+   }return;
   }
   window.PrologueScene.release();
   const {root,main,copy}=UI.activity({host,kind:v.id==='title-iv'?'title':'station',id:v.id,key:v.key+(v.reply?':reply:'+v.events:''),background:v.id==='wall'?'/art/station/wall.webp':v.background,label:v.title||v.speaker||'Межгодье'});
   root.classList.add('station-stage');if(v.doorOpen)root.classList.add('door-open');root.dataset.beat=v.id;if(e){root.dataset.engine=e.stage;root.dataset.steam=e.steam?'on':'off';}
-  if(host&&v.id==='crossing'){
-   const trail=el('div','spirit-trail');
-   v.cast.forEach((p,i)=>{const star=el('div','spirit');star.style.setProperty('--delay',i*.43+'s');
-    star.append(UI.image('/portraits/'+p.id+'-smile.webp',p.name),el('strong','',p.name),el('small','',p.spirit));trail.append(star);});root.append(trail);
+  if(host&&['spirits','spell','crossing'].includes(v.id)){
+   const row=el('div','guardian-row');
+   row.style.setProperty('--num',v.cast.length);
+   for(const [i,p] of v.sent.entries()){
+    const item=el('div','guardian-item');item.style.setProperty('--i',i);
+    item.append(animal(p.spirit),el('strong','',p.name),el('small','',p.spirit));
+    row.append(item);
+   }
+   if(v.id==='spirits'&&v.sent.length&&v.age<3400){
+    const last=v.sent.at(-1),pop=el('div','summon-focus');
+    pop.style.animationDelay=-v.age+'ms';
+    pop.append(animal(last.spirit),el('strong','',last.name+' · '+last.spirit));root.append(pop);
+   }
+   root.append(row);
+   if(v.id==='crossing'){
+    const burst=el('div','starburst');
+    for(let i=0;i<100;i++){const spark=el('i');spark.style.cssText='--a:'+i*137.5+'deg;--d:'+(i%37*.21)+'s';burst.append(spark);}
+    root.append(burst);
+   }
   }
   if(host&&['loop','melt'].includes(v.id)){
-   const macro=el('div','wool');macro.append(el('i','flake','❄'),el('i','dew'));root.append(macro);
+   const macro=el('div','wool');macro.append(el('i','flake','❄'),el('i','dew'));for(const n of macro.children)n.style.animationDelay=-(state.scene.elapsedMs||0)+'ms';root.append(macro);
   }
   if(v.rift){if(host&&v.open)root.style.backgroundImage='linear-gradient(#04122a55,#040c1f99),url(/art/station/gate.webp)';root.dataset.node=v.rift.node;root.classList.toggle('warm',!!v.rift.warm);}
   if(host&&v.id==='engine'&&e.stage===3){const lamp=el('div','signal-lamp'+(e.freeMs?' passing':''));lamp.style.animationDelay=(e.freeMs-8500)+'ms';lamp.style.animationPlayState=state.paused?'paused':'running';root.append(lamp);}
@@ -132,9 +165,15 @@ window.StationGame=(()=>{
   if(v.id==='title-iv'){root.style.backgroundImage='none';
    main.append(el('p','act-title','АКТ IV'),el('h1','act-subtitle','Межгодье'));parent.replaceChildren(root);return;
   }
-  if(host&&v.id==='end'){
-   const cast=el('div','ball-cast');for(const p of v.cast)cast.append(UI.image('/portraits/'+p.id+'-smile.webp',p.name,'ball-guest'));
-   main.append(cast);
+  if(host&&['end','cheers'].includes(v.id)){
+   root.classList.add('lineup-scene','curtain');
+   const row=el('div','lineup');row.style.setProperty('--count',v.cast.length);
+   for(const p of v.cast){const fig=el('figure','lineup-person');fig.append(UI.image('/portraits/'+p.id+'-smile.webp',p.name,''));row.append(fig);}
+   const logo=el('div','ensemble-logo');logo.append(UI.image('/art/game-logo.webp',v.title||'',''));
+   root.replaceChildren(row,v.id==='end'?logo:el('h1','act-heading last-cheer',v.text));parent.replaceChildren(root);return;
+  }
+  if(host&&v.id==='outro'){
+   root.replaceChildren();['goblets','ornaments','exterior'].forEach((name,i)=>{const shot=UI.image('/art/castle/feast-'+name+'.webp','','mid-shot');shot.style.animationDelay=(i*3400-state.scene.elapsedMs)+'ms';root.append(shot);});parent.replaceChildren(root);return;
   }
   if(host&&['board','hunt','reconstruction'].includes(v.id)&&!v.reply){
    root.classList.add('at-platform');
@@ -176,11 +215,18 @@ window.StationGame=(()=>{
    if(['envelope','promise','spell','custody','proposal','wishes','boy'].includes(v.id))copy.append(el('p','act-instruction',v.rules));
    if(['envelope','promise','spell'].includes(v.id)&&!host&&v.canLead)act(main,{envelope:'Страница найдена',promise:'Показать приписку',spell:'Дать свет'}[v.id],'confirm');
    if(v.id==='custody'&&!host&&!v.voted){act(main,'Передать страницу Макгонагалл','vote',{value:'professor'});act(main,'Сначала показать Эдварду','vote',{value:'grey'});}
+   if(v.id==='spirits'){
+    if(host)copy.append(el('p','act-instruction','Смотри в телефон · '+v.sent.length+' из '+v.cast.length));
+    else{
+     main.append(animal(v.mine),el('p','ensemble-cue',v.mine));
+     if(!v.dispatched){main.append(el('p','act-help','Вспомни счастливую минуту. Когда будешь готов, выпусти своего патронуса.'));act(main,'Отправить на экран','sendSpirit');}
+     else main.append(el('p','act-help','Патронус в пути. Смотри на телевизор.'));
+    }
+   }
    if(v.id==='hunt'){
     if(host)copy.append(el('p','act-instruction','Соберите билет из пяти частей и введите имя пассажира на одном телефоне.'));
     else{
-     if(v.spots.length)main.append(el('small','act-help','ГДЕ ИСКАТЬ ЧАСТИ БИЛЕТА'),el('p','ensemble-cue',v.spots.join(' · ')));
-     main.append(el('small','act-help','ПРИНЕСИ К СТОЛУ'),el('p','ensemble-cue',v.objects.join(' · ')||'Собери билет из найденных частей'));
+     main.append(el('p','ensemble-cue','Сложите пять фрагментов билета из папки.'));
      main.append(el('p','act-help','Прочитайте имя, переверните билет и прочитайте надпись на обороте.'));
      const box=el('input');box.placeholder='Имя и фамилия пассажира';box.setAttribute('aria-label',box.placeholder);main.append(box);
      const submit=btn(main,'Восстановить билет',()=>send('identify',{name:box.value}));

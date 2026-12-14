@@ -1,7 +1,7 @@
 import {nodeMove,nodeView,newNode} from './ensemble.mjs';
 import {score} from './quiz.mjs';
 import {chapters,places,witnesses,evidence,boy,instruments,moves} from './station-story.mjs';
-import {LOCATIONS} from './endgame-rules.mjs';
+
 
 const deny=text=>{throw Object.assign(Error(text),{status:409});};
 const scene=r=>chapters[r.phase][r.station.index];
@@ -12,6 +12,15 @@ const pressure=(e,t)=>e.latch||e.until>t;
 const participant=(r,i)=>r.lineup[i%r.lineup.length];
 const partners=(r,w)=>[participant(r,w),participant(r,w+(r.lineup.length>3?3:1))];
 const spirit={'Смельчак':'Олень','Мудрец':'Сова','Стратег':'Лиса','Хранитель':'Медведь','Лидер':'Волк','Творец':'Выдра'};
+function summon(r){
+ const pool=Object.values(spirit),result={};
+ for(const id of r.lineup){
+  const name=spirit[score(r.players.get(id).answers||Array(8).fill(0)).role];
+  if(name&&pool.includes(name))result[id]=pool.splice(pool.indexOf(name),1)[0];
+ }
+ for(const id of r.lineup)result[id]??=pool.shift();
+ return result;
+}
 function enter(r,i,t){
  const a=r.station;a.index=i;a.at=t;a.open=false;a.reply=null;a.acks=[];a.receipts=[];a.token=0;
  const s=scene(r);
@@ -23,7 +32,8 @@ function enter(r,i,t){
  if(s.id==='engine')a.engine={stage:0,turn:0,until:0,latch:false,whistles:0};
  if(s.id==='boy'){a.asked=[];a.questions=[];r.flags.strikes=11;}
  if(s.id==='rift')a.rift=newNode();
- if(s.id==='ball')r.flags.strikes=12;
+ if(s.id==='spirits'){a.animals=summon(r);a.queue=[];}
+ if(s.id==='midnight')r.flags.strikes=12;
 }
 export function startStation(r,phase,t=Date.now()){
  r.flags||={};r.phase=phase;r.station={};enter(r,0,t);
@@ -47,10 +57,11 @@ export function tickStation(r,t=Date.now()){
  if(a.reply&&t>=a.reply.until){
   const next=a.reply.advance;a.reply=null;a.token++;if(next)advance(r,t);return true;
  }
+ if(s.id==='spirits'&&a.queue.length===r.lineup.length&&t>=a.queue.at(-1).at+5600){advance(r,t);return true;}
  if(s.ms&&t>=a.at+s.ms){advance(r,t);return true;}
  return false;
 }
-export function shiftStation(r,d){const a=r.station;if(!a)return;a.at+=d;if(a.reply)a.reply.until+=d;if(a.driveAt)a.driveAt+=d;if(a.engine?.until)a.engine.until+=d;if(a.rift?.until)a.rift.until+=d;
+export function shiftStation(r,d){const a=r.station;if(!a)return;a.at+=d;for(const entry of a.queue||[])entry.at+=d;if(a.reply)a.reply.until+=d;if(a.driveAt)a.driveAt+=d;if(a.engine?.until)a.engine.until+=d;if(a.rift?.until)a.rift.until+=d;
  
  if(a.engine?.brakeUntil)a.engine.brakeUntil+=d;}
 function say(a,speaker,text,t,advance=false,art=null){
@@ -103,6 +114,9 @@ export function stationAction(r,p,type,input,t=Date.now()){
   if(a.questions.includes(input.q))deny('Тобиас уже отвечал на этот вопрос. Выбери другой.');
   a.questions.push(input.q);a.asked.push(id);say(a,'Тобиас',input.q===6?'Правда? Тогда давайте подождём его вместе. Только встаньте поближе. Здесь дует.':boy[input.q][1],t,a.asked.length===r.lineup.length);
  }else if(s.id==='wishes'&&type==='return'&&!a.acks.includes(id)){a.acks.push(id);if(a.acks.length===r.lineup.length)advance(r,t);}
+ else if(s.id==='spirits'&&type==='sendSpirit'){
+  if(!a.queue.some(x=>x.id===id))a.queue.push({id,at:Math.max(t,(a.queue.at(-1)?.at??-5000)+3600)});
+ }
  else if(s.id==='proposal'&&type==='offerTerms'&&!a.acks.includes(id)){
   if(!['letter','pencil'].includes(input.proof))deny('Выбери документ.');
   a.acks.push(id);(a.proofs??={})[id]=input.proof;
@@ -128,10 +142,6 @@ export function stationView(r,id,host,cast,t=Date.now()){
  if(s.id==='interview')v.witnesses=witnesses.map((w,i)=>({name:w.name,art:w.art,pair:partners(r,i).map(p=>cast[p]),asker:partners(r,i)[0]===id,checker:partners(r,i)[1]===id,truth:a.witness[i].done?w.truth:null,...(!host?{...a.witness[i],questions:w.questions,evidence:w.evidence,retort:w.retort}:{})}));
  if(s.id==='interview'&&!host)v.lens=!!r.act3?.inventory.magnifier&&!r.act3.used.magnifier;
  if(s.id==='custody')v.voted=!!a.votes[id];
- if(s.id==='hunt'&&!host){
-  v.objects=evidence.flatMap(([name],i)=>i&&participant(r,i)===id?[name]:[]);
-  v.spots=LOCATIONS.filter((_,i)=>participant(r,i)===id);
- }
  if(s.id==='reconstruction'){v.events=a.events;v.timeline=evidence.map((e,i)=>i<a.events?e[1]:'');if(!host)v.options=[3,5,2,1,4].filter(i=>i>=a.events).map(i=>({i,name:evidence[i][0]}));}
  if(s.id==='engine'){v.engine={stage:engine.stage,turn:engine.turn,whistles:engine.whistles,steam:pressure(engine,r.pausedAt??t),command:moves[engine.stage],freeMs:Math.max(0,(engine.brakeUntil||0)-(r.pausedAt??t)),tools:instruments.flatMap((name,i)=>participant(r,i)===id?[{name,i}]:[]),solo:r.lineup.length===1};}
  if(s.id==='boy'){v.last=a.asked.length===r.lineup.length-1;v.asked=a.asked.includes(id);v.count=a.asked.length;if(!host)v.questions=boy.map((q,i)=>a.questions?.includes(i)?null:q[0]);}
@@ -144,9 +154,17 @@ export function stationView(r,id,host,cast,t=Date.now()){
  if(s.id==='engine'&&r.lineup.length===1)v.rules='Опусти клапан до щелчка. Дальше приборы будут сменяться сами. Поверни маховик, переведи стрелку, дай и сбрось тягу. Тормози на зелёный свет, затем дважды потяни шнур.';
  if(s.id==='rift'&&r.lineup.length===1)v.rules='Для проверки маршрут будет над знаками. Коснись четырёх знаков по порядку, затем зажги фонарь.';
  if(s.id==='reconstruction')v.question=['','Кому родители поручили присмотреть за Тобиасом?','Что случилось у третьего вагона?','Кто остался на платформе после закрытия?','Что пообещал Грею исследователь?','В какую минуту открылся проход?'][a.events];
- if(s.id==='crossing')for(const p of v.cast)p.spirit=spirit[score(r.players.get(p.id).answers||Array(8).fill(0)).role]||'Олень';
- if(['approach','boy','choice-boy','crossing'].includes(s.id))v.background='/art/station/gate.webp';
- if(s.id==='toast')v.background='/art/station/thaw.webp';
+ if(['spirits','spell','crossing'].includes(s.id)){
+  const now=r.pausedAt??t;
+  if(host){
+   const visible=a.queue.filter(x=>x.at<=now);
+   v.sent=visible.map(x=>({...v.cast.find(p=>p.id===x.id),spirit:a.animals[x.id]}));
+   v.age=visible.length?now-visible.at(-1).at:0;
+  }else{v.mine=a.animals[id];v.dispatched=a.queue.some(x=>x.id===id);}
+ }
+ if(s.id==='boy')v.expression=['neutral','concerned','neutral','smile','neutral','concerned','smile'][a.questions.at(-1)]||'neutral';
+ if(['half','caramel'].includes(s.id))v.background='/art/station/caramel.webp';
+ if(s.id==='crossing')v.background='/art/station/gate.webp';
  if(reply){v.reply={speaker:reply.speaker,text:reply.text,art:reply.art};if(s.id==='reconstruction')v.background='/art/station/'+evidence[a.events-1][3]+'.webp';}
  return v;
 }
