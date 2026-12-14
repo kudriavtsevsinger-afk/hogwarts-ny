@@ -45,7 +45,7 @@ export function tickAct1(room,now=Date.now()){
    const g=a.chimes;
    if(g.mode==='show'&&time>=g.modeAt+chimeShowMs(g)){g.mode='input';g.modeAt+=chimeShowMs(g);dirty=true;}
    if(g.mode==='success'&&time>=g.modeAt+2200){
-    if(g.round>=4){money(room,g.mistakes<=2?3:g.mistakes<=5?1:0,'act1:chimes');go(room,g.modeAt+2200);dirty=true;continue;}
+    if(g.round>=6){money(room,g.mistakes<=2?3:g.mistakes<=5?1:0,'act1:chimes');go(room,g.modeAt+2200);dirty=true;continue;}
     g.round++;g.sequence.push(g.round<=4?g.pool[g.round+1]:random(6));showChimes(g,g.modeAt+2200);dirty=true;continue;
    }
    if(g.mode==='retry'&&time>=g.modeAt+1800){showChimes(g,g.modeAt+1800);dirty=true;continue;}
@@ -147,7 +147,7 @@ export function act1View(room,cast,playerId,host,now=Date.now()){
   v.feedback=a.feedback&&time-a.feedback.at<3500?{...a.feedback,remainingMs:3500-(time-a.feedback.at)}:null;v.talked=Boolean(a.talked);
  }
  if(step.kind==='chimes'){
-  const g=a.chimes;v.chimes={round:g.round,total:4,length:g.sequence.length,mode:g.mode,modeElapsed:time-g.modeAt,position:g.position,version:g.version,mistakes:g.mistakes,replays:g.replays,remainingMs:Math.max(0,g.deadline-time),sequence:host&&g.mode==='show'?g.sequence:null,hint:host&&g.hint===g.position?g.sequence[g.position]:null,last:host&&g.last?{...g.last,ageMs:time-g.last.at}:null,pads:CHIMES.map((c,i)=>({...c,index:i,owner:room.lineup[i%room.lineup.length]})).filter(c=>host||c.owner===playerId)};
+  const g=a.chimes;v.chimes={round:g.round,total:6,length:g.sequence.length,mode:g.mode,modeElapsed:time-g.modeAt,position:g.position,version:g.version,mistakes:g.mistakes,replays:g.replays,remainingMs:Math.max(0,g.deadline-time),sequence:host&&g.mode==='show'?g.sequence:null,hint:host&&g.hint===g.position?g.sequence[g.position]:null,last:host&&g.last?{...g.last,ageMs:time-g.last.at}:null,pads:CHIMES.map((c,i)=>({...c,index:i,owner:room.lineup[i%room.lineup.length]})).filter(c=>host||c.owner===playerId)};
  }
 
  let text=step.text;if(step.id==='peeves-result')text=a.hunt.hits.length>=8?'Ладно. Вот записка. Больше не просите.':'Вы безнадёжны! Записку только за монету, и не просите бесплатно!';

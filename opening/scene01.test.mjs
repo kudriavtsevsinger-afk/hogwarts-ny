@@ -24,6 +24,7 @@ for(let count=1;count<=6;count++)test(`${count} players: complete automatic prol
  const seen=[],spoken=[];
  for(let guard=0;guard<180;guard++){
   const v=await state(),sc=v.scene;if(v.brief){now+=sc.voice.durationMs;assert.equal((await call('complete','screen',{key:sc.key})).status,200);continue;}seen.push(sc.id);if(sc.end)break;
+  assert(!v.brief);if(sc.wands){now+=60000;assert.equal((await state()).scene.id,'wish-wands');assert.equal((await call('next','screen',{key:sc.key})).status,403);assert.equal((await call('next','oleg',{key:sc.key})).status,200);continue;}
   if(sc.giftBoxes){now+=60000;assert.equal((await state()).scene.id,'gift-boxes');assert.equal((await call('next','screen',{key:sc.key})).status,403);assert.equal((await call('next','oleg',{key:sc.key})).status,200);continue;}
   assert.equal((await call('next','oleg',{key:sc.key})).status,409,'no manual advancement');
   if(sc.durationMs){now+=sc.durationMs-sc.elapsedMs;continue;}

@@ -18,11 +18,11 @@ function enter(r,i,t){
  if(s.id==='interview')a.witness=witnesses.map(()=>({asked:[],shown:false,done:false}));
  if(s.id==='ninth')r.flags.strikes=9;
  if(s.id==='custody')a.votes={};
- if(s.id==='hunt'){a.found=[];a.collected=[];}
- if(s.id==='reconstruction'){a.events=0;r.flags.strikes=10;}
+ if(s.rules&&!['interview','hunt','engine','rift'].includes(s.id))a.open=true;
+ if(s.id==='reconstruction'){a.events=1;r.flags.strikes=10;say(a,'31 декабря 1986',evidence[0][2],t,false,evidence[0][3]);a.reply.until=t+8200;}
  if(s.id==='engine')a.engine={stage:0,turn:0,until:0,latch:false,whistles:0};
  if(s.id==='boy'){a.asked=[];a.questions=[];r.flags.strikes=11;}
- if(s.id==='rift')a.rift=newNode(0);
+ if(s.id==='rift')a.rift=newNode();
  if(s.id==='ball')r.flags.strikes=12;
 }
 export function startStation(r,phase,t=Date.now()){
@@ -37,7 +37,7 @@ function advance(r,t){
 export function tickStation(r,t=Date.now()){
  if(!r.station||r.pausedAt!=null)return false;
  const a=r.station,s=scene(r);
- if(s.id==='rift'&&!a.rift.order){a.rift=newNode(a.rift.node);return true;}
+ if(s.id==='rift'&&!a.rift.path){a.rift=newNode();return true;}
  if(s.id==='rift'&&a.rift.until&&t>=a.rift.until){
   a.rift.lights=[];
   a.rift.until=0;
@@ -51,7 +51,7 @@ export function tickStation(r,t=Date.now()){
  return false;
 }
 export function shiftStation(r,d){const a=r.station;if(!a)return;a.at+=d;if(a.reply)a.reply.until+=d;if(a.driveAt)a.driveAt+=d;if(a.engine?.until)a.engine.until+=d;if(a.rift?.until)a.rift.until+=d;
- if(a.rift?.heat)for(const id in a.rift.heat)if(a.rift.heat[id])a.rift.heat[id]+=d;
+ 
  if(a.engine?.brakeUntil)a.engine.brakeUntil+=d;}
 function say(a,speaker,text,t,advance=false,art=null){
  a.reply={speaker,text,art,until:t+Math.max(4800,text.length*78),advance};
@@ -75,27 +75,19 @@ export function stationAction(r,p,type,input,t=Date.now()){
     else if(input.pay==='coin'&&r.bank.balance>=1){r.bank.balance--;r.bank.spent++;r.bank.ledger.push({key:key(r)+':ask:'+input.w+':'+q,amount:-1,balance:r.bank.balance});}
     else deny('Для дополнительного вопроса нужна монета или лупа.');}
    state.asked.push(q);say(a,w.name,w.answers[q],t,false,w.art);
-  }else if(input.op==='show'&&state.asked.length&&!state.shown){state.shown=true;say(a,w.name,['Журнал? Дайте взглянуть… Кто поставил здесь это время?','Его собственная подпись. Значит, билет он проверил лично.','Да. Это тот самый отчёт. Я хорошо помню дату.'][input.w],t,false,w.art);}
+  }else if(input.op==='show'&&state.asked.length&&!state.shown){state.shown=true;say(a,w.name,['23:41… Ну, может, я как раз тогда протирал очки.','Его собственная подпись. Значит, билет он проверил лично.','Уберите отчёт! Я и сейчас вижу тот фонарь. Грей стоял под ним до самого утра…'][input.w],t,false,w.art);}
   else if(input.op==='press'&&state.shown){state.done=true;say(a,w.name,w.truth,t,a.witness.every(x=>x.done),w.art);}
   else deny('Сначала задайте вопрос и покажите улику.');
  }else if(['envelope','promise','spell'].includes(s.id)&&type==='confirm'&&id===lead(r)){advance(r,t);}
  else if(s.id==='custody'&&type==='vote'&&['professor','grey'].includes(input.value)&&!a.votes[id]){
   a.votes[id]=input.value;
   if(Object.keys(a.votes).length===r.lineup.length){const yes=Object.values(a.votes).filter(v=>v==='professor').length;r.flags.pageProfessor=yes*2===r.lineup.length?a.votes[lead(r)]==='professor':yes*2>r.lineup.length;advance(r,t);}
- }else if(s.id==='hunt'&&type==='found'){
-  const i=input.part;if(!Number.isInteger(i)||i<0||i>4||participant(r,i)!==id||a.found.includes(i))deny('Этот фрагмент уже найден или назначен другому игроку.');
-  a.found.push(i);
- }else if(s.id==='hunt'&&type==='collect'){
-  const i=input.item;
-  if(!Number.isInteger(i)||i<1||i>=evidence.length||participant(r,i)!==id)deny('Проверь свою улику.');
-  a.collected??=[];
-  if(!a.collected.includes(i))a.collected.push(i);
- }else if(s.id==='hunt'&&type==='identify'&&a.found.length===5&&(a.collected?.length??0)===5){
+ }else if(s.id==='hunt'&&type==='identify'){
   if(!['ТОБИАСМАРШ','МАРШТОБИАС','ТМАРШ','МАРШТ'].includes(clean(input.name)))deny('Сверьте фамилию и имя или инициал на билете.');
   advance(r,t);
  }else if(s.id==='reconstruction'&&type==='evidence'){
   if(input.slot!==a.events)deny('Табло уже обновилось.');
-  if(participant(r,input.item)!==id)deny('Попроси владельца улики показать её.');
+
   if(input.item!==a.events)deny('Эта улика относится к другому моменту. Сверьте её с расписанием.');
   const i=a.events++;say(a,'31 декабря 1986',evidence[i][2],t,a.events===6,evidence[i][3]);a.reply.until=Math.max(a.reply.until,t+7600);
  }else if(s.id==='engine'&&type==='drive'){
@@ -136,10 +128,11 @@ export function stationView(r,id,host,cast,t=Date.now()){
  if(s.id==='interview')v.witnesses=witnesses.map((w,i)=>({name:w.name,art:w.art,pair:partners(r,i).map(p=>cast[p]),asker:partners(r,i)[0]===id,checker:partners(r,i)[1]===id,truth:a.witness[i].done?w.truth:null,...(!host?{...a.witness[i],questions:w.questions,evidence:w.evidence,retort:w.retort}:{})}));
  if(s.id==='interview'&&!host)v.lens=!!r.act3?.inventory.magnifier&&!r.act3.used.magnifier;
  if(s.id==='custody')v.voted=!!a.votes[id];
- if(s.id==='hunt'){v.count=a.found.length;v.collected=a.collected?.length??0;
-  if(!host)v.objects=evidence.flatMap(([name],i)=>i&&participant(r,i)===id?[{name,i,found:!!a.collected?.includes(i)}]:[]);
-  if(!host)v.spots=LOCATIONS.flatMap((name,i)=>participant(r,i)===id?[{name,i,found:a.found.includes(i)}]:[]);}
- if(s.id==='reconstruction'){v.owner=cast[participant(r,a.events)];v.events=a.events;v.timeline=evidence.map((e,i)=>i<a.events?e[1]:'');v.options=[3,0,5,2,1,4].filter(i=>i>=a.events&&participant(r,i)===id).map(i=>({i,name:evidence[i][0]}));}
+ if(s.id==='hunt'&&!host){
+  v.objects=evidence.flatMap(([name],i)=>i&&participant(r,i)===id?[name]:[]);
+  v.spots=LOCATIONS.filter((_,i)=>participant(r,i)===id);
+ }
+ if(s.id==='reconstruction'){v.events=a.events;v.timeline=evidence.map((e,i)=>i<a.events?e[1]:'');if(!host)v.options=[3,5,2,1,4].filter(i=>i>=a.events).map(i=>({i,name:evidence[i][0]}));}
  if(s.id==='engine'){v.engine={stage:engine.stage,turn:engine.turn,whistles:engine.whistles,steam:pressure(engine,r.pausedAt??t),command:moves[engine.stage],freeMs:Math.max(0,(engine.brakeUntil||0)-(r.pausedAt??t)),tools:instruments.flatMap((name,i)=>participant(r,i)===id?[{name,i}]:[]),solo:r.lineup.length===1};}
  if(s.id==='boy'){v.last=a.asked.length===r.lineup.length-1;v.asked=a.asked.includes(id);v.count=a.asked.length;if(!host)v.questions=boy.map((q,i)=>a.questions?.includes(i)?null:q[0]);}
  if(s.id==='wishes'&&!host){v.wish=r.players.get(id)?.flags?.wish_text||r.wishes?.[id]||'';v.answered=a.acks.includes(id);}
@@ -148,6 +141,9 @@ export function stationView(r,id,host,cast,t=Date.now()){
   const f=a.rift;
   v.seconds=f.until?Math.ceil(Math.max(0,(f.until-(r.pausedAt??t))/1000)):0;
  }
+ if(s.id==='engine'&&r.lineup.length===1)v.rules='Опусти клапан до щелчка. Дальше приборы будут сменяться сами. Поверни маховик, переведи стрелку, дай и сбрось тягу. Тормози на зелёный свет, затем дважды потяни шнур.';
+ if(s.id==='rift'&&r.lineup.length===1)v.rules='Для проверки маршрут будет над знаками. Коснись четырёх знаков по порядку, затем зажги фонарь.';
+ if(s.id==='reconstruction')v.question=['','Кому родители поручили присмотреть за Тобиасом?','Что случилось у третьего вагона?','Кто остался на платформе после закрытия?','Что пообещал Грею исследователь?','В какую минуту открылся проход?'][a.events];
  if(s.id==='crossing')for(const p of v.cast)p.spirit=spirit[score(r.players.get(p.id).answers||Array(8).fill(0)).role]||'Олень';
  if(['approach','boy','choice-boy','crossing'].includes(s.id))v.background='/art/station/gate.webp';
  if(s.id==='toast')v.background='/art/station/thaw.webp';

@@ -35,6 +35,7 @@ export function castleScenes(ids,cast,wishes={}){
  shot('celebration-star',5,'great-hall','celebration-star',4200,{cue:'bell',cueDuration:3,castGroup:true,castPose:'toast'}),
  {id:'holiday-wish',chapter:5,background:'great-hall',visual:'holiday-wish',interaction:'wish',interactive:true,castGroup:true},
  ...ids.map(id=>shot('wish-spark-'+id,5,'great-hall','wish-spark',1600,{castGroup:true,sparkActor:id})),
+ {id:'wish-wands',chapter:5,visual:'wish-wands',background:'great-hall',castGroup:true,wands:true},
  line(36,'dumbledore','Прекрасно. Полагаю, теперь можно приступать к самому приятному занятию этого вечера.','smile'),
  line(37,'dumbledore','К ужину.','amused'),
  line(38,'mcgonagall','Альбус, вы уже съели три.','smile'),

@@ -1,7 +1,7 @@
 // Pure server-side rules. Never send the recipe or unconsented wishes to clients.
 export const INGREDIENTS=['Полынь','Бубонтюбер','Мандрагора','Асфодель','Жабросли','Валериана'];
 export const SHEETS=[['Холодные цвета','Синий → Валериана. Зелёный → Полынь.'],['Тёплые цвета','Красный → Асфодель. Жёлтый → Жабросли.'],['Пар','Нет → Мандрагора. Лёгкий → Бубонтюбер. Густой → Валериана.'],['Пузыри','Редкие → Жабросли. Частые → Мандрагора. Кипит → Асфодель.'],['Иней','Ингредиенты кладут в обратном порядке.'],['Свечение','Второй ингредиент пропускают.']];
-export const ROUND_SECONDS=[90,75,75,75,90];
+export const ROUND_SECONDS=[30,30,30,30,30];
 export function recipe(s){let a=[[5,0,3,4][s.color],[2,1,5][s.steam],[4,2,3][s.bubbles]];if(s.glow)a.splice(1,1);if(s.frost)a.reverse();return a;}
 export function newCauldron(round,random){if(round<1||round>5)throw Error('Invalid round');return {round,color:random(4),steam:random(3),bubbles:random(3),frost:round===3||round===5,glow:round>=4,cracks:0,added:[],remaining:ROUND_SECONDS[round-1]};}
 export const ABILITIES={

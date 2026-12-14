@@ -15,6 +15,9 @@ for(const count of [1,3,4,5,6])test(`Worker API: Sprout through Act III with ${c
  for(let guard=0;guard<400&&stored.phase==='act2';guard++){
   for(const id of ['tv',...ids]){const v=await request(id);frames.push({host:id==='tv',state:v});}
   if(stored.phase!=='act2')break;const s=step(stored),a=stored.act2;
+  if(s.id==='title')assert.equal((await request('tv')).scene.cue,'act-theme');
+  if(s.kind==='pot'&&a.mode==='input')assert.equal(a.pot.remaining,30);
+  if(s.kind==='pot'&&a.mode==='success')assert.equal((await request('tv')).soundEvent.cue,'magic');
   const action=async(id,type,data={})=>{const v=await request(id);return request(id,type,{key:v.act2.key,nonce:crypto.randomUUID(),...data});};
   if(['line','vision','flower'].includes(s.kind))time=a.at+s.duration;
   else if(['ready','shop'].includes(s.kind))for(const id of ids)await action(id,'ready');

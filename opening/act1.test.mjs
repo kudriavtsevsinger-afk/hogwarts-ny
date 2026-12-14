@@ -9,7 +9,7 @@ function stage(r,id,time=1000){const a=r.act1;a.index=ACT1_SCRIPT.findIndex(s=>s
 function call(r,type,payload={},id='oleg',time=r.act1.clock){act1Action(r,r.players.get(id),type,{key:actKey(r),nonce:'request-'+(++nonce),...payload},time);}
 function view(r,id='oleg',host=false,time=r.act1.clock){return act1View(r,cast,id,host,time).act;}
 function buy(r,target){call(r,'propose',{kind:'item',target});const v=r.act1.vote;for(const id of r.lineup.slice(1,Math.ceil(r.lineup.length*.6)))call(r,'vote',{voteId:v.id,yes:true},id);}
-for(const n of [3,4,5,6])test(`${n} players complete all scenes, personal portraits and four Simon rounds`,()=>{
+for(const n of [3,4,5,6])test(`${n} players complete all scenes, personal portraits and six Simon rounds`,()=>{
  const r=roomFor(n);let now=1000,guard=0;const seen=new Set();
  while(++guard<150){tickAct1(r,now);const s=stepOf(r);seen.add(s.id);if(s.id==='act2-title')break;
   if(s.durationMs){now=r.act1.startedAt+s.durationMs;continue;}
@@ -24,7 +24,7 @@ for(const n of [3,4,5,6])test(`${n} players complete all scenes, personal portra
     const g=r.act1.chimes;if(g.mode==='show'){now=g.modeAt+chimeShowMs(g);tickAct1(r,now);}
     while(g.mode==='input'){const pad=g.sequence[g.position];call(r,'chime',{pad,version:g.version},r.lineup[pad%n],now+=100);}
     assert.equal(g.mode,'success');now=g.modeAt+2200;tickAct1(r,now);
-   }assert.equal(r.bank.balance,33);continue;
+   }assert.equal(r.act1.chimes.round,6);assert.equal(r.bank.balance,33);continue;
   }assert.fail(s.id);
  }
  assert(guard<150);assert.equal(stepOf(r).id,'act2-title');assert.equal(stepOf(r).kind,'black');assert.equal(r.act1.solved.length,6);assert.equal(r.bank.ledger.filter(x=>x.key==='act1:chimes').length,1);assert(!seen.has('gear-rules'));assert(seen.has('gallery-journey'));

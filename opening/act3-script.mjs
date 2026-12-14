@@ -1,6 +1,6 @@
 const line=(id,speaker,text,location='library')=>({id,kind:'line',speaker,text,location,duration:Math.max(4500,text.length*68)});
 export const STEPS=[
- {id:'title',kind:'title',text:'ЗАПРЕТНЫЙ РАЗДЕЛ',duration:5500,music:null,cue:'library-echo'},
+ {id:'title',kind:'title',text:'ЗАПРЕТНЫЙ РАЗДЕЛ',duration:10300,music:null,cue:'act-theme'},
  {id:'silence',kind:'black',duration:3000,music:null,soundCut:true},
  line('entrance','Дамблдор','В башне остановился звук. В теплице остановилось тепло. Здесь, если я не ошибаюсь, остановились слова.','corridor'),
  line('quiet','Дамблдор','Не шумите. Мадам Пинс не любит шума даже в обычные дни. А сегодня у неё, полагаю, день особенно неудачный.','corridor'),

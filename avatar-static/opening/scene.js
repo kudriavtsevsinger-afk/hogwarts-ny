@@ -151,7 +151,7 @@ window.PrologueScene = (() => {
   const el = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls;if(text)n.textContent=text;return n; };
   function img(src, alt, cls) { const n=el('img',cls);n.src=src;n.alt=alt||'';n.draggable=false;return n; }
   function portrait(id, name, expression='neutral') {
-    const illustrated=window.CharacterArt.create(id,name,expression,'story-actor full-body-npc');if(illustrated){if(id==='filch'){illustrated.classList.add('filch-actor');illustrated.alt='Филч с кошкой';illustrated.setAttribute('aria-label','Филч с кошкой');}if(['sprout','pince','cornelius'].includes(id))illustrated.classList.add('sprout-actor');return illustrated;}
+    const illustrated=window.CharacterArt.create(id,name,expression,'story-actor full-body-npc');if(illustrated){if(id==='peeves')illustrated.classList.add('peeves-actor');if(id==='filch'){illustrated.classList.add('filch-actor');illustrated.alt='Филч с кошкой';illustrated.setAttribute('aria-label','Филч с кошкой');}if(['sprout','pince','cornelius'].includes(id))illustrated.classList.add('sprout-actor');return illustrated;}
     if(['mcgonagall','hagrid','dumbledore'].includes(id)){
       const frames={mcgonagall:{neutral:0,smile:1,concerned:2},hagrid:{smile:0,embarrassed:1,neutral:2},dumbledore:{smile:0,amused:1,concerned:2}};
       const n=el('div','story-actor full-body-npc');n.dataset.npc=id;n.style.backgroundImage='url('+castle+id+'.webp)';n.style.backgroundPosition=((frames[id][expression]??0)*50)+'% 0';n.setAttribute('role','img');n.setAttribute('aria-label',name||id);return n;
@@ -265,7 +265,7 @@ window.PrologueScene = (() => {
       stage.setAttribute('aria-label',scene.chapter===11?'Финал · Полночь':scene.chapter===10?'Акт IV · Межгодье':scene.chapter===9?'Акт III · Запретный раздел':scene.chapter===8?'Акт II · Зимняя теплица':scene.chapter===7?'Акт I · Часовая башня':'Пролог · Сцена '+(scene.chapter||1));
       const bg=background(scene).name;
       if(!['blackout','final-title'].includes(scene.visual))stage.append(img(background(scene).url,'','story-background'));
-      if(scene.id==='castle-walk')stage.append(el('div','wand-call','Поднимите палочки вместе'));
+      if(scene.wands)stage.append(el('div','wand-call','Поднимите палочки и вспомните своё желание'));
       if(scene.visual==='trolley') stage.append(img(art+'trolley.webp','Тележка с чемоданами','moving-trolley'));
       if(scene.visual==='threshold')stage.append(el('div','wall-shadow'));
       if(['platform','dialogue','choice','arrival','group','door','boarding','window','steam','end'].includes(scene.visual))stage.append(el('div','platform-steam'));

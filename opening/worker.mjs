@@ -66,7 +66,7 @@ function stationSound(v,room,now){
   scene.cueDuration=.8;
   scene.elapsedMs=Math.max(0,(room.pausedAt??now)-s.reply.until+Math.max(4800,v.reply.text.length*78));
  }
- if(v.id==='ninth')Object.assign(scene,{cue:'bell-sequence',bellCount:9,bellInterval:1.15});
+ if(v.id==='ninth')Object.assign(scene,{cue:'bell-sequence',bellCount:9,bellInterval:5});
  if(v.id==='threshold'||v.id==='enter-door')scene.cue='unlock';
  if(v.id==='approach')Object.assign(scene,{cue:'train-whistle',cueDuration:4});
  if(v.id==='crossing')Object.assign(scene,{music:'ceremony',cue:'magic',musicBoost:1});
@@ -143,6 +143,7 @@ function view(room, auth) {
       choice:room.introductions?.[player.id] ?? null, answered:answered.length,total:room.lineup.length
     };
     if (player && pos.step.end) { state.result = score(player.answers); state.sceneEnded = true; state.profile={wish:room.wishes?.[player.id]??null}; }
+    if(isAdmin && pos.step.wands)state.advance={key,label:'Палочки подняты · продолжить',enabled:room.pausedAt==null};
     if(isAdmin && pos.step.giftBoxes)state.advance={key,label:'Все получили',enabled:room.pausedAt==null};
     if (isAdmin) {
       state.waiting=pos.step.interactive?'Ждём участников: '+room.lineup.filter(id=>!answered.includes(id)).map(id=>cast[id]).join(', '):null;
@@ -163,15 +164,17 @@ function view(room, auth) {
     if(a.kind==='mirror'&&a.result)state.soundEvent={cue:a.result.correct?'success':'bag-rustle',id:a.key+':mirror:'+a.round};
     if(a.kind==='pot'){
       const {added,cracks,round}=a.pot;
-      if(added.length||cracks)state.soundEvent={cue:cracks&&added.length===0?'bag-rustle':'pickup',id:[a.key,round,a.version,added.length,cracks].join('/')};
+      if(a.mode==='success')state.soundEvent={cue:'magic',id:a.key+':brewed:'+round};
+      else if(added.length||cracks)state.soundEvent={cue:cracks&&added.length===0?'bag-rustle':'pickup',id:[a.key,round,a.version,added.length,cracks].join('/')};
     }
     if(['vision','herb-open'].includes(a.id))state.scene.cue=a.id==='vision'?'magic':'unlock';
   }
   if(host&&state.station?.rift&&state.station.open){
     const f=state.station.rift;
-    const cue=f.lights.length?'magic':f.ready?'unlock':f.done.length?'pickup':f.node?'success':null;
-    if(cue)state.soundEvent={cue,id:[state.station.key,f.node,f.attempt,cue,f.lights.length,f.done.length].join('/')};
+    const cue=f.lights.length?'magic':f.ready?'unlock':f.path.length||f.done.length?'pickup':null;
+    if(cue)state.soundEvent={cue,id:[state.station.key,f.node,f.attempt,cue,f.lights.length,f.done.length,f.path.length].join('/')};
   }
+  if(host&&state.scene&&[state.act?.id,state.act2?.id,state.act3?.id,state.station?.id].some(id=>['act-title','title','title-iv'].includes(id)))Object.assign(state.scene,{music:null,cue:'act-theme',cueDuration:10.176});
   if(room.brief&&(host||player)){
     const b=room.brief,[number,title,text]=briefings[b.id];
     const background=state.scene?.backgroundUrl||state.act2?.background||state.endgame?.background;
@@ -192,7 +195,7 @@ function shiftClocks(room,delta){
 function openBrief(room,now=Date.now()){
  if(room.station||!room.useBriefs||room.brief)return false;
  const phase=room.phase;let target;
- if(phase==='story')target=storyPosition(room,cast,now).step.interaction;
+ if(phase==='story')return false;
  if(phase==='act1')target=act1Step(room)?.id;
  if(phase==='act2')target=act2Step(room)?.id;
  if(phase==='act3')target=act3Step(room)?.id;
@@ -363,7 +366,7 @@ async function applyAction(txn, room, action, auth, input) {
   } else if (action === 'next') { 
     if(phase(room)!=='story'||room.pausedAt!=null)fail('Сейчас переход недоступен.');
     const pos=storyPosition(room,cast);
-    if(!pos.step.giftBoxes||input.key!==room.run+':'+pos.index)fail('История продолжается автоматически.');
+    if(!(pos.step.giftBoxes||pos.step.wands)||input.key!==room.run+':'+pos.index)fail('История продолжается автоматически.');
     advance(pos);
   } else if (action === 'sound') {
     if (typeof input.enabled !== 'boolean' || typeof input.volume !== 'number' || !Number.isFinite(input.volume) || input.volume < 0 || input.volume > 1) fail('Некорректная громкость.', 400);
