@@ -15,6 +15,12 @@ window.ActOne=(()=>{
  }
  function button(parent,text,type,payload={},cls='act-button'){const b=el('button',cls,text);b.type='button';b.onclick=()=>action(type,typeof payload==='function'?payload():payload);parent.append(b);return b;}
  function stat(parent,label,value,cls){const n=el('div','act-stat '+(cls||''));n.append(el('span','',label),el('strong','',value));parent.append(n);return n;}
+ function announce(node, text) {
+  if (node.textContent !== text) {
+   node.setAttribute('role', 'status');
+   node.textContent = text;
+  }
+ }
  function makeCopy(){const copy=root.querySelector('.act-copy');copy.append(el('h1','act-heading'),el('p','act-instruction'),el('p','act-event'));}
  function makeVote(){const area=el('aside','act-vote');area.hidden=true;area.append(el('h2','vote-title'),el('p','vote-progress'));if(!hostMode){const controls=el('div','vote-buttons');button(controls,'За','vote',()=>({voteId:current.act.vote?.id,yes:true}));button(controls,'Против','vote',()=>({voteId:current.act.vote?.id,yes:false}),'act-button quiet');area.append(controls);}root.append(area);}
  function makeReady(parent,label='Продолжить'){if(!hostMode)button(parent,label,'ready',{},'act-button act-continue');parent.append(el('p','act-ready'));}
@@ -70,9 +76,13 @@ window.ActOne=(()=>{
  function update(){updateInventory();if(!root||!current||!root.isConnected)return;const a=current.act;
  root.querySelector('.act-heading').textContent=['title','end'].includes(a.kind)?'':a.title||'';
  root.querySelector('.act-instruction').textContent=a.instruction||'';
- const event=root.querySelector('.act-event');event.textContent=current.event?.text&&localRemaining(current.event.remainingMs||0)>0?(current.event.speaker?current.event.speaker+': ':'')+current.event.text:'';
+ const event=root.querySelector('.act-event');announce(event,current.event?.text&&localRemaining(current.event.remainingMs||0)>0?(current.event.speaker?current.event.speaker+': ':'')+current.event.text:'');
  for(const b of root.querySelectorAll('button'))b.disabled=Boolean(current.paused||pending);
- const ready=root.querySelector('.act-ready');if(ready)ready.textContent='Готовы '+a.ready.length+' из '+a.total;
+ const ready=root.querySelector('.act-ready');
+ if (ready) {
+  announce(ready,'Готовы '+a.ready.length+' из '+a.total);
+  ready.style.setProperty('--progress', (100*a.ready.length/Math.max(1,a.total))+'%');
+ }
  const cont=root.querySelector('.act-continue');if(cont){cont.disabled ||=a.ready.includes(player)||Boolean(a.vote);cont.textContent=a.ready.includes(player)?'Ждём остальных':a.id==='act-result'?'Завершить акт':a.kind==='shop'?'Продолжить путь':a.kind==='practice'?'Понятно, начинаем':'Готов';}
  const vote=root.querySelector('.act-vote');vote.hidden=!a.vote||localRemaining(a.vote?.remainingMs||0)<=0;vote.classList.toggle('vote-answered',Boolean(!hostMode&&a.vote&&(a.vote.yes.includes(player)||a.vote.no.includes(player))));if(a.vote){vote.querySelector('.vote-title').textContent=a.vote.label+' · '+a.vote.cost+' мон.';vote.querySelector('.vote-progress').textContent='За: '+a.vote.yes.length+' из '+a.vote.needed+' · '+seconds(localRemaining(a.vote.remainingMs))+' сек.';for(const b of vote.querySelectorAll('button'))b.disabled ||=a.vote.yes.includes(player)||a.vote.no.includes(player);}
  for(const tile of root.querySelectorAll('.act-item')){const bought=a.inventory[tile.dataset.item];tile.classList.toggle('bought',Boolean(bought));const b=tile.querySelector('button');if(b){b.textContent=bought?'У команды':'Предложить покупку';b.disabled ||=Boolean(bought||a.vote);}}
@@ -88,7 +98,7 @@ window.ActOne=(()=>{
   for(const tile of root.querySelectorAll('.puzzle-portrait')){const p=a.paintings.find(p=>p.index===Number(tile.dataset.painting));tile.classList.toggle('solved',p.solved);tile.querySelector('.painting-letter').textContent=p.letter;}
   [...root.querySelector('.portrait-word').children].forEach((n,i)=>n.textContent=a.letters[i]||'·');
   if(!hostMode&&a.paintings.length){const p=a.paintings[0],editor=root.querySelector('.portrait-editor');editor.querySelector('.portrait-hint').textContent=p.reveal?'Ответ: '+p.reveal:p.hint?'Первая буква: '+p.hint:'';editor.querySelector('.hint-buy').disabled ||=Boolean(p.hint||p.reveal||a.vote);const talk=editor.querySelector('.portrait-talk');if(talk)talk.disabled ||=a.talked;
-   const f=a.feedback;editor.querySelector('.answer-feedback').textContent=f&&f.painting===selected&&localRemaining(f.remainingMs)>0?(f.correct?'Верно!':'Пока не подходит. Попробуй ещё раз.'):'';
+   const f=a.feedback;announce(editor.querySelector('.answer-feedback'),f&&f.painting===selected&&localRemaining(f.remainingMs)>0?(f.correct?'Верно!':'Пока не подходит. Попробуй ещё раз.'):'');
   }
  }
  if(a.chimes){
@@ -96,7 +106,7 @@ window.ActOne=(()=>{
   if(hostMode&&!current.paused&&flash!=null)window.GameSound?.chime?.(flash,a.key+':'+g.version+':'+beat);
   root.querySelector('.chime-round strong').textContent=g.round+' / '+g.total;root.querySelector('.chime-time strong').textContent=g.mode==='show'?'Слушаем':clock(localRemaining(g.remainingMs));
   const labels={show:'Смотрите и запоминайте',input:'Теперь ваша очередь',success:g.round===6?'Колокол пробуждён':'Верно. Звон становится длиннее',retry:'Попробуем ещё раз'};
-  root.querySelector('.chime-status').textContent=labels[g.mode];root.querySelector('.chime-help').textContent=g.mode==='input'?'Повторите последовательность по порядку. На телефоне каждый нажимает свои.':g.mode==='retry'?'Та же последовательность прозвучит снова. Монеты остаются у команды.':g.mode==='show'?'Запомните порядок. Нажимать пока не нужно.':'Вы звучите вместе.';
+  root.dataset.chimeMode=g.mode;announce(root.querySelector('.chime-status'),labels[g.mode]);root.querySelector('.chime-help').textContent=g.mode==='input'?'Повторите последовательность по порядку. На телефоне каждый нажимает свои.':g.mode==='retry'?'Та же последовательность прозвучит снова. Монеты остаются у команды.':g.mode==='show'?'Запомните порядок. Нажимать пока не нужно.':'Вы звучите вместе.';
   for(const b of root.querySelectorAll('.chime-pad')){const i=Number(b.dataset.pad);b.classList.toggle('lit',Boolean(hostMode&&(flash===i||g.mode==='input'&&g.last?.correct&&g.last.pad===i&&g.last.ageMs+performance.now()-receivedAt<650)));b.classList.toggle('hinted',hostMode&&g.mode==='input'&&g.hint===i);if(!hostMode)b.disabled ||=g.mode!=='input';}
   const beats=root.querySelector('.chime-beats');if(beats.children.length!==g.length){beats.replaceChildren();for(let i=0;i<g.length;i++)beats.append(el('span'));}for(let i=0;i<g.length;i++)beats.children[i].className=i<g.position?'done':i===g.position?'next':'';
   for(const b of root.querySelectorAll('.chime-actions button'))b.disabled ||=g.mode!=='input'||Boolean(a.vote);const hint=root.querySelector('.chime-hint');if(hint)hint.disabled ||=g.hint!==null;

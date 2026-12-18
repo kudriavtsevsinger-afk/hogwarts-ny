@@ -214,6 +214,7 @@ function accept(next) {
   if (host) window.GameSound.sync(state);
   document.querySelector('#pause-label').hidden = !state.paused;
   document.body.classList.toggle('is-paused', host && Boolean(state.paused));
+  document.body.classList.toggle('tower-paused', state.phase === 'act1' && Boolean(state.paused));
   // Sound and pause updates must not remount a paused scene at animation frame zero.
   const visualState = host ? { ...state, paused: undefined, audio: undefined, scene:state.scene ? {...state.scene, elapsedMs:undefined} : undefined } : state;
   // A wardrobe save must never remount the questionnaire or move focus.
@@ -412,7 +413,15 @@ function render() {
   if(state.phase==='act2'){window.ActTwo.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);});if(!host)adminControls();return;}
   if(state.phase==='act1'){
     window.ActOne.render(state,screen,host,async payload=>{revision++;const next=await api('/act',payload);revision++;accept(next);},state.player?.id);
-    if(!host)adminControls();return;
+    if (!host) {
+      const waiting = screen.querySelector('.act-waiting');
+      if (waiting && state.player && !waiting.querySelector('.guest-portrait')) {
+        const {id, name, outfit} = state.player;
+        waiting.prepend(portrait(id, name, outfit));
+      }
+      adminControls();
+    }
+    return;
   }
   if (state.phase === 'story') {
     if(host) window.PrologueScene.render(state.scene,screen);
@@ -514,9 +523,17 @@ function personalResult() {
 }
 
 function adminControls() {
-  screen.querySelector('.admin-console')?.remove();
+  // In Act I, the server sends a new elapsed time every poll. Keep the
+  // focused controls and the open settings drawer until their inputs change.
+  const previous = screen.querySelector('.admin-console');
+  const towerKey = state.phase === 'act1' && state.isAdmin
+    ? JSON.stringify([state.run, state.paused, state.canJump, state.audio])
+    : null;
+  if (towerKey && previous?.dataset.towerKey === towerKey) return;
+  previous?.remove();
   if (!state.isAdmin) return;
   const controls = element('aside', '', 'admin-console');
+  if (towerKey) controls.dataset.towerKey = towerKey;
   controls.setAttribute('aria-label', 'Действия');
   if (state.phase === 'lobby') {
     button(controls, 'Показать заставку', async () => accept(await api('/start', {})), 'primary-action').disabled = !state.canStart;

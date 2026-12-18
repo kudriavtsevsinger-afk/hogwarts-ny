@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-250 -250 500 500" fill="none" stroke="#eac17d">
+  <defs>
+    <linearGradient id="brass" x2="0.5" y2="1">
+      <stop stop-color="#855532"/><stop offset=".24" stop-color="#ffeab2"/><stop offset=".51" stop-color="#c48e4a"/><stop offset=".69" stop-color="#845331"/><stop offset=".9" stop-color="#fce6a2"/><stop offset="1" stop-color="#a1642a"/>
+    </linearGradient>
+    <path id="star" d="M0-15 3-3 10 0 3 3 0 15-3 3-10 0-3-3Z" fill="url(#brass)"/>
+    <g id="segment">
+      <path d="M0-205v-12 M0-205v-8" stroke-width="3"/>
+      <path d="M0-213v6" transform="rotate(6)"/>
+      <path d="M0-213v6" transform="rotate(12)"/>
+      <path d="M0-213v6" transform="rotate(18)"/>
+      <path d="M0-213v6" transform="rotate(24)"/>
+      <path d="M0-196 5-187 0-178-5-187Z" fill="url(#brass)"/>
+      <path d="M8-187Q50-178 86-166M0-173 45-168 86-150" opacity=".6"/>
+      <circle cy="-187" r="2.3" transform="rotate(15)" fill="#ffe2ac"/>
+    </g>
+    <g id="quarter">
+      <use xlink:href="#segment"/><use xlink:href="#segment" transform="rotate(30)"/><use xlink:href="#segment" transform="rotate(60)"/>
+      <path d="M-55-216Q-18-219 0-246 18-219 55-216M-37-218 0-236 37-218M-82-207l-7-15M82-207l7-15"/>
+      <use xlink:href="#star" y="-224"/>
+      <path d="M-158 0C-72-10-12-76 0-158 12-76 72-10 158 0" opacity=".52"/>
+      <use xlink:href="#star" transform="rotate(45) translate(0 -162) scale(.72)"/>
+    </g>
+  </defs>
+  <g stroke="url(#brass)"><circle r="233" stroke-dasharray="1 5"/><circle r="223"/><circle r="219" stroke-width="3"/>
+    <circle r="201"/><circle r="174"/><circle r="171" stroke-dasharray="2 4"/><circle r="150"/>
+    <ellipse rx="94" ry="151" transform="rotate(36)"/><ellipse rx="94" ry="151" transform="rotate(-36)"/>
+    <ellipse rx="94" ry="151" transform="rotate(90)"/>
+  </g>
+  <use xlink:href="#quarter"/><use xlink:href="#quarter" transform="rotate(90)"/>
+  <use xlink:href="#quarter" transform="rotate(180)"/><use xlink:href="#quarter" transform="rotate(270)"/>
+</svg>
