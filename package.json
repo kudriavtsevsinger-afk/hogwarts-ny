@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
+    "preview": "node scripts/preview.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

@@ -11,6 +11,7 @@ import { createBank, bankView } from './economy.mjs';
 import { beginAct1, tickAct1, act1Action, act1View, stepOf as act1Step } from './act1.mjs';
 
 const cast = { oleg: 'Олег', sima: 'Сима', masha: 'Маша', vanya: 'Ваня', liza: 'Лиза', amina: 'Амина' };
+const outfits = new Set(['classic', 'emerald', 'sapphire', 'ruby']);
 const CARD_MS = 2600;
 const LINEUP_MS = 3600;
 const token = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), value => value.toString(16).padStart(2, '0')).join('');
@@ -110,9 +111,10 @@ function view(room, auth) {
     canStart: current === 'lobby' && room.players.has('oleg') && [...room.players.values()].every(p => p.answers.length === questions.length),
     names: Object.entries(cast).map(([id, name]) => ({
       id, name, taken: room.players.has(id),
+      ...(host && room.players.has(id) ? { outfit: room.players.get(id).outfit ?? 'classic' } : {}),
       ...((host || isAdmin) && room.players.has(id) ? { ready: room.players.get(id).answers.length === questions.length } : {})
     })),
-    player: player ? { id: player.id, name: cast[player.id], next: player.answers.length } : null
+    player: player ? { id: player.id, name: cast[player.id], next: player.answers.length, outfit: player.outfit ?? 'classic' } : null
   };
   if(room.journey&&current==='journey'&&host){
     state.journeyMs=Math.max(0,Math.min(30000,(room.pausedAt??now)-room.revealAt));
@@ -227,7 +229,7 @@ export async function serveOpening(request, env) {
     }
     fail('Не удалось создать комнату. Попробуй ещё раз.', 503);
   }
-  const match = route.match(/^\/(\d{6})(\/(?:join|answer|start|cross|remove|pause|resume|restart|sound|next|introduce|ticket|sweet|wish|complete|act|jump))?$/);
+  const match = route.match(/^\/(\d{6})(\/(?:join|outfit|answer|start|cross|remove|pause|resume|restart|sound|next|introduce|ticket|sweet|wish|complete|act|jump))?$/);
   if (!match) fail('Страница не найдена.', 404);
   const [, code, action = '/state'] = match;
   const stub = env.OPENING_ROOM.get(env.OPENING_ROOM.idFromName(code));
@@ -319,6 +321,15 @@ async function applyAction(txn, room, action, auth, input) {
     room.players.set(input.id, player);
     await txn.put("room", room);
     return json({ token: player.token, state: view(room, player.token) });
+  }
+  if (action === 'outfit') {
+    const player = [...room.players.values()].find(p => p.token === auth);
+    if (!player) fail('Сначала присоединись к игре.', 403);
+    if (phase(room) !== 'lobby') fail('Пролог уже начался.');
+    if (!outfits.has(input.outfit)) fail('Выбери образ из списка.', 400);
+    player.outfit = input.outfit;
+    await txn.put('room', room);
+    return json({ outfit: player.outfit });
   }
   if (action === 'answer') {
     const player = [...room.players.values()].find(p => p.token === auth);

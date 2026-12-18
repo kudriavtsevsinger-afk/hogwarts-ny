@@ -85,6 +85,103 @@ function image(id, name, expression = 'neutral') {
   img.src = '/portraits/' + id + '-' + expression + '.webp';
   return img;
 }
+const looks = {
+  classic: 'Исходный образ',
+  emerald: 'Изумруд · Золотая ветвь',
+  sapphire: 'Сапфир · Полумесяц',
+  ruby: 'Рубин · Солнце'
+};
+let fitting = false, pendingOutfit = null;
+
+function outfitFor(id) {
+  return state.names?.find(p => p.id === id)?.outfit || 'classic';
+}
+
+// Keep the original portrait intact. Only the two robe panels are tinted.
+function portrait(id, name, outfit = outfitFor(id)) {
+  const figure = element('span', '', 'guest-portrait');
+  figure.dataset.guest = id;
+  figure.dataset.outfit = outfit;
+  const base = image(id, name);
+  const robe = element('span', '', 'robe');
+  robe.style.backgroundImage = 'url(' + base.src + ')';
+  figure.append(base, robe, element('span', '', 'scarf'));
+  return figure;
+}
+
+function syncOutfit() {
+  const room = screen.querySelector('.wardrobe');
+  if (!room) return;
+  const outfit = pendingOutfit?.value ?? state.player.outfit ?? 'classic';
+  room.querySelector('.guest-portrait').dataset.outfit = outfit;
+  for (const opt of room.querySelectorAll('[data-choice]')) {
+    opt.setAttribute('aria-pressed', String(opt.dataset.choice === outfit));
+  }
+  const label = room.querySelector('output');
+  if (label.textContent !== looks[outfit]) label.textContent = looks[outfit];
+}
+
+// Coalesce fast taps, keeping outfit requests independent of quiz and start actions.
+async function chooseOutfit(value) {
+  if (pendingOutfit) {
+    pendingOutfit.value = value;
+    syncOutfit();
+    return;
+  }
+  const request = pendingOutfit = { value };
+  syncOutfit();
+  try {
+    do {
+      const sent = request.value;
+      const saved = await api('/outfit', {outfit:sent});
+      if (request !== pendingOutfit) return;
+      revision++; // ignore a poll started before the save
+      state.player.outfit = saved.outfit;
+    } while (request.value !== state.player.outfit);
+  } catch (e) {
+    if (request === pendingOutfit && e.status !== 409) error('Не удалось сохранить образ. Попробуй ещё раз.');
+  } finally {
+    if (request === pendingOutfit) {
+      pendingOutfit = null;
+      syncOutfit();
+    }
+  }
+}
+
+function wardrobe(box) {
+  const {id, name} = state.player;
+  const room = element('div', '', 'wardrobe');
+  const zoom = element('button', '', 'try-on');
+  zoom.append(portrait(id, name));
+  const options = element('div', '', 'outfits');
+  options.setAttribute('role', 'group');
+  options.setAttribute('aria-label', 'Выбери образ');
+  for (const [value, title] of Object.entries(looks)) {
+    const opt = element('button', value === 'classic' ? '↶' : '', 'swatch');
+    opt.dataset.choice = value;
+    opt.title = title;
+    opt.setAttribute('aria-label', title);
+    opt.onclick = () => chooseOutfit(value);
+    options.append(opt);
+  }
+  const toggle = element('button', '', 'fitting-toggle');
+  const setSize = expanded => {
+    fitting = expanded;
+    room.classList.toggle('expanded', expanded);
+    toggle.textContent = expanded ? (state.question ? 'К вопросам' : 'Свернуть') : 'Примерить';
+    zoom.setAttribute('aria-label', expanded ? 'Уменьшить портрет' : 'Увеличить портрет');
+    toggle.setAttribute('aria-expanded', String(expanded));
+  };
+  zoom.onclick = toggle.onclick = () => {
+    setSize(!fitting);
+    room.scrollIntoView({block:'start'});
+  };
+  setSize(fitting);
+  room.append(zoom, element('span',name,'guest-name'), options, element('output'), toggle);
+  box.prepend(room);
+  syncOutfit();
+}
+
 async function create() {
   const room = await api('create', {});
   session = room;
@@ -94,6 +191,10 @@ async function create() {
 }
 function accept(next) {
   if(state&&(state.phase!==next.phase||state.act?.key!==next.act?.key||state.act2?.key!==next.act2?.key||state.act3?.key!==next.act3?.key||state.endgame?.key!==next.endgame?.key))error();
+  if (next.phase !== 'lobby' || next.player?.id !== state?.player?.id) {
+    fitting = false;
+    pendingOutfit = null;
+  }
   state = next;
   window.GameUI?.phonePrompt?.(state,host);
   if(state.phase!=='act1')window.ActOne?.hide?.();
@@ -106,8 +207,8 @@ function accept(next) {
   hud.hidden=(host&&state.station?.phase==='finale'&&state.station.id!=='rift')||(host&&['title-iv','wall','ninth','threshold','reconstruction','loop','melt','crossing','ball','toast','end','choice-boy'].includes(state.station?.id))||(host&&state.journeyMs!=null)||!state.bank||Boolean(host&&(state.act&&['title','end','black'].includes(state.act.kind)||state.act2&&(state.act2.id==='title'||state.act2.kind==='end')||state.act3&&['title','end','black'].includes(state.act3.kind)||state.endgame&&['title','end','black','credits','memorial'].includes(state.endgame.kind)||state.scene&&['blackout','final-title'].includes(state.scene.visual)));
   const members=host && ['lineup','title','story','act1','act2','act3','act4','finale'].includes(state.phase)?(state.station?.cast || state.endgame?.cast || state.act3?.cast || state.act2?.cast || state.scene?.cast || state.lineup || []):[];
   roster.hidden=!members.length;
-  const rosterKey=members.map(p=>p.id+':'+p.name).join('|');
-  if(roster.dataset.members!==rosterKey){roster.dataset.members=rosterKey;roster.replaceChildren(...members.map(p=>{const avatar=element('span','','team-avatar');avatar.title=p.name;avatar.append(image(p.id,p.name));return avatar;}));}
+  const rosterKey=members.map(p=>p.id+':'+p.name+':'+outfitFor(p.id)).join('|');
+  if(roster.dataset.members!==rosterKey){roster.dataset.members=rosterKey;roster.replaceChildren(...members.map(p=>{const avatar=element('span','','team-avatar');avatar.title=p.name;avatar.append(portrait(p.id,p.name));return avatar;}));}
   document.body.classList.toggle('has-bank',Boolean(state.bank));
   if(state.bank){const amount=String(state.bank.balance);if(bank.querySelector('.bank-amount').textContent!==amount)bank.querySelector('.bank-amount').textContent=amount;bank.setAttribute('aria-label','Общий банк: '+amount+' монет');bank.title='Монеты команды на подсказки';}
   if (host) window.GameSound.sync(state);
@@ -115,7 +216,15 @@ function accept(next) {
   document.body.classList.toggle('is-paused', host && Boolean(state.paused));
   // Sound and pause updates must not remount a paused scene at animation frame zero.
   const visualState = host ? { ...state, paused: undefined, audio: undefined, scene:state.scene ? {...state.scene, elapsedMs:undefined} : undefined } : state;
-  const key = JSON.stringify([visualState, code, Boolean(session)]);
+  // A wardrobe save must never remount the questionnaire or move focus.
+  if (!host && state.phase === 'lobby' && state.player) {
+    syncOutfit();
+  }
+  const key = JSON.stringify([
+    !host && state.phase === 'lobby' && state.player
+      ? {...visualState, player:{...state.player, outfit:undefined}}
+      : visualState, code, Boolean(session)
+  ]);
   if (key === rendered) { if(host && state.scene) window.PrologueScene.sync(state.scene,state.paused); return; }
   render();
   if(host && state.scene) window.PrologueScene.sync(state.scene,state.paused);
@@ -175,7 +284,7 @@ function hostLobby() {
   const members = state.names.filter(p => p.taken);
   for (const p of members) {
     const item = element('li');
-    item.append(element('span', p.name), element('span', p.ready ? 'Готов' : 'Отвечает', 'status'));
+    item.append(portrait(p.id, p.name), element('span', p.name), element('span', p.ready ? 'Готов' : 'Отвечает', 'status'));
     list.append(item);
   }
   box.append(list);
@@ -185,19 +294,24 @@ function playerLobby() {
   if (!state.player) {
     const box = panel('Выбери себя');
     const list = element('div', '', 'options');
+    list.classList.add('guest-list');
     for (const p of state.names) {
-      button(list, p.name + (p.taken ? ' · занято' : ''), async () => {
+      const guest = button(list, p.name + (p.taken ? ' · занято' : ''), async () => {
         const joined = await api('/join', { id: p.id });
         session = { code, token: joined.token };
         save();
         accept(joined.state);
-      }, 'option').disabled = p.taken;
+      }, 'option');
+      guest.disabled = p.taken;
+      const face = image(p.id, '');
+      guest.prepend(face);
     }
     box.append(list);
     return;
   }
   if (!state.question) {
-    panel('Ты готов', 'Дождись остальных и смотри на общий экран.');
+    const box = panel('Ты готов', 'Дождись остальных и смотри на общий экран.');
+    wardrobe(box);
     return;
   }
   const [title, ...choices] = state.question;
@@ -214,6 +328,7 @@ function playerLobby() {
       accept(await api('/answer', { index, choice })), 'option');
   }
   box.append(progress, list);
+  wardrobe(box);
 }
 const openingShots=[
  [0,'neva','Санкт-Петербург. 31 декабря'],
@@ -325,7 +440,7 @@ function render() {
     const scene = element('section', '', 'credits');
     const { id, name, index } = state.card;
     const figure = element('div', '', 'portrait-scene');
-    figure.append(image(id, name), element('h1', name));
+    figure.append(portrait(id, name), element('h1', name));
     scene.append(figure);
     screen.replaceChildren(scene);
 
@@ -340,7 +455,7 @@ function render() {
       row.style.setProperty('--count', state.lineup.length);
       for (const p of state.lineup) {
         const figure = element('figure', '', 'lineup-person');
-        figure.append(image(p.id, p.name), element('figcaption', p.name));
+        figure.append(portrait(p.id, p.name), element('figcaption', p.name));
         row.append(figure);
       }
       scene.append(row);

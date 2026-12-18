@@ -1,0 +1,128 @@
+/* Each layer uses the original 3:4 portrait coordinates, including in the HUD. */
+.guest-portrait {
+  position:relative;display:block;flex:none;aspect-ratio:3/4;height:100%;overflow:hidden;
+  filter:drop-shadow(0 6px 12px #10070777);
+}
+.guest-portrait.guest-portrait > img, .guest-portrait .robe {
+  position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;
+  transform:none;filter:none;background-size:100% 100%;
+}
+.guest-portrait .robe {
+  clip-path:polygon(0 100%,0 48%,var(--shoulder),56% 80%,var(--lapel),100% 100%);
+}
+.guest-portrait .scarf {
+  position:absolute;left:var(--left);top:var(--top);width:var(--width);height:68%;
+  background:var(--fabric) center/100% 100% no-repeat;
+  clip-path:polygon(0 0,17% 0,32% 5%,51% 9%,73% 4%,84% 0,100% 0,100% 100%,0 100%);
+  filter:brightness(.93) drop-shadow(2px 6px 4px #0e020291);
+}
+[data-outfit=classic] :is(.robe,.scarf){display:none}
+[data-outfit=emerald], [data-choice=emerald]{--fabric:url('/art/wardrobe/emerald.webp')}
+[data-outfit=sapphire], [data-choice=sapphire]{--fabric:url('/art/wardrobe/sapphire.webp')}
+[data-outfit=ruby], [data-choice=ruby]{--fabric:url('/art/wardrobe/ruby.webp')}
+[data-outfit=emerald] .robe{filter:sepia(.78) hue-rotate(108deg) saturate(1.95) brightness(.91)}
+[data-outfit=sapphire] .robe{filter:sepia(.84) hue-rotate(177deg) saturate(2.1) brightness(.94)}
+[data-outfit=ruby] .robe{filter:sepia(.5) hue-rotate(-34deg) saturate(2.25) brightness(.95)}
+[data-guest=oleg]{--left:28%;--top:40%;--width:44%;--shoulder:29% 38%,36% 43%;--lapel:66% 44%,100% 66%}
+[data-guest=sima]{--left:33%;--top:45%;--width:40%;--shoulder:25% 51%,43% 51%;--lapel:66% 51%,69% 63%,70% 100%}
+[data-guest=vanya]{--left:31%;--top:46%;--width:45%;--shoulder:32% 42%,41% 47%;--lapel:68% 47%,100% 66%}
+[data-guest=masha]{--left:30%;--top:44%;--width:43%;--shoulder:24% 46%,40% 47%;--lapel:65% 48%,72% 70%,76% 100%}
+[data-guest=amina]{--left:32%;--top:49%;--width:44%;--shoulder:20% 52%,34% 54%;--lapel:69% 64%,89% 61%,100% 70%}
+[data-guest=liza]{--left:26%;--top:43%;--width:43%;--shoulder:30% 43%,40% 46%;--lapel:68% 50%,72% 65%,67% 100%}
+.team-avatar .guest-portrait{height:auto;width:100%}
+.portrait-scene .guest-portrait{position:absolute;bottom:12vh;height:min(86svh,125vw)}
+
+/* Entrance hall */
+body[data-phase=lobby] .ambience {
+  background:linear-gradient(180deg,#10070426,#1b0c0440 24%,#100909f5 51%,#100909),
+    url('/art/wardrobe/salon.webp') 57% top/auto max(54svh,440px) no-repeat,#100909;
+}
+body[data-phase=lobby] #screen, body[data-phase=lobby] #screen * {font-family:system-ui,sans-serif!important}
+body[data-phase=lobby] #screen :is(h1,.guest-name,output,.code,.players li>span:nth-child(2)) {
+  font-family:Georgia,'Times New Roman',serif!important;text-shadow:0 2px 12px #120604;
+}
+body[data-phase=lobby] .panel {animation:none}
+body.host[data-phase=lobby] .ambience {
+  background:linear-gradient(90deg,#120705b5,transparent 65%,#0a04059e),
+    linear-gradient(0deg,#0f0608f5,transparent 60%),url('/art/wardrobe/salon.webp') center/cover;
+}
+.host .lobby-display {padding:8vh 6vw 6vh;column-gap:4vw;text-shadow:0 2px 7px #130501}
+.host .lobby-display .eyebrow{margin-bottom:1vh;color:#fbda9f}
+.host .lobby-display h1{font-size:min(5.2vw,9vh);margin-bottom:1vh}
+.host .lobby-display .subtitle{color:#ffebcf;margin:0}
+.host .lobby-display .players {gap:0;align-items:end;margin:3vh 0 2vh;min-height:31vh}
+.host .lobby-display .players li {flex:1;min-width:0;align-items:center;max-width:23vh;gap:0}
+.lobby-display .guest-portrait{height:min(32vh,20vw);mask-image:linear-gradient(black 80%,transparent)}
+.lobby-display .players li>span:nth-child(2){font-size:min(2vw,3.8vh);margin-top:-1vh}
+.host .lobby-display .status {color:#ffd28a;font-size:clamp(12px,1.1vw,20px)}
+.host .lobby-display .hint {color:#f4dfc3;margin:0;max-width:57vw}
+.host .lobby-display .qr {background:#fffaf0;border-radius:4px;box-shadow:0 0 0 5px #271206,0 0 0 6px #ce9c52,0 8px 55px #160903}
+.host .lobby-display .qr img {width:min(20vw,31vh);height:auto}
+.host .lobby-display .code {align-self:start;margin:0;color:#ffe0a6}
+@media(min-width:651px){
+  .host .lobby-display .qr{grid-row:1/5;transform:translateY(-4vh)}
+  .host .lobby-display .code{grid-row:1/5;align-self:center;transform:translateY(calc(min(10vw,15.5vh) + 1.5rem))}
+}
+body[data-phase=lobby]:not(.host) #screen{padding:0 18px 22px;gap:12px}
+body[data-phase=lobby]:not(.host) .panel{padding:0;max-width:560px}
+body[data-phase=lobby]:not(.host) h1{font-size:clamp(21px,5.5vw,29px);line-height:1.16;margin:0 0 10px}
+body[data-phase=lobby]:not(.host) .eyebrow{font-size:11px;margin:0 0 5px}
+body[data-phase=lobby]:not(.host) .subtitle{font-size:14px;line-height:1.4;margin-bottom:6px;color:#e3d2bc}
+body[data-phase=lobby] progress {margin:0 0 12px}
+body[data-phase=lobby] .options{gap:8px}
+body[data-phase=lobby] .option {
+  animation:none;line-height:1.32;padding:11px 14px;font-size:15px;font-weight:500;
+  background:linear-gradient(110deg,#3b241bde,#251614dc);border-color:#e4bb7942;border-radius:6px;
+}
+body[data-phase=lobby] .option:enabled:hover{border-color:#e7bf74;background:#4b3024}
+body[data-phase=lobby] .guest-list {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+body[data-phase=lobby] .guest-list .option {
+  text-align:center;background:linear-gradient(transparent 40%,#210f0df5);border:0;
+  border-bottom:1px solid #dcb17388;padding:0 0 9px;
+}
+.guest-list .option img {height:clamp(110px,21svh,195px);width:auto;margin:0 auto 2px;max-width:100%;object-fit:contain;mask-image:linear-gradient(black 80%,transparent)}
+.wardrobe {
+  display:flex;position:relative;align-items:end;justify-content:center;--stage:clamp(304px,36svh,390px);height:var(--stage);
+  margin:0 -18px 10px;isolation:isolate;border-bottom:1px solid #cf9a5455;
+}
+.wardrobe:not(.expanded) .swatch{width:clamp(46px,calc((var(--stage) - 114px)/4),60px)}
+.wardrobe .guest-name {position:absolute;top:17px;left:18px;font-size:25px}
+.wardrobe .try-on {
+  display:block;height:calc(100% - 48px);padding:0;border:0;background:none;box-shadow:none;
+  mask-image:linear-gradient(black 70%,transparent 100%);cursor:zoom-in;
+}
+.wardrobe .try-on:hover:enabled {box-shadow:none;transform:none}
+.wardrobe output {position:absolute;bottom:12px;font-size:16px;text-align:center;color:#ffe2ae;pointer-events:none}
+.wardrobe .outfits {position:absolute;right:13px;top:57%;transform:translateY(-50%);display:grid;gap:9px}
+.wardrobe .swatch {
+  display:grid;place-items:center;position:relative;padding:0;aspect-ratio:1;
+  background:var(--fabric) 17% 14% / 205% auto no-repeat #291912;
+  border-radius:50%;border:1px solid #ceac75;box-shadow:0 2px 12px #100606;
+}
+.wardrobe .swatch[data-choice=classic] {grid-row:4;background:#271b16e6;font-size:25px;color:#ffdfab}
+.wardrobe .swatch[aria-pressed=true]{outline:2px solid #ffe3a2;outline-offset:3px}
+.wardrobe .swatch[aria-pressed=true]::after {
+  content:'✓';position:absolute;right:-5px;bottom:-3px;background:#ffe3a2;border-radius:50%;font:700 13px/18px sans-serif;width:18px;color:#2c150d
+}
+.wardrobe .fitting-toggle {
+  position:absolute;left:14px;bottom:42px;padding:6px 12px;background:#21100dda;border-radius:30px;font-size:14px;color:#ffe5b6;
+}
+.wardrobe.expanded {
+  height:100svh;min-height:470px;margin-bottom:18px;
+  background:linear-gradient(transparent 55%,#100909),url('/art/wardrobe/salon.webp') 56% center/cover;
+}
+.wardrobe.expanded .try-on {height:min(126vw,78svh,745px);margin-bottom:max(12svh,112px);cursor:zoom-out}
+.wardrobe.expanded .outfits{top:auto;bottom:86px;left:0;right:0;transform:none;display:flex;justify-content:center;gap:18px}
+.wardrobe.expanded .swatch{width:clamp(52px,15vw,70px)}
+.wardrobe.expanded .swatch[data-choice=classic]{order:1}
+.wardrobe.expanded output {bottom:calc(100px + clamp(52px,15vw,70px));font-size:21px}
+.wardrobe.expanded .fitting-toggle{bottom:20px;left:auto;width:70%;color:#271509;background:linear-gradient(100deg,#ffe5b4,#dfb16e)}
+@media(max-width:650px){
+  .host .lobby-display{padding:80px 18px 160px}
+  .host .lobby-display h1{font-size:32px}
+  .host .lobby-display .qr img{width:145px}
+  .host .lobby-display .players{min-height:0;width:100%;justify-content:center}
+  .host .lobby-display .players li{flex:0 0 33%}
+  .host .lobby-display .players li>span:nth-child(2){font-size:18px}
+  .host .lobby-display .hint{max-width:100%}
+}
